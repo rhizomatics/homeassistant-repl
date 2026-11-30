@@ -1,6 +1,6 @@
 # Home Assistant REPL
 
-[![Rhizomatics Open Source](https://img.shields.io/badge/rhizomatics%20open%20source-lightseagreen)](https://github.com/rhizomatics) [![managed by hq](https://raw.githubusercontent.com/rhizomatics/hq/main/assets/badge-managed-by-hq.svg)](https://hq.rhizomatics.org.uk/)
+[![Rhizomatics Open Source](https://img.shields.io/badge/rhizomatics%20open%20source-lightseagreen)](https://github.com/rhizomatics) [![managed by hq](https://raw.githubusercontent.com/rhizomatics/hq/main/assets/badge-managed-by-hq.svg)](https://hq.rhizomatics.org.uk/) [![Quality scale: Platinum (self-assessed)](https://img.shields.io/badge/quality%20scale-platinum%20(self--assessed)-e5e4e2)](https://github.com/rhizomatics/homeassistant-repl/blob/main/custom_components/ha_repl_server/quality_scale.yaml)
 ![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/rhizomatics/homeassistant-repl/python-package.yml)
 [![PyPI](https://img.shields.io/pypi/v/homeassistant-repl)](https://pypi.org/project/homeassistant-repl/)
 [![PyPI - Python Version](https://img.shields.io/pypi/pyversions/homeassistant-repl)](https://www.python.org/downloads/)
@@ -87,6 +87,19 @@ Home Assistant 2026.11 added its own browser-based Python console, the [Debug co
 ## Agent Support
 
 For coding agents, there is [Exec Mode](./modes/exec_mode.md) and a [marketplace skill](./modes/exec_mode.md#agent-skill).
+
+To install the skill in Claude Code (2.1.275 or later) as a plugin:
+
+```bash
+/plugin install homeassistant-repl --marketplace rhizomatics/agent-plugins
+```
+
+For other agents, `npx skills add https://github.com/rhizomatics/homeassistant-repl/tree/main/plugin/skills/ha-repl`; older Claude Code versions and the details are in
+[Agent Skill](./modes/exec_mode.md#agent-skill).
+
+**Privacy:** an agent using `ha-repl` can read anything in Home Assistant, including people's names, emails and
+locations, and sends what it reads to its model provider. See [Privacy](./privacy.md) before using it on the Home
+Assistant that runs your home.
 
 ## Other Python REPLs
 

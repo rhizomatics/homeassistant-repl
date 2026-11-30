@@ -40,6 +40,10 @@ theme:
 extra_css:
   - assets/stylesheets/extra.css
 
+# Does nothing on a page without the event catalogue's table
+extra_javascript:
+  - assets/javascripts/event_catalogue.js
+
 hooks:
   # heading anchors match GitHub (incl. non-ASCII), so translated README links work
   - docs_hooks/slugs.py
@@ -48,6 +52,10 @@ hooks:
   - docs_hooks/pagetree_sections.py
   # the live mode page's examples, from the file the tests run them from
   - docs_hooks/blended_examples.py
+  # the event catalogue page and its downloads, from dev/events/events.json
+  - docs_hooks/event_catalogue.py
+  # groups some top-level pages under one tab, keeping their URLs
+  - docs_hooks/nav_groups.py
 
 plugins:
   - search
@@ -69,6 +77,9 @@ plugins:
   - htmlproofer:
       skip_downloads: True
       validate_external_urls: !ENV [HTMLPROOFER_EXT_URLS, False]
+      # several hundred links into Home Assistant's source, one per catalogue entry
+      ignore_pages:
+        - events/index.md
   - llmstxt:
       full_output: llms-full.txt
       preprocess: docs_hooks/llmstxt_preprocess.py
@@ -88,7 +99,9 @@ plugins:
           - obj_tree.md: The `obj` object tree - path and entity id lookup, `find()` filters and `show()`
           - sql.md: The `sql` object for querying the Recorder database, and its result and table objects
           - developer/design/debug_console.md: How `ha-repl` compares with Home Assistant 2026.11's own browser Debug console, and which suits what
+          - configuration/fnox.md: Keeping the Home Assistant token and URL in fnox, for people and for coding agents with no terminal
           - configuration/alternative_integration.md: Using `homeassistant_repl.connect()` from plain Python, ipython or Marimo instead of the shell
+          - events/index.md: Event Catalogue - the event types Home Assistant core fires on its event bus, by integration and constant, with how each was found; the complete catalogue, with source links, is at https://homeassistant-repl.rhizomatics.org.uk/events/events.json
         Optional:
           - developer/design/design_principles.md: Design principles behind the client/server split
         # changelog and roadmap left out - old or planned behaviour an agent would take as current

@@ -4,6 +4,42 @@
     For live mode, generally the client and server component have to be on the same version. Different versions *might* work
     with each other for point releases
 
+# 1.0.0
+
+## 🏆 Platinum
+The Live Server now reaches **Platinum**, the top level of Home Assistant's [Integration Quality Scale](https://contributors.home-assistant.io/core/quality-scale/). Each of its 54 rules is done, or doesn't apply to an integration like this one, as `quality_scale.yaml` records rule by rule. Self-assessed: it's a custom integration, so not reviewed by Home Assistant.
+
+- **Diagnostics**: *Download diagnostics* on the integration's page gives its version, options, whether `sql` loaded and why not, and its sessions by name and variable name, never a variable's value
+- **Repairs**: a repair issue says when `sql` couldn't be loaded, and why, until it loads or is switched off
+- **Docs**: [Known Limitations](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/#known-limitations) and [Troubleshooting](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/#troubleshooting) for the Live Server
+- **Tests**: every module of the Live Server over 95% covered, from 84% overall. The tests that took it there found the two bugs below
+- **Typing**: strictly typed, and its sessions kept in the config entry's runtime data
+
+## 🚧 Work in Progress
+- The [Event Catalogue](https://homeassistant-repl.rhizomatics.org.uk/events/) is a work in progress now, no longer experimental: it's in the top menu, listed for search engines and in `llms.txt` for agents, and carries on being built up
+
+## 🐛 Bug Fixes
+- In live mode, `obj.values()` and `obj.items()` at the root of the tree work, and `"mqtt" in obj` is true for an integration `obj.keys()` lists. Each of the integrations' bare names was taken for an entity id, so looking one up failed
+- In live mode, raising an exception whose own message can't be made - its `__str__` raises - is reported as an error, with `<exception str() failed>` for its message. Before, the command failed instead of answering
+
+# 0.16.0
+
+## ✨ Enhancements
+- A lost connection to Home Assistant is made again automatically, in live and API modes - after the shell was left idle behind a proxy, or Home Assistant restarted. See [Lost Connections](https://homeassistant-repl.rhizomatics.org.uk/modes/live_mode/#lost-connections)
+    - Commands that only read, such as `sql(...)`, are asked again on the new connection, so they just work
+    - Code for inside Home Assistant is never sent twice: after a quiet spell the connection is checked before the code goes. If it's lost while the code runs, the shell says it may or may not have finished
+    - Live mode says which session variables have gone, if Home Assistant restarted meanwhile
+    - When Home Assistant can't be reached, that's one line rather than a traceback, and the shell stays up. Before, losing the connection while running code in Home Assistant quit the shell
+
+## 🐛 Bug Fixes
+- `help` without calling it, and `help?`, say how to use help, rather than showing a function's address or a bare signature ([#44](https://github.com/rhizomatics/homeassistant-repl/issues/44))
+- `thing?` for a name the shell doesn't have says so in a line, rather than with a `NameError` traceback - `sql?` in API mode says `sql` is only in live mode ([#44](https://github.com/rhizomatics/homeassistant-repl/issues/44))
+
+## 🧪 Experimental
+- An [Event Catalogue](https://homeassistant-repl.rhizomatics.org.uk/events/): the event types Home Assistant core declares and fires, which Home Assistant itself keeps no list of. Found each week by scanning core's source, with what each one is and how that was decided, in one table with a filter and sortable columns, and a CSV download for a spreadsheet
+    - A first draft, to see whether it's worth building on: some verdicts are heuristics, marked *probably*, and only Home Assistant core is covered, not Marketplace integrations or other custom components
+    - Feedback welcome in [Ideas](https://github.com/rhizomatics/homeassistant-repl/discussions/categories/ideas): missing or wrong events, and what you'd use it for. [RFC 0003](https://homeassistant-repl.rhizomatics.org.uk/developer/design/rfcs/0003-event-assistance/) has where it might go next
+
 # 0.15.0
 
 ## ✨ Enhancements
