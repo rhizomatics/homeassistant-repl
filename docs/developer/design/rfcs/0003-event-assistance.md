@@ -1,5 +1,7 @@
 # RFC0003 - Event Assistance
 
+**Status**: Partially Implemented
+
 Improve support for Home Assistant Events for developers.
 
 ## Problems to Solve
