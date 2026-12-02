@@ -1663,6 +1663,11 @@
 <p>For live mode, generally the client and server component have to be on the same version. Different versions <em>might</em> work
 with each other for point releases</p>
 </div>
+<h1 id="101">1.0.1<a class="headerlink" href="#101" title="Permanent link">&para;</a></h1>
+<h2 id="-bug-fixes">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Code inside Home Assistant that takes more than 30 seconds without printing - waiting on an event, say - is waited for. Before, the connection was reported lost after 30 seconds and made again, though the code was still running</li>
+</ul>
 <h1 id="100">1.0.0<a class="headerlink" href="#100" title="Permanent link">&para;</a></h1>
 <h2 id="-platinum">🏆 Platinum<a class="headerlink" href="#-platinum" title="Permanent link">&para;</a></h2>
 <p>The Live Server now reaches <strong>Platinum</strong>, the top level of Home Assistant's <a href="https://contributors.home-assistant.io/core/quality-scale/">Integration Quality Scale</a>. Each of its 54 rules is done, or doesn't apply to an integration like this one, as <code>quality_scale.yaml</code> records rule by rule. Self-assessed: it's a custom integration, so not reviewed by Home Assistant.</p>
@@ -1677,7 +1682,7 @@ with each other for point releases</p>
 <ul>
 <li>The <a href="https://homeassistant-repl.rhizomatics.org.uk/events/">Event Catalogue</a> is a work in progress now, no longer experimental: it's in the top menu, listed for search engines and in <code>llms.txt</code> for agents, and carries on being built up</li>
 </ul>
-<h2 id="-bug-fixes">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes" title="Permanent link">&para;</a></h2>
+<h2 id="-bug-fixes_1">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_1" title="Permanent link">&para;</a></h2>
 <ul>
 <li>In live mode, <code>obj.values()</code> and <code>obj.items()</code> at the root of the tree work, and <code>"mqtt" in obj</code> is true for an integration <code>obj.keys()</code> lists. Each of the integrations' bare names was taken for an entity id, so looking one up failed</li>
 <li>In live mode, raising an exception whose own message can't be made - its <code>__str__</code> raises - is reported as an error, with <code>&lt;exception str() failed&gt;</code> for its message. Before, the command failed instead of answering</li>
@@ -1693,7 +1698,7 @@ with each other for point releases</p>
 </ul>
 </li>
 </ul>
-<h2 id="-bug-fixes_1">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_1" title="Permanent link">&para;</a></h2>
+<h2 id="-bug-fixes_2">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_2" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>help</code> without calling it, and <code>help?</code>, say how to use help, rather than showing a function's address or a bare signature (<a href="https://github.com/rhizomatics/homeassistant-repl/issues/44">#44</a>)</li>
 <li><code>thing?</code> for a name the shell doesn't have says so in a line, rather than with a <code>NameError</code> traceback - <code>sql?</code> in API mode says <code>sql</code> is only in live mode (<a href="https://github.com/rhizomatics/homeassistant-repl/issues/44">#44</a>)</li>
@@ -1725,7 +1730,7 @@ with each other for point releases</p>
 <li><code>sql("</code> completes table names after <code>from</code> and <code>join</code>, a table's columns after its name or alias and a <code>.</code>, and elsewhere the columns of the tables named so far - in single or triple quotes, over several lines. <code>sql.table("</code> completes table names</li>
 </ul>
 <h1 id="0141">0.14.1<a class="headerlink" href="#0141" title="Permanent link">&para;</a></h1>
-<h2 id="-bug-fixes_2">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_2" title="Permanent link">&para;</a></h2>
+<h2 id="-bug-fixes_3">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_3" title="Permanent link">&para;</a></h2>
 <ul>
 <li>The live server loads again on Home Assistant 2026.8.x. 0.14.0 imported <code>probatio</code>, which Home Assistant only ships from 2026.9</li>
 </ul>
