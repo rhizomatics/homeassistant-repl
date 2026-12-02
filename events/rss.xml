@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>Home Assistant Event Catalogue</title>
+    <link>https://homeassistant-repl.rhizomatics.org.uk/events/</link>
+    <description>Event types Home Assistant core fires, as they're added, removed and changed in its releases and on its dev branch.</description>
+    <language>en</language>
+    <atom:link href="https://homeassistant-repl.rhizomatics.org.uk/events/rss.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>Wed, 02 Dec 2026 01:18:34 +0000</lastBuildDate>
+    <item>
+      <title>Home Assistant dev branch: 1 upcoming</title>
+      <link>https://homeassistant-repl.rhizomatics.org.uk/events/</link>
+      <description>&lt;h3&gt;Upcoming, on the dev branch&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;code&gt;bluetooth.event_driven_history&lt;/code&gt; - Bluetooth (EVENT_DRIVEN_STORAGE_KEY), &lt;em&gt;probably&lt;/em&gt;&lt;/li&gt;&lt;/ul&gt;</description>
+      <pubDate>Wed, 02 Dec 2026 01:18:34 +0000</pubDate>
+      <guid isPermaLink="false">event-catalogue-a0bd2a0aa37ed55bedf826b6f798fe6ba336b100</guid>
+    </item>
+    <item>
+      <title>Home Assistant dev branch: 4 upcoming, 5 going</title>
+      <link>https://homeassistant-repl.rhizomatics.org.uk/events/</link>
+      <description>&lt;h3&gt;Upcoming, on the dev branch&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;code&gt;clicked&lt;/code&gt; - System Bridge (EVENT_CLICKED)&lt;/li&gt;&lt;li&gt;&lt;code&gt;closed&lt;/code&gt; - System Bridge (EVENT_CLOSED)&lt;/li&gt;&lt;li&gt;&lt;code&gt;dsmr_telegram_{}&lt;/code&gt; - DSMR Smart Meter (EVENT_TELEGRAM), &lt;em&gt;probably&lt;/em&gt;&lt;/li&gt;&lt;li&gt;&lt;code&gt;sent&lt;/code&gt; - System Bridge (EVENT_SENT)&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Going, on the dev branch&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;code&gt;telegram_attachment&lt;/code&gt; - Telegram bot (EVENT_TELEGRAM_ATTACHMENT)&lt;/li&gt;&lt;li&gt;&lt;code&gt;telegram_callback&lt;/code&gt; - Telegram bot (EVENT_TELEGRAM_CALLBACK)&lt;/li&gt;&lt;li&gt;&lt;code&gt;telegram_command&lt;/code&gt; - Telegram bot (EVENT_TELEGRAM_COMMAND)&lt;/li&gt;&lt;li&gt;&lt;code&gt;telegram_sent&lt;/code&gt; - Telegram bot (EVENT_TELEGRAM_SENT)&lt;/li&gt;&lt;li&gt;&lt;code&gt;telegram_text&lt;/code&gt; - Telegram bot (EVENT_TELEGRAM_TEXT)&lt;/li&gt;&lt;/ul&gt;</description>
+      <pubDate>Wed, 25 Nov 2026 17:13:10 +0000</pubDate>
+      <guid isPermaLink="false">event-catalogue-e2b1f1a86668b147368c667de52bc5b781d4150a</guid>
+    </item>
+  </channel>
+</rss>

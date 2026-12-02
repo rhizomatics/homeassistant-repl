@@ -24,7 +24,7 @@ Only Home Assistant itself and the integrations that ship with it are covered. E
 
 As of Home Assistant **2026.11.3**, the latest release that changed it: 128 events, 26 event entity types, and 60 constants not yet decided. On the dev branch, for an upcoming release: 5 upcoming, and 5 going.
 
-Download: [CSV, for a spreadsheet](https://homeassistant-repl.rhizomatics.org.uk/events/events.csv) · [JSON](https://homeassistant-repl.rhizomatics.org.uk/events/events.json)
+Download: [CSV, for a spreadsheet](https://homeassistant-repl.rhizomatics.org.uk/events/events.csv) · [JSON](https://homeassistant-repl.rhizomatics.org.uk/events/events.json) · Follow: [RSS feed](https://homeassistant-repl.rhizomatics.org.uk/events/rss.xml) of events new, removed, upcoming, going and changed, each time the catalogue is updated
 
 ## Kinds
 
