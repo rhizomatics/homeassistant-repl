@@ -1,8 +1,8 @@
 {
  "home_assistant": "2026.11.3",
  "source_url": "https://github.com/home-assistant/core/blob/2026.11.3/{path}#L{line}",
- "dev": "a09ff83aeda945d06a22386ca15a784087f20073",
- "dev_source_url": "https://github.com/home-assistant/core/blob/a09ff83aeda945d06a22386ca15a784087f20073/{path}#L{line}",
+ "dev": "caea9f803098eb9358abaeead7843bcdf78484d5",
+ "dev_source_url": "https://github.com/home-assistant/core/blob/caea9f803098eb9358abaeead7843bcdf78484d5/{path}#L{line}",
  "counts": {
   "event": 128,
   "entity_event_type": 26,
@@ -11,7 +11,7 @@
   "unknown": 60
  },
  "dev_counts": {
-  "upcoming": 4,
+  "upcoming": 5,
   "going": 5
  },
  "events": [
@@ -113,6 +113,21 @@
    "line": 18,
    "constant": "EVENT_AUTOMATION_TRIGGERED",
    "path": "homeassistant/components/automation/const.py"
+  },
+  {
+   "event_type": "bluetooth.event_driven_history",
+   "kind": "event",
+   "certain": false,
+   "evidence": [
+    "value starts with its domain"
+   ],
+   "domain": "bluetooth",
+   "integration": "Bluetooth",
+   "module": "homeassistant.components.bluetooth.storage",
+   "line": 22,
+   "constant": "EVENT_DRIVEN_STORAGE_KEY",
+   "path": "homeassistant/components/bluetooth/storage.py",
+   "upcoming": true
   },
   {
    "event_type": "button_pressed",
