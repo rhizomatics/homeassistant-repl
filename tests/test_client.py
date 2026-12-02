@@ -216,6 +216,43 @@ async def test_exec_soon_after_another_needs_no_ping(monkeypatch):
     assert [m["type"] for m in socket.sent] == ["ping", *["ha_repl_server/exec"] * 2]
 
 
+class _SlowSocket(_Socket):
+    """Silent for niquests' read timeout before each reply - `quiet` times
+    over, or for good once `silent` - as Home Assistant is while an exec
+    waits on something."""
+
+    def __init__(self, quiet: int = 1, *, silent: bool = False) -> None:
+        super().__init__("ran")
+        self.quiet = quiet
+        self.silent = silent
+
+    async def next_payload(self) -> str:
+        if self.silent or self.quiet:
+            self.quiet -= 1
+            raise niquests.exceptions.ReadTimeout("Read timed out.")
+        return await super().next_payload()
+
+
+async def test_an_exec_quiet_past_the_read_timeout_is_still_waited_for(monkeypatch):
+    socket = _SlowSocket(quiet=1)
+    client = _reconnecting_client(monkeypatch, socket)
+    client._heard = time.monotonic()  # just heard from: no ping first
+
+    assert await client.call("ha_repl_server/exec", code="await wait()") == "ran"
+    assert client.reconnects == 0
+    # Asked whether Home Assistant was still there, rather than giving up.
+    assert [m["type"] for m in socket.sent] == ["ha_repl_server/exec", "ping"]
+
+
+async def test_no_answer_to_the_ping_either_is_a_lost_connection(monkeypatch):
+    client = _reconnecting_client(monkeypatch, _SlowSocket(silent=True), _Socket())
+    client._heard = time.monotonic()
+
+    with pytest.raises(HaReplError, match="may or may not have finished"):
+        await client.call("ha_repl_server/exec", code="await wait()")
+    assert client.reconnects == 1
+
+
 async def test_a_command_that_failed_is_not_asked_again(monkeypatch):
     class Refusing(_Socket):
         async def send_payload(self, payload: str) -> None:

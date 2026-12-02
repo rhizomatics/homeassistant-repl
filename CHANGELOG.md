@@ -4,6 +4,11 @@
     For live mode, generally the client and server component have to be on the same version. Different versions *might* work
     with each other for point releases
 
+# 1.0.1
+
+## 🐛 Bug Fixes
+- Code inside Home Assistant that takes more than 30 seconds without printing - waiting on an event, say - is waited for. Before, the connection was reported lost after 30 seconds and made again, though the code was still running
+
 # 1.0.0
 
 ## 🏆 Platinum
