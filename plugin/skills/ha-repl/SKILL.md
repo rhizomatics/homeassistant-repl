@@ -75,6 +75,10 @@ dicts of them, up to about 100,000 characters. What crosses is a copy.
   one part on its own line first.
 - Local functions, classes and dataframes don't cross. Calling a local function on a value from
   `hass` in one statement is refused; assign the plain value first, then call the function.
+- A function or lambda that has to run inside Home Assistant, such as a callback, is written
+  inside the statement that uses `hass`, or uses `hass` or `obj` in its own body. Either way it
+  is defined there and stays in the session for later statements, so there is no need to keep
+  it in `hass.data`.
 
 ```bash
 ha-repl --json exec -t 30 - <<'PY'
@@ -259,6 +263,9 @@ Assistant do, in a named session, until it is reset or Home Assistant restarts.
 - Use your own session name, `ha-repl -s <task-name> --json exec ...`, so other agents' variables
   aren't overwritten.
 - `ha-repl sessions` lists sessions and their variables. `ha-repl -s <name> reset` clears one.
+- A session runs one snippet at a time; another call to it waits until the first has finished.
+  To look at something while a long snippet runs, such as one waiting on events, use a different
+  session name.
 
 ## Working safely
 

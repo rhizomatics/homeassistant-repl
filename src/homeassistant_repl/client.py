@@ -185,11 +185,11 @@ class Client:
         if resp.extension is None:
             raise HaReplError(f"Server did not upgrade to WebSocket: {self.url}")
         self._ws = resp.extension
-        msg = await self._recv()
+        msg = await self._recv(probe=False)
         if msg.get("type") != "auth_required":
             raise HaReplError(f"Unexpected greeting: {msg}")
         await self._send({"type": "auth", "access_token": self._token})
-        msg = await self._recv()
+        msg = await self._recv(probe=False)
         if msg.get("type") != "auth_ok":
             raise HaReplError(f"Authentication failed: {msg.get('message', msg)}")
         return self
@@ -215,11 +215,25 @@ class Client:
         except (niquests.exceptions.RequestException, OSError) as err:
             raise _lost(err) from err
 
-    async def _recv(self) -> dict[str, Any]:
-        try:
-            payload = await self._ws.next_payload()
-        except (niquests.exceptions.RequestException, OSError) as err:
-            raise _lost(err) from err
+    async def _recv(self, *, probe: bool = True) -> dict[str, Any]:
+        asked = False
+        while True:
+            try:
+                payload = await self._ws.next_payload()
+                break
+            except niquests.exceptions.ReadTimeout as err:
+                # Nothing for niquests' read timeout (30s): as likely an exec
+                # waiting on something as a dead connection, and the
+                # connection is still usable after one. So ask - Home
+                # Assistant answers a ping even while an exec runs - and only
+                # if that goes unanswered too has it gone. Not `probe` while
+                # authenticating, before a ping is allowed.
+                if not probe or asked:
+                    raise _lost(err) from err
+                asked = True
+                await self._send({"id": next(self._ids), "type": "ping"})
+            except (niquests.exceptions.RequestException, OSError) as err:
+                raise _lost(err) from err
         if payload is None:
             raise _lost(None)
         self._heard = time.monotonic()
