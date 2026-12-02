@@ -9,7 +9,7 @@ When in `live` mode, the `ha-repl` exposes an `sql` variable, which allows acces
 !!! info 
     Data is serialized as Apache Arrow using the `nanofeather` library - this provides column-oriented data for good compression, zero-copy reuse into dataframes and good compatibility with popular data libraries like `polars` and `pandas`.
 
-### `sql` Object
+### `sql` Object
 
 | Operation | Description |
 | --------- | ----------- |
@@ -183,7 +183,7 @@ A legacy column is in view when:
 
 A query is checked by its words rather than parsed, so a legacy column mentioned anywhere in it, such as in a `where`, is in view.
 
-### Dataframe Portability
+### Dataframe Portability
 
 Since internally `pyarrow` is used for moving and holding data, and the `arrow()` method returns a `pycapsule` compliant interface, the data can be used in other tools that accept Arrow. 
 

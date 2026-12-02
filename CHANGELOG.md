@@ -324,7 +324,7 @@ This release brings auto-complete for code and the object tree, integrated help/
   - Can be one-off switched off by doing an `unawait` to get raw coroutine
 - Replaced use of `websockets` with `niquests[ws]`
 
-## 0.2.0
+## 0.2.0
 - Renamed to `Home Assistant REPL` and cli tool to `ha_repl` to make it clearer what it does and avoid confusion in package name space or terminal with other dev shells.
 
 ## 0.1.2
