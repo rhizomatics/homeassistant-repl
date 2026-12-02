@@ -7,7 +7,7 @@ These showcase simple examples of using basic Python object notation, along with
 !!! note
     These examples don't need anything installed on the Home Assistant server - all you need is the Long Lived Access Token.
 
-### Object Tree
+### Object Tree
 
 #### Inspect an entity
 ```python

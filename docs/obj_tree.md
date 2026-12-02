@@ -1,4 +1,4 @@
-# The Object Tree
+# The Object Tree
 
 All of the objects (entities and actions for now) are arranged in a giant tree, like a file system, exposed as the global variable `obj` and implemented as Python [Mapping](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping) object (which provides the [MappingView](https://docs.python.org/3/library/collections.abc.html#collections.abc.MappingView) views [ItemsView](https://docs.python.org/3/library/collections.abc.html#collections.abc.ItemsView) and [KeysView](https://docs.python.org/3/library/collections.abc.html#collections.abc.KeysView))
 
@@ -38,7 +38,7 @@ In the example tree below, the objects and subtrees of objects can be accessed l
 >>> obj["sensor.shed_temperature"] # non-path simple entity name mode
 ```
 
-##### Example Tree
+##### Example Tree
 
 ```
 ...
@@ -83,7 +83,7 @@ Or using a regular expression:
 
 In API Client mode, `find()` returns a local proxy for the remote class, normalized to look more like the same object you'd get in live mode. Switching `raw=True` will bypass this and you'll get the object untouched as it was received from the API.
 
-#### `obj.find_paths(..)`
+#### `obj.find_paths(..)`
 
 Identical to `obj.find()` except it only returns an iterable of the object paths rather than the objects themselves. Ideal for plugging into some logic that will then call `obj[path]` on each one.
 
@@ -93,7 +93,7 @@ Identical to `obj.find()` except it only returns an iterable of the object paths
 >>> list(obj.find(".*_leak"))
 ```
 
-#### `obj.find_names(..)`
+#### `obj.find_names(..)`
 
 Same as `obj.find_paths()` except it returns the object bare name, as it would appear in Home Assistant, e.g. `sensor.bathroom_humidity`
 

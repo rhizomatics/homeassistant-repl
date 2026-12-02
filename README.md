@@ -105,7 +105,7 @@ Assistant that runs your home.
 
 These are all current with Python v3, there are others like dreampie that didn't make it past Python 2.
 
-### Out of the Box
+### Out of the Box
 - [Home Assistant Debug console](https://www.home-assistant.io/integrations/debug_console/) - browser console inside Home Assistant itself, from 2026.11 - see [comparison](./developer/design/debug_console.md)
 - [Python Interactive Mode](https://docs.python.org/3/tutorial/appendix.html#tut-interac) - Core python REPL, greatly enhanced in v3.13 with PyPi code, and now the default Python terminal experience.
 - [VSCode Python REPL](https://code.visualstudio.com/docs/python/run#_native-repl) - Notebook style with Intellisense, bundled with the standard Microsoft VSCode Python bundle 
