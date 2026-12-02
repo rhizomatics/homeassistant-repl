@@ -6,6 +6,9 @@
 
 # 1.0.1
 
+## ✨ Enhancements
+- The [Event Catalogue](https://homeassistant-repl.rhizomatics.org.uk/events/) has an [RSS feed](https://homeassistant-repl.rhizomatics.org.uk/events/rss.xml): each update to the catalogue lists the events that are new, removed, changed, and upcoming or going on Home Assistant's dev branch
+
 ## 🐛 Bug Fixes
 - Code inside Home Assistant that takes more than 30 seconds without printing - waiting on an event, say - is waited for. Before, the connection was reported lost after 30 seconds and made again, though the code was still running
 

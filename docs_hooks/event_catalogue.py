@@ -1,5 +1,6 @@
 """The event catalogue page, its tables and its CSV and JSON downloads, all
-from dev/events/events.json, which dev/events/scan.py writes.
+from dev/events/events.json, which dev/events/scan.py writes - and its RSS
+feed of what changed, from that file's earlier versions in git.
 
 llms-full.txt gets a shorter form of the table - see
 docs_hooks/llmstxt_preprocess.py.
@@ -9,16 +10,30 @@ from __future__ import annotations
 
 import csv
 import io
+import itertools
 import json
+import subprocess  # nosec B404 - git, for the catalogue's own history
+import xml.etree.ElementTree as ET  # nosec B405 - only writes XML, never parses it
+from collections import defaultdict
+from dataclasses import dataclass
+from datetime import datetime
+from email.utils import format_datetime
 from html import escape
 from pathlib import Path
 from typing import Any
+from urllib.parse import urljoin
 
-from properdocs.structure.files import File
-
+ROOT = Path(__file__).parent.parent
 MARKER = "<!-- event-catalogue -->"
-CATALOGUE = Path(__file__).parent.parent / "dev" / "events" / "events.json"
+CATALOGUE = ROOT / "dev" / "events" / "events.json"
 DOWNLOADS = "events"
+FEED = "rss.xml"
+# Versions of the catalogue the feed goes back over, newest first
+FEED_ITEMS = 30
+# The kinds a feed reader is told about: the events themselves. A constant
+# that isn't one, or isn't decided yet, coming or going is for whoever keeps
+# the catalogue, not for its readers.
+FEED_KINDS = ("event", "entity_event_type")
 COLUMNS = [
     "event_type",
     "kind",
@@ -214,7 +229,11 @@ def render(catalogue: dict[str, Any]) -> str:
             f"and {counts['unknown']} constants not yet decided."
             + _dev_summary(catalogue)
         ),
-        f"Download: [CSV, for a spreadsheet]({DOWNLOADS}.csv) · [JSON]({DOWNLOADS}.json)",
+        (
+            f"Download: [CSV, for a spreadsheet]({DOWNLOADS}.csv) · [JSON]({DOWNLOADS}.json) · "
+            f"Follow: [RSS feed]({FEED}) of events new, removed, upcoming, going and changed, "
+            "each time the catalogue is updated"
+        ),
         "## Kinds",
         kinds,
         "## Catalogue",
@@ -231,7 +250,233 @@ def render(catalogue: dict[str, Any]) -> str:
     ])
 
 
+@dataclass(frozen=True)
+class Version:
+    """The catalogue as one commit to main left it."""
+
+    commit: str
+    date: datetime
+    catalogue: dict[str, Any]
+
+
+@dataclass(frozen=True)
+class _Event:
+    """One event type, as a feed reader sees it - however many constants
+    the catalogue has it under."""
+
+    event_type: str
+    kind: str
+    certain: bool
+    integration: str
+    constants: tuple[str, ...]
+    upcoming: bool
+    going: bool
+
+
+def _git(*args: str) -> str:
+    return subprocess.run(  # nosec B603 B607 - git, with fixed arguments
+        ["git", *args], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout
+
+
+def history(limit: int = FEED_ITEMS) -> list[Version]:
+    """The catalogue's versions on this branch, oldest first: the last
+    `limit` changes, and the one before them to compare the first with.
+    By first parent, so on main each is the merge that published it.
+    Empty without git, or with only one version in a shallow clone."""
+    path = CATALOGUE.relative_to(ROOT).as_posix()
+    try:
+        log = _git(
+            "log", "--first-parent", f"-n{limit + 1}", "--format=%H %cI", "--", path
+        )
+        versions = []
+        for line in reversed(log.splitlines()):
+            commit, date = line.split()
+            catalogue = json.loads(_git("show", f"{commit}:{path}"))
+            versions.append(Version(commit, datetime.fromisoformat(date), catalogue))
+    except OSError, subprocess.CalledProcessError, ValueError:
+        return []
+    return versions
+
+
+def _events(catalogue: dict[str, Any]) -> dict[tuple[str, str], _Event]:
+    """The catalogue's events, by event type and domain: an event type is
+    only unique within an integration, and may be declared more than once
+    there - two event entity types sharing a value."""
+    groups: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+    for entry in catalogue["events"]:
+        if entry["kind"] in FEED_KINDS and entry.get("event_type"):
+            groups[entry["event_type"], entry.get("domain") or ""].append(entry)
+    return {
+        key: _Event(
+            event_type=key[0],
+            kind=group[0]["kind"],
+            certain=any(e["certain"] for e in group),
+            integration=group[0].get("integration") or key[1],
+            constants=tuple(
+                sorted({e["constant"] for e in group if e.get("constant")})
+            ),
+            upcoming=all(e.get("upcoming") for e in group),
+            going=all(e.get("going") for e in group),
+        )
+        for key, group in groups.items()
+    }
+
+
+# Each section of a feed item: its key, and its heading
+SECTIONS = [
+    ("new", "New"),
+    ("removed", "Removed"),
+    ("upcoming", "Upcoming, on the dev branch"),
+    ("going", "Going, on the dev branch"),
+    ("withdrawn", "No longer upcoming"),
+    ("changed", "Changed"),
+]
+
+
+def changes(
+    before: dict[str, Any], after: dict[str, Any]
+) -> dict[str, list[tuple[_Event, str]]]:
+    """What a reader is told changed between two versions of the catalogue,
+    by section: each event, with what changed about it ("" but for
+    "changed"). A release's events and the dev branch's upcoming ones are
+    told apart: an upcoming event is new when a release first has it."""
+    old, new = _events(before), _events(after)
+    found: dict[str, list[tuple[_Event, str]]] = {key: [] for key, _ in SECTIONS}
+    for key in sorted(old.keys() | new.keys()):
+        was, now = old.get(key), new.get(key)
+        if now is None:
+            if was is not None:
+                found["withdrawn" if was.upcoming else "removed"].append((was, ""))
+        elif now.upcoming:
+            if was is None:
+                found["upcoming"].append((now, ""))
+        elif was is None or was.upcoming:
+            found["new"].append((now, ""))
+        else:
+            if now.going and not was.going:
+                found["going"].append((now, ""))
+            if detail := _differences(was, now):
+                found["changed"].append((now, detail))
+    return found
+
+
+_KIND_NAMES = {kind: name.lower() for kind, name, _, _ in KINDS}
+
+
+def _differences(was: _Event, now: _Event) -> str:
+    said = []
+    if was.kind != now.kind:
+        said.append(f"{_KIND_NAMES[was.kind]} → {_KIND_NAMES[now.kind]}")
+    if was.certain != now.certain:
+        said.append("now certain" if now.certain else "now only probable")
+    if was.constants != now.constants:
+        said.append(
+            f"constant {', '.join(was.constants) or 'none'} → "
+            f"{', '.join(now.constants) or 'none'}"
+        )
+    return "; ".join(said)
+
+
+def _title(
+    before: dict[str, Any], after: dict[str, Any], found: dict[str, list]
+) -> str:
+    counts = ", ".join(
+        f"{len(found[key])} {name.split(',')[0].lower()}"
+        for key, name in SECTIONS
+        if found[key]
+    )
+    # What moved on: a release, or the dev branch at the next weekly scan -
+    # or neither, when the catalogue itself was corrected
+    release = after["home_assistant"]
+    if release != before["home_assistant"]:
+        what = f"Home Assistant {release}"
+    elif after.get("dev") != before.get("dev"):
+        what = "Home Assistant dev branch"
+    else:
+        what = f"Corrections, at Home Assistant {release}"
+    return f"{what}: {counts}"
+
+
+def _description(found: dict[str, list[tuple[_Event, str]]]) -> str:
+    parts = []
+    for key, heading in SECTIONS:
+        if not found[key]:
+            continue
+        items = "".join(
+            f"<li><code>{escape(event.event_type)}</code> - {escape(event.integration)}"
+            + (f" ({escape(', '.join(event.constants))})" if event.constants else "")
+            + ("" if event.certain else ", <em>probably</em>")
+            + (f": {escape(detail)}" if detail else "")
+            + "</li>"
+            for event, detail in found[key]
+        )
+        parts.append(f"<h3>{escape(heading)}</h3><ul>{items}</ul>")
+    return "".join(parts)
+
+
+_ATOM = "http://www.w3.org/2005/Atom"
+
+
+def feed(versions: list[Version], site_url: str) -> str:
+    """An RSS 2.0 feed with an item for each version that changed what a
+    reader is told about, newest first. The oldest version is only there to
+    compare the next with. Dated by commit, not when built, so building the
+    site again doesn't change it."""
+    page = urljoin(site_url, "events/")
+    ET.register_namespace("atom", _ATOM)
+    rss = ET.Element("rss", version="2.0")
+    channel = ET.SubElement(rss, "channel")
+    for tag, text in (
+        ("title", "Home Assistant Event Catalogue"),
+        ("link", page),
+        (
+            "description",
+            (
+                "Event types Home Assistant core fires, as they're added, removed and "
+                "changed in its releases and on its dev branch."
+            ),
+        ),
+        ("language", "en"),
+    ):
+        ET.SubElement(channel, tag).text = text
+    ET.SubElement(
+        channel,
+        f"{{{_ATOM}}}link",
+        href=urljoin(page, FEED),
+        rel="self",
+        type="application/rss+xml",
+    )
+    items = []
+    for before, after in itertools.pairwise(versions):
+        found = changes(before.catalogue, after.catalogue)
+        if any(found.values()):
+            items.append((
+                after,
+                _title(before.catalogue, after.catalogue, found),
+                found,
+            ))
+    if items:
+        ET.SubElement(channel, "lastBuildDate").text = format_datetime(
+            items[-1][0].date
+        )
+    for version, title, found in reversed(items):
+        item = ET.SubElement(channel, "item")
+        ET.SubElement(item, "title").text = title
+        ET.SubElement(item, "link").text = page
+        ET.SubElement(item, "description").text = _description(found)
+        ET.SubElement(item, "pubDate").text = format_datetime(version.date)
+        guid = ET.SubElement(item, "guid", isPermaLink="false")
+        guid.text = f"event-catalogue-{version.commit}"
+    ET.indent(rss)
+    return ET.tostring(rss, encoding="unicode", xml_declaration=True) + "\n"
+
+
 def on_files(files, config):
+    # Here rather than at the top, so the tests can import this module
+    # without the docs' own dependencies installed
+    from properdocs.structure.files import File
+
     catalogue = _load()
     for name, content in (
         (f"events/{DOWNLOADS}.csv", _csv(catalogue)),
@@ -239,13 +484,19 @@ def on_files(files, config):
             f"events/{DOWNLOADS}.json",
             json.dumps(catalogue, indent=1, ensure_ascii=False),
         ),
+        (f"events/{FEED}", feed(history(), config.site_url or "/")),
     ):
         files.append(File.generated(config, name, content=content))
     return files
 
 
 def on_page_markdown(markdown, page, config, files):
-    return markdown.replace(MARKER, render(_load())) if MARKER in markdown else markdown
+    if MARKER not in markdown:
+        return markdown
+    # For the <link rel="alternate"> in overrides/main.html, so a browser or
+    # feed reader finds the feed from the page
+    page.meta["feed_url"] = urljoin(config.site_url or "/", f"events/{FEED}")
+    return markdown.replace(MARKER, render(_load()))
 
 
 def on_nav(nav, config, files):
