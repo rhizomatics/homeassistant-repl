@@ -85,7 +85,7 @@ repos:
           SHELLCHECK_OPTS: --exclude=SC2086
 
   - repo: https://github.com/astral-sh/ty-pre-commit
-    rev: v0.0.109
+    rev: v0.0.110
     hooks:
       - id: ty
         # The hook's own entry, but without ~/.config/uv/uv.toml, as for
