@@ -109,8 +109,9 @@ class LiveSession:
 
     A statement runs on the server if it reads a name that lives there:
     `hass`, `obj`, or a variable an earlier server-side statement assigned
-    (`s = hass.states.get("sun.sun")`, then `s.state`). Everything else
-    runs locally. A name lives wherever it was last assigned.
+    (`s = hass.states.get("sun.sun")`, then `s.state`). A function or
+    lambda with a `hass` or `obj` parameter counts as reading it. Everything
+    else runs locally. A name lives wherever it was last assigned.
 
     The two namespaces are otherwise separate, and only plain data
     (strings, numbers, lists/dicts of them) crosses between them. Local ->
@@ -516,6 +517,11 @@ class _Names(ast.NodeVisitor):
 
     def visit_arg(self, node: ast.arg) -> None:
         self.bound.add(node.arg)
+        # A function taking `hass` or `obj` is there to be given Home
+        # Assistant's own, which only exist over there - so it's defined
+        # there, as if its body used them, even where it doesn't.
+        if node.arg in REMOTE_ONLY:
+            self.loaded.add(node.arg)
 
     def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
         # Annotations aren't read: nothing evaluates them when the statement

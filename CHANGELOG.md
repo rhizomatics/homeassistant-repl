@@ -4,6 +4,11 @@
     For live mode, generally the client and server component have to be on the same version. Different versions *might* work
     with each other for point releases
 
+# 1.0.2
+
+## ✨ Enhancements
+- A function or lambda that takes a `hass` or `obj` parameter is defined inside Home Assistant, in live and exec modes, even when its body doesn't use them. `def detail(hass): return open("/config/x.json").read()` then `detail(hass)` reads Home Assistant's file. Before, the function was defined locally and the call was refused, unless its body happened to use `hass`. Client only: the server component is unchanged
+
 # 1.0.1
 
 ## ✨ Enhancements
