@@ -20,6 +20,9 @@ devcontainer, unless the user has said the target instance is fine to change.
   working directory, or a default server set in `~/.config/ha-repl/config.toml` -
   `ha-repl servers` lists what is configured. If none of these is there, ask the user; don't
   look for a token elsewhere.
+- If `ha-repl` stops with `environment variable ... is not set` for a configured server, the user's
+  setup supplies that token another way, such as a wrapper command or a vault. Look for how in your
+  instructions before asking the user; don't go looking for the token itself.
 - If `ha-repl` reports that it is ignoring a `.ha-repl` directory, tell the user. Don't run
   `ha-repl trust` yourself: it approves code to run, which is the user's decision.
 - The user's plugins may define extra names. `MODE` and `SERVER` are also set: `MODE`
@@ -79,6 +82,10 @@ dicts of them, up to about 100,000 characters. What crosses is a copy.
   inside the statement that uses `hass`, or uses `hass` or `obj` in its own body. Either way it
   is defined there and stays in the session for later statements, so there is no need to keep
   it in `hass.data`.
+- Files on the Home Assistant host, such as its config directory, are only reachable from code that
+  runs inside Home Assistant. Put the file access in a statement that uses `hass`, such as
+  `os.listdir(hass.config.path("www"))`, or in a function whose body uses `hass`. Otherwise it runs locally
+  and reads your own disk.
 
 ```bash
 ha-repl --json exec -t 30 - <<'PY'
