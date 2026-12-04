@@ -4,7 +4,7 @@
     For live mode, generally the client and server component have to be on the same version. Different versions *might* work
     with each other for point releases
 
-# 1.0.2
+# 1.0.3
 
 ## ✨ Enhancements
 - A function or lambda that takes a `hass` or `obj` parameter is executed server-side in live and exec modes. Previously this was only the case if these objects were referred in the body of the function. 
@@ -16,6 +16,9 @@
   In the above example `detail(hass)` reads Home Assistant's file. 
   - Before, the function was defined locally and the call was refused, unless its body happened to use `hass`. 
 - Client only: the server component is unchanged
+
+## 📝 Other changes
+- Standard brand logos added
 
 # 1.0.1
 
