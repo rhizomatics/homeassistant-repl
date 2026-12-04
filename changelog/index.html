@@ -1667,8 +1667,14 @@ with each other for point releases</p>
 <h1 id="102">1.0.2<a class="headerlink" href="#102" title="Permanent link">&para;</a></h1>
 <h2 id="-enhancements">✨ Enhancements<a class="headerlink" href="#-enhancements" title="Permanent link">&para;</a></h2>
 <ul>
-<li>A function or lambda that takes a <code>hass</code> or <code>obj</code> parameter is defined inside Home Assistant, in live and exec modes, even when its body doesn't use them. <code>def detail(hass): return open("/config/x.json").read()</code> then <code>detail(hass)</code> reads Home Assistant's file. Before, the function was defined locally and the call was refused, unless its body happened to use <code>hass</code>. Client only: the server component is unchanged</li>
+<li>A function or lambda that takes a <code>hass</code> or <code>obj</code> parameter is executed server-side in live and exec modes. Previously this was only the case if these objects were referred in the body of the function. </li>
 </ul>
+<p><div class="language-python highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">detail</span><span class="p">(</span><span class="n">hass</span><span class="p">):</span>
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="k">return</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"/config/x.json"</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+</span></code></pre></div>
+  In the above example <code>detail(hass)</code> reads Home Assistant's file. 
+  - Before, the function was defined locally and the call was refused, unless its body happened to use <code>hass</code>. 
+- Client only: the server component is unchanged</p>
 <h1 id="101">1.0.1<a class="headerlink" href="#101" title="Permanent link">&para;</a></h1>
 <h2 id="-enhancements_1">✨ Enhancements<a class="headerlink" href="#-enhancements_1" title="Permanent link">&para;</a></h2>
 <ul>
