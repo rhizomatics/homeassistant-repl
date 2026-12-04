@@ -46,6 +46,15 @@ Since `hass` and `obj` only exist inside Home Assistant, any statement that uses
 
 The decision is made per statement, so several lines pasted or run together can use both sides.
 
+A function or lambda that takes a `hass` or `obj` parameter is defined inside Home Assistant too, even when its body doesn't use them, since there is nothing local to call it with. So everything it does happens there, file access included:
+
+```python
+>>> import os
+>>> def config_files(hass):
+...     return sorted(os.listdir("/config"))    # Home Assistant's /config, not yours
+>>> config_files(hass)
+```
+
 ## Looking Inside Objects
 
 Most of what `hass` holds - the config, a registry, an entity, a config entry - prints as little more than its class name, since the object itself can't leave Home Assistant. `show()` looks inside one, and prints its attributes and their values in colour, one to a line:
