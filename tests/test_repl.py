@@ -9,7 +9,7 @@ from typing import Any
 
 from homeassistant_repl.client import HaReplError
 from homeassistant_repl.local_session import LocalSession
-from homeassistant_repl.repl import Captured, LiveSession, is_quit_call
+from homeassistant_repl.repl import Captured, LiveSession, Plan, is_quit_call
 
 
 class FakeClient:
@@ -106,6 +106,44 @@ async def test_variable_left_on_the_server_routes_later_commands_there():
 
     assert client.executed[-1] == "s.state"
     assert "s" not in live.local.globals_
+
+
+async def test_function_taking_hass_is_defined_in_home_assistant():
+    # Its body never reads `hass` - it opens a file on the Home Assistant
+    # host - but it can only be called with Home Assistant's own.
+    client = FakeClient()
+    live = _live(client)
+    snippet = (
+        'def detail(hass):\n    return open("/config/x.json").read()\ndetail(hass)'
+    )
+
+    assert live.plan(snippet) == Plan(("HA",))
+    assert await live.run(snippet)
+
+    assert client.executed == [
+        'def detail(hass):\n    return open("/config/x.json").read()',
+        "detail(hass)",
+    ]
+    assert "detail" not in live.local.globals_
+
+
+async def test_lambda_taking_obj_is_defined_in_home_assistant():
+    client = FakeClient()
+    live = _live(client)
+
+    assert await live.run('size = lambda obj: len(open("/config/x.json").read())')
+
+    assert client.executed == ['size = lambda obj: len(open("/config/x.json").read())']
+
+
+async def test_function_without_hass_or_obj_stays_local():
+    client = FakeClient()
+    live = _live(client)
+
+    assert await live.run("def double(x):\n    return x * 2\ny = double(2)")
+
+    assert client.executed == []
+    assert live.local.globals_["y"] == 4
 
 
 async def test_existing_server_session_variables_are_picked_up_at_startup():

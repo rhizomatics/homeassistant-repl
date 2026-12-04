@@ -79,7 +79,8 @@ dicts of them, up to about 100,000 characters. What crosses is a copy.
 - Local functions, classes and dataframes don't cross. Calling a local function on a value from
   `hass` in one statement is refused; assign the plain value first, then call the function.
 - A function or lambda that has to run inside Home Assistant, such as a callback, is written
-  inside the statement that uses `hass`, or uses `hass` or `obj` in its own body. Either way it
+  inside the statement that uses `hass`, or uses `hass` or `obj` in its own body, or takes a `hass`
+  or `obj` parameter (client 1.0.2 or later). Either way it
   is defined there and stays in the session for later statements, so there is no need to keep
   it in `hass.data`.
 - Files on the Home Assistant host, such as its config directory, are only reachable from code that
