@@ -87,8 +87,8 @@ jobs:
         include:
           - ha-version: "2026.8"
             ha-override: "2026.8.*"
-          - ha-version: "2026.11"
-            ha-override: "2026.11.*"
+          - ha-version: "2026.12"
+            ha-override: "2026.12.*"
             # Home Assistant's own test package, replacing pytest-homeassistant-custom-component from 2026.11
             ha-test-package: pytest-homeassistant
 
