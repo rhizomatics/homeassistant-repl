@@ -1198,9 +1198,7 @@ import homeassistant_repl
 
 
 async def main() -> None:
-    obj = await homeassistant_repl.connect(
-        url="http://homeassistant.local:8123", token="..."
-    )
+    obj = await homeassistant_repl.connect(url="http://homeassistant.local:8123", token="...")
     print(obj["/rflink/binary_sensor/hall_pir"].state)
 
 
