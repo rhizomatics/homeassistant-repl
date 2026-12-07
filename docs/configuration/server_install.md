@@ -58,4 +58,4 @@ logger:
 
 `nanoarrow` and `sqlparse`, installed for `sql`, stay in Home Assistant's Python environment until it is next rebuilt (as on an upgrade). Nothing uses them.
 
-See the [Known Limitations](../help/known_limitations.md) for what the server can't do.
+See the [Known Limitations](../help/troubleshooting.md#known-limitations) for what the server can't do.

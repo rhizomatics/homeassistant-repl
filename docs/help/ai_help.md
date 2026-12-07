@@ -1,4 +1,5 @@
 ---
+icon: material/robot-outline
 tags:
   - ai
   - claude
@@ -17,7 +18,7 @@ AI agents, like Claude or ChatGPT, are becoming increasingly better at giving go
 
 They can diagnose issues, suggest how make notifications work how you want, and work end-to-end across integrations.
 
-Even if you don't have an AI agent, Google search will come up with AI agent advice itself. Ask the question, and if necessary mention you want to use the **Home Assistant REPL* integration from the Home Assistant Marketplace or the `ha_repl` uvx tool.
+Even if you don't have an AI agent, Google search will come up with AI agent advice itself. Ask the question, and if necessary mention you want to use the **Home Assistant REPL** integration from the Home Assistant Marketplace or the `ha_repl` uvx tool.
 
 Not all searches in Google result in AI advice, and you might have this switched off, however you should still get pointed directly at the right page in the on-line Home Assistant REPL help.
 

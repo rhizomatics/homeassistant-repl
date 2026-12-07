@@ -1,9 +1,10 @@
+---
+icon: material/lock
+description: Information on how Home Assistant REPL uses Home Assistant data, and guidance on doing so securely.
+---
 # Privacy
 
-`ha-repl` is a developer tool with full access to a Home Assistant instance. Rhizomatics receives none of the
-data it reads, but that data can include personal information, and when an agent uses it the data is sent on
-to the agent's model provider. This page covers what it can reach, where that data goes, and how to keep the
-exposure down.
+`ha-repl` is a developer tool with full access to a Home Assistant instance. Rhizomatics receives none of the data it reads, but that data can include personal information, and when an agent uses it the data is sent on to the agent's model provider. This page covers what it can reach, where that data goes, and how to keep the exposure down.
 
 ## What Rhizomatics collects
 
