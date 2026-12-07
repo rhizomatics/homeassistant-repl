@@ -1,7 +1,7 @@
 # Type checks, lint and tests, with a read-only token, so release.yml can run it on a tag. Badges and docs are
 # published from main by docs.yml, the one workflow here that writes to the repo.
 
-name: Github Deploy
+name: CI
 
 on:
   push:
@@ -17,7 +17,7 @@ permissions: {}
 # A newer push to a pull request cancels the run it supersedes. Other runs get a group of their own, so
 # they never cancel each other (one release run can call several of these workflows).
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('python-package-pr-{0}', github.event.pull_request.number) || format('python-package-{0}', github.run_id) }}
+  group: ${{ github.event_name == 'pull_request' && format('ci-pr-{0}', github.event.pull_request.number) || format('ci-{0}', github.run_id) }}
   cancel-in-progress: true
 
 jobs:
