@@ -13,6 +13,9 @@
 - In live mode, a string in a statement that runs locally, such as a `hass_api` call, completes entity ids, domains, actions and config entry ids from Home Assistant ([#50](https://github.com/rhizomatics/homeassistant-repl/issues/50))
 - Client and server both change: update both
 
+## 📝 Other changes
+- No more deprecation warning about `UNDEFINED` from Home Assistant 2026.12 on, when the integration loads. Home Assistant removes that alias in 2027.12. Earlier versions still work
+
 # 1.0.3
 
 ## ✨ Enhancements
