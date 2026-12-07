@@ -22,9 +22,12 @@ All of the objects (entities and actions for now) are arranged in a giant tree, 
 - [Actions](#actions)
   - Each integration's actions, in an `action` level beside its entity domains, to look at or call
 
-`help(obj)` gives a summary of all of this at the prompt.
+`help(obj)` gives a summary of all of this at the prompt. 
 
-All the usual Python tricks can of course also be used, iterators, comprehensions, classes, lambdas or a simple `len()`.
+All the usual Python tricks can of course also be used, iterators, comprehensions, classes, lambdas or a simple `len()`. Auto complete will show the paths within the tree for easy navigation.
+
+
+![objtree autocomplete](../assets/screenshots/objtree_lookup.png)
 
 ### `obj[]`
 
