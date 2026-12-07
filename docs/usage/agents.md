@@ -5,7 +5,14 @@ description: "Giving a coding agent ha-repl, to develop a Marketplace integratio
 
 # Agents
 
-A coding agent that can run Python against a running Home Assistant checks its ideas instead of guessing them from source: what a service's schema really is, what an entity's attributes hold, what's in the registries, why an automation didn't fire. `ha-repl` gives it that through [Exec Mode](modes/exec_mode.md), which covers the command, its JSON output and what runs where. This page is about setting an agent up for the two jobs it's most used for, and keeping its access under control.
+With `ha-repl`, a coding agent that can run Python against a running Home Assistant can now check its ideas instead of guessing them from source
+
+  - What a service's schema really is
+  - What an entity's attributes hold
+  - What's in the registries
+  - Why an automation didn't fire. 
+  
+`ha-repl` gives it that through [Exec Mode](modes/exec_mode.md), which covers the command, its JSON output and what runs where. This page is about setting an agent up for the two jobs it's most used for, and keeping its access under control.
 
 !!! warning
     Whatever an agent runs through `ha-repl exec` runs inside Home Assistant, with everything `hass` can reach, and whatever it reads goes to its model provider. Read [Privacy](../help/privacy.md) before pointing an agent at an instance with real people's data in it.
@@ -79,6 +86,9 @@ The stakes are different from a development instance, so:
 - **Open access for the piece of work, not for good.** The server component's switches for `hass` and `sql` each take a time limit - see [Limiting What Is Exposed](../configuration/server_install.md#limiting-what-is-exposed).
 - **Give `ha-repl` its own Home Assistant user and token**, so it can be revoked without disturbing anything else.
 - **Keep the token where the agent can't read it.** A `.env` file, or a `token` in `config.toml`, is readable by the agent too, and it can be copied into a prompt or a log. A lease, below, keeps it out of the agent's reach altogether.
+
+!!! tip
+    To really supercharge debugging, use a log aggregation service, and feed all the Home Assistant, Frigate, docker, firewall etc logs in there, then give the agent query access to that as well. See [Remote Logger](https://remote-logger.rhizomatics.org.uk) for how to get high quality event logging at any level down to DEBUG out of Home Assistant, and guidance on setting up home log aggregation, with a [Frigate example](https://remote-logger.rhizomatics.org.uk/usage/frigate/).
 
 ## Keeping Access on a Lease
 
@@ -292,6 +302,9 @@ The things fnox needs to be told, which the tasks take care of:
     exec mise run prod-run ha-repl -- "${ha[@]}" "$@"
     '''
     ```
+
+!!! tip
+    For Home Assistant developers, managing these environments, `mise` tooling and agents can be much easier with a product management tool like [HQ](https://hq.rhizomatics.org.uk), which gathers stats, sets policies, and uses a team of agents with different personae to manage one or more open source products.
 
 ### Telling the Agent
 
