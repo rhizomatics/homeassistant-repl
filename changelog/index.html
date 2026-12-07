@@ -1870,8 +1870,62 @@
 <p>For live mode, generally the client and server component have to be on the same version. Different versions <em>might</em> work
 with each other for point releases</p>
 </div>
-<h1 id="110">1.1.0<a class="headerlink" href="#110" title="Permanent link">&para;</a></h1>
+<h1 id="120">1.2.0<a class="headerlink" href="#120" title="Permanent link">&para;</a></h1>
+<h2 id="-security">🔒 Security<a class="headerlink" href="#-security" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Sensor Entities for Live Server sessions</strong>,</li>
+<li>On the integration's device: <ul>
+<li><em>Connected clients</em>, with who, from where, since when and what each has run</li>
+<li><em>Connected since</em></li>
+<li><em>Last disconnected</em> and who</li>
+<li><em>Last command</em>, with who sent it, what kind and in which session</li>
+<li><em>Running code</em>, on while anything runs</li>
+<li><em>Sessions</em>. </li>
+</ul>
+</li>
+<li><em>Last command</em> and <em>Last disconnected</em> carry on through a restart. </li>
+<li>An automation can now tell you whenever someone connects. See <a href="https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/#watching-who-uses-it">Watching Who Uses It</a></li>
+<li><strong>Switch Entities to control access to for <code>hass</code> and <code>sql</code></strong></li>
+<li><em>Expose hass</em> and <em>Expose sql</em>, alongside <strong>Configure</strong><ul>
+<li>A dashboard or an automation can switch them off, overnight say.</li>
+<li>Only an admin can switch one on: any user can use a switch, so turning one on is refused to anyone else. </li>
+<li>Switching either way drops a time limit set in <strong>Configure</strong></li>
+</ul>
+</li>
+<li><strong>Choose Log Level for Remote Commands to Home Assistant Log</strong></li>
+<li>Choose in <strong>Configure</strong>: <code>debug</code>, <code>info</code> or <code>warning</code>, <code>info</code> unless changed. </li>
+<li>Code that raised an error or was stopped, a failed query and a run cut off by its connection closing are logged a level higher, at <code>warning</code>, or <code>error</code> if the level is <code>warning</code>. </li>
+<li>Clients connecting and disconnecting are logged too, with their address. </li>
+<li>See <a href="https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/#stopping-code-and-the-log">Stopping Code and the Log</a></li>
+<li>Before, every command was logged at <code>warning</code>. Since Home Assistant's log shows <code>warning</code> and above unless told otherwise, only commands that went wrong now show there by default: choose <code>warning</code> to see them all as before</li>
+<li>Use <a href="https://remote-logger.rhizomatics.org.uk" class="external">Remote Logger</a> to send this to a syslog or OTel logging service or view on the local Home Assistant log viewer</li>
+<li>Diagnostics say how many clients are connected and when the last command came, but not who or from where</li>
+<li>The <a href="https://homeassistant-repl.rhizomatics.org.uk/help/privacy/">Privacy</a> page covers what the log and the sensors keep, and who can see them</li>
+</ul>
 <h2 id="-enhancements">✨ Enhancements<a class="headerlink" href="#-enhancements" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Improved Auto Complere for Loops and Comprehensions</strong></li>
+<li>A loop or comprehension variable completes, in the shell and from Home Assistant</li>
+<li>Example getting to <code>e.</code> when typing in <code>[e for e in ent_reg.entities.values() if e.</code> <ul>
+<li>Offers a registry entry's attributes</li>
+<li><code>e.</code> in a <code>for e in hass.states.async_all():</code> block a <code>State</code>'s attributes.</li>
+</ul>
+</li>
+<li>Its items are found from a plain list, tuple, set or dict, or from the type the iterable's annotation gives them, through Home Assistant's generic registry classes.</li>
+<li>No code runs on the server to provide this, only values cached already by Home Assistant core</li>
+<li>A transparent pie as the integration's icon in Home Assistant, in place of the old one</li>
+</ul>
+<h2 id="-bug-fixes">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Completing after something Home Assistant couldn't follow, such as <code>e.</code> in a comprehension, stopped the shell with <code>Exception 'incomplete'</code>. The client now copes with an older server's answer too.</li>
+</ul>
+<h2 id="-other-changes">📝 Other changes<a class="headerlink" href="#-other-changes" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Client and server both change: update both</li>
+<li>Icons used in Home Assistant now match the web site, and "devshell" icons removed</li>
+</ul>
+<h1 id="110">1.1.0<a class="headerlink" href="#110" title="Permanent link">&para;</a></h1>
+<h2 id="-enhancements_1">✨ Enhancements<a class="headerlink" href="#-enhancements_1" title="Permanent link">&para;</a></h2>
 <ul>
 <li>In Home Assistant's own Debug console, <code>from custom_components.ha_repl_server.console import *</code> brings in <code>obj</code>, <code>ent_reg</code>, <code>dev_reg</code>, a <code>help()</code> that shows its summary in the console rather than the log, and <code>source()</code> for a GitHub link to an object's source. See <a href="https://homeassistant-repl.rhizomatics.org.uk/usage/debug_console/">In the Debug Console</a></li>
 <li><code>ent_reg</code> and <code>dev_reg</code>, the entity and device registries, are there in live and exec sessions alongside <code>hass</code>, without <code>er.async_get(hass)</code> each time. Like <code>hass</code>, they're there only while the integration's "Expose <code>hass</code>" option is on, and a statement using them runs inside Home Assistant</li>
@@ -1881,7 +1935,7 @@ with each other for point releases</p>
 <li>In live mode, a string in a statement that runs locally, such as a <code>hass_api</code> call, completes entity ids, domains, actions and config entry ids from Home Assistant (<a href="https://github.com/rhizomatics/homeassistant-repl/issues/50" class="external">#50</a>)</li>
 <li>Client and server both change: update both</li>
 </ul>
-<h2 id="-other-changes">📝 Other changes<a class="headerlink" href="#-other-changes" title="Permanent link">&para;</a></h2>
+<h2 id="-other-changes_1">📝 Other changes<a class="headerlink" href="#-other-changes_1" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Now automatically tested on every build and release for Home Assistant <strong>2026.12</strong> release.</li>
 <li>No changes required for compatibility</li>
@@ -1897,7 +1951,7 @@ with each other for point releases</p>
 <li>Guidance for coding agents like Claude Code using ha-repl for debugging or trialling ideas</li>
 </ul>
 <h1 id="103">1.0.3<a class="headerlink" href="#103" title="Permanent link">&para;</a></h1>
-<h2 id="-enhancements_1">✨ Enhancements<a class="headerlink" href="#-enhancements_1" title="Permanent link">&para;</a></h2>
+<h2 id="-enhancements_2">✨ Enhancements<a class="headerlink" href="#-enhancements_2" title="Permanent link">&para;</a></h2>
 <ul>
 <li>A function or lambda that takes a <code>hass</code> or <code>obj</code> parameter is executed server-side in live and exec modes. Previously this was only the case if these objects were referred in the body of the function. </li>
 </ul>
@@ -1907,16 +1961,16 @@ with each other for point releases</p>
   In the above example <code>detail(hass)</code> reads Home Assistant's file. 
   - Before, the function was defined locally and the call was refused, unless its body happened to use <code>hass</code>. 
 - Client only: the server component is unchanged</p>
-<h2 id="-other-changes_1">📝 Other changes<a class="headerlink" href="#-other-changes_1" title="Permanent link">&para;</a></h2>
+<h2 id="-other-changes_2">📝 Other changes<a class="headerlink" href="#-other-changes_2" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Standard brand logos added</li>
 </ul>
 <h1 id="101">1.0.1<a class="headerlink" href="#101" title="Permanent link">&para;</a></h1>
-<h2 id="-enhancements_2">✨ Enhancements<a class="headerlink" href="#-enhancements_2" title="Permanent link">&para;</a></h2>
+<h2 id="-enhancements_3">✨ Enhancements<a class="headerlink" href="#-enhancements_3" title="Permanent link">&para;</a></h2>
 <ul>
 <li>The <a href="https://homeassistant-repl.rhizomatics.org.uk/events/">Event Catalogue</a> has an <a href="https://homeassistant-repl.rhizomatics.org.uk/events/rss.xml">RSS feed</a>: each update to the catalogue lists the events that are new, removed, changed, and upcoming or going on Home Assistant's dev branch</li>
 </ul>
-<h2 id="-bug-fixes">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes" title="Permanent link">&para;</a></h2>
+<h2 id="-bug-fixes_1">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_1" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Code inside Home Assistant that takes more than 30 seconds without printing - waiting on an event, say - is waited for. Before, the connection was reported lost after 30 seconds and made again, though the code was still running</li>
 </ul>
@@ -1934,13 +1988,13 @@ with each other for point releases</p>
 <ul>
 <li>The <a href="https://homeassistant-repl.rhizomatics.org.uk/events/">Event Catalogue</a> is a work in progress now, no longer experimental: it's in the top menu, listed for search engines and in <code>llms.txt</code> for agents, and carries on being built up</li>
 </ul>
-<h2 id="-bug-fixes_1">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_1" title="Permanent link">&para;</a></h2>
+<h2 id="-bug-fixes_2">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_2" title="Permanent link">&para;</a></h2>
 <ul>
 <li>In live mode, <code>obj.values()</code> and <code>obj.items()</code> at the root of the tree work, and <code>"mqtt" in obj</code> is true for an integration <code>obj.keys()</code> lists. Each of the integrations' bare names was taken for an entity id, so looking one up failed</li>
 <li>In live mode, raising an exception whose own message can't be made - its <code>__str__</code> raises - is reported as an error, with <code>&lt;exception str() failed&gt;</code> for its message. Before, the command failed instead of answering</li>
 </ul>
 <h1 id="0160">0.16.0<a class="headerlink" href="#0160" title="Permanent link">&para;</a></h1>
-<h2 id="-enhancements_3">✨ Enhancements<a class="headerlink" href="#-enhancements_3" title="Permanent link">&para;</a></h2>
+<h2 id="-enhancements_4">✨ Enhancements<a class="headerlink" href="#-enhancements_4" title="Permanent link">&para;</a></h2>
 <ul>
 <li>A lost connection to Home Assistant is made again automatically, in live and API modes - after the shell was left idle behind a proxy, or Home Assistant restarted. See <a href="https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/#lost-connections">Lost Connections</a><ul>
 <li>Commands that only read, such as <code>sql(...)</code>, are asked again on the new connection, so they just work</li>
@@ -1950,7 +2004,7 @@ with each other for point releases</p>
 </ul>
 </li>
 </ul>
-<h2 id="-bug-fixes_2">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_2" title="Permanent link">&para;</a></h2>
+<h2 id="-bug-fixes_3">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_3" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>help</code> without calling it, and <code>help?</code>, say how to use help, rather than showing a function's address or a bare signature (<a href="https://github.com/rhizomatics/homeassistant-repl/issues/44" class="external">#44</a>)</li>
 <li><code>thing?</code> for a name the shell doesn't have says so in a line, rather than with a <code>NameError</code> traceback - <code>sql?</code> in API mode says <code>sql</code> is only in live mode (<a href="https://github.com/rhizomatics/homeassistant-repl/issues/44" class="external">#44</a>)</li>
@@ -1964,7 +2018,7 @@ with each other for point releases</p>
 </li>
 </ul>
 <h1 id="0150">0.15.0<a class="headerlink" href="#0150" title="Permanent link">&para;</a></h1>
-<h2 id="-enhancements_4">✨ Enhancements<a class="headerlink" href="#-enhancements_4" title="Permanent link">&para;</a></h2>
+<h2 id="-enhancements_5">✨ Enhancements<a class="headerlink" href="#-enhancements_5" title="Permanent link">&para;</a></h2>
 <ul>
 <li>For selected string values, completion offers what Home Assistant has for the name the string is given to - a parameter, keyword argument or dict key<ul>
 <li>Entity ids, with their names, for <code>entity_id</code> and <code>entity_ids</code>: <code>hass.states.get("</code>, <code>entity_id="</code>, <code>target={"entity_id": "</code>, and a list given to any of them</li>
@@ -1982,7 +2036,7 @@ with each other for point releases</p>
 <li><code>sql("</code> completes table names after <code>from</code> and <code>join</code>, a table's columns after its name or alias and a <code>.</code>, and elsewhere the columns of the tables named so far - in single or triple quotes, over several lines. <code>sql.table("</code> completes table names</li>
 </ul>
 <h1 id="0141">0.14.1<a class="headerlink" href="#0141" title="Permanent link">&para;</a></h1>
-<h2 id="-bug-fixes_3">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_3" title="Permanent link">&para;</a></h2>
+<h2 id="-bug-fixes_4">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_4" title="Permanent link">&para;</a></h2>
 <ul>
 <li>The live server loads again on Home Assistant 2026.8.x. 0.14.0 imported <code>probatio</code>, which Home Assistant only ships from 2026.9</li>
 </ul>
@@ -1992,7 +2046,7 @@ with each other for point releases</p>
 </ul>
 <h1 id="0140">0.14.0<a class="headerlink" href="#0140" title="Permanent link">&para;</a></h1>
 <p>This release brings auto-complete for code and the object tree, integrated help/source-code lookup, much improved CLI history and lots more.</p>
-<h2 id="-enhancements_5">✨ Enhancements<a class="headerlink" href="#-enhancements_5" title="Permanent link">&para;</a></h2>
+<h2 id="-enhancements_6">✨ Enhancements<a class="headerlink" href="#-enhancements_6" title="Permanent link">&para;</a></h2>
 <h3 id="shell-history">Shell History<a class="headerlink" href="#shell-history" title="Permanent link">&para;</a></h3>
 <ul>
 <li>A whole statement or block is edited and kept in history as one entry, in live and API modes alike</li>
@@ -2055,13 +2109,13 @@ with each other for point releases</p>
 <li><a href="https://homeassistant-repl.rhizomatics.org.uk/developer/rfcs/0002-auto-completed/">RFC 0002</a> has the results of its step 0 spike, and where <code>ha-repl</code> would still differ from the Debug console once it's done</li>
 <li>New <a href="https://homeassistant-repl.rhizomatics.org.uk/usage/debug_console/">Debug Console</a> page, comparing <code>ha-repl</code> with the Debug console that Home Assistant 2026.11 adds</li>
 </ul>
-<h2 id="-other-changes_2">📝 Other changes<a class="headerlink" href="#-other-changes_2" title="Permanent link">&para;</a></h2>
+<h2 id="-other-changes_3">📝 Other changes<a class="headerlink" href="#-other-changes_3" title="Permanent link">&para;</a></h2>
 <ul>
 <li>If <code>nanoarrow</code> can't be installed or loaded, only <code>sql</code> is switched off, with the reason in the log and the shell, rather than the whole integration failing to load</li>
 <li><code>nanoarrow</code> and <code>sqlparse</code> are installed when the integration starts, no longer as its manifest requirements</li>
 </ul>
 <h1 id="0130">0.13.0<a class="headerlink" href="#0130" title="Permanent link">&para;</a></h1>
-<h2 id="-enhancements_6">✨ Enhancements<a class="headerlink" href="#-enhancements_6" title="Permanent link">&para;</a></h2>
+<h2 id="-enhancements_7">✨ Enhancements<a class="headerlink" href="#-enhancements_7" title="Permanent link">&para;</a></h2>
 <h3 id="sql">SQL<a class="headerlink" href="#sql" title="Permanent link">&para;</a></h3>
 <ul>
 <li>A result column of a Recorder table comes back as what it holds, going by how <code>db_schema</code> declares it</li>
@@ -2096,7 +2150,7 @@ with each other for point releases</p>
 <li><em>Configure</em> shows the minutes left on a running limit, to change or clear</li>
 </ul>
 <h1 id="0120">0.12.0<a class="headerlink" href="#0120" title="Permanent link">&para;</a></h1>
-<h2 id="-enhancements_7">✨ Enhancements<a class="headerlink" href="#-enhancements_7" title="Permanent link">&para;</a></h2>
+<h2 id="-enhancements_8">✨ Enhancements<a class="headerlink" href="#-enhancements_8" title="Permanent link">&para;</a></h2>
 <h3 id="sql_1">SQL<a class="headerlink" href="#sql_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li>New virtual tables, to query as if they were real ones, in place of the join almost every query on these tables needs</li>
@@ -2129,7 +2183,7 @@ with each other for point releases</p>
 <li>A name used only in a type annotation no longer decides which side a statement runs on, and no longer stops it running inside Home Assistant because it "only exists in the local session"</li>
 <li>A bare declaration, such as <code>hass: HomeAssistant</code>, is no longer treated as an assignment</li>
 </ul>
-<h2 id="-enhancements_8">✨ Enhancements<a class="headerlink" href="#-enhancements_8" title="Permanent link">&para;</a></h2>
+<h2 id="-enhancements_9">✨ Enhancements<a class="headerlink" href="#-enhancements_9" title="Permanent link">&para;</a></h2>
 <h3 id="plugins">Plugins<a class="headerlink" href="#plugins" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>homeassistant_repl.plugin</code> declares <code>MODE</code>, <code>SERVER</code>, <code>hass</code>, <code>obj</code>, <code>sql</code> and <code>hass_api</code> for linters and type checkers, to import under <code>TYPE_CHECKING</code></li>
@@ -2141,7 +2195,7 @@ with each other for point releases</p>
 <li>A link is given to the example <a href="https://github.com/rhizomatics/supernotify/blob/main/.ha-repl/plugins/10-supernotify-internals.py" class="external">Supernotify ha-repl plugin code</a></li>
 </ul>
 <h1 id="0110">0.11.0<a class="headerlink" href="#0110" title="Permanent link">&para;</a></h1>
-<h2 id="-enhancements_9">✨ Enhancements<a class="headerlink" href="#-enhancements_9" title="Permanent link">&para;</a></h2>
+<h2 id="-enhancements_10">✨ Enhancements<a class="headerlink" href="#-enhancements_10" title="Permanent link">&para;</a></h2>
 <h3 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Implementation of <a href="https://homeassistant-repl.rhizomatics.org.uk/developer/rfcs/0001-persistent-config/">RFC-0001: Persistent Config</a></li>
@@ -2169,7 +2223,7 @@ with each other for point releases</p>
 <li>Reorganized and improved the configuration and installation</li>
 </ul>
 <h1 id="0100">0.10.0<a class="headerlink" href="#0100" title="Permanent link">&para;</a></h1>
-<h2 id="-enhancements_10">✨ Enhancements<a class="headerlink" href="#-enhancements_10" title="Permanent link">&para;</a></h2>
+<h2 id="-enhancements_11">✨ Enhancements<a class="headerlink" href="#-enhancements_11" title="Permanent link">&para;</a></h2>
 <h3 id="help_1">Help<a class="headerlink" href="#help_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>help()</code> on something local - <code>obj</code> in API mode, <code>sql</code> and its results, tables and rows - now gives a short summary of what it is for, its methods, properties and attributes, as it already did for objects inside Home Assistant. Special methods, inherited members, data descriptors and the method resolution order are left out</li>

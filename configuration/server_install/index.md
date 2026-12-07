@@ -29,6 +29,10 @@ Install via Marketplace (in the *Tools* page):
 
 Each switch has a time limit beside it, in minutes. Enter one and that capability is switched off again once the time is up, as if from the form - so it can be opened up for one piece of work without being left on. Leave the limit empty and it stays on.
 
+The same two switches are also entities on the integration's device, **Expose hass** and **Expose sql**, to use from a dashboard or an automation - to switch `hass` off overnight, say. While one has a time limit running, its `until` attribute says when it ends. Switching either entity drops that limit.
+
+- **Only an admin can switch one on.** Any Home Assistant user can use a switch, so turning one on is refused to a user who isn't an admin. Turning one off, which only takes access away, is open to anyone who can use the switch. An automation or script can do either, since only an admin can make one
+- Switching either way reloads the integration, as saving **Configure** does
 - The limit is counted from when the form is saved, and carries on through a restart of Home Assistant
 - Opening **Configure** again shows the minutes left, to change, or to clear for no limit
 - Saving the form, or a limit running out, reloads the integration, which ends any live sessions' server-side state
@@ -37,17 +41,36 @@ Each switch has a time limit beside it, in minutes. Enter one and that capabilit
 
 **Configure** also has a **Limits** section, folded away, setting how much one completion answer can hold, and how long it may take to find it: 500 items and 500 milliseconds unless changed. They keep completing through something very large - every path of a big `obj`, say - from holding up Home Assistant. An answer cut short by either still shows what it found, and narrows as more is typed.
 
+### Watching Who Uses It
+
+The integration's device has sensors on who is using it, to watch on a dashboard or to trigger an automation, such as a notification whenever someone connects:
+
+| Entity                | What it shows                                                                                                                                                                                               |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Connected clients** | How many shells, `ha-repl exec` calls and editors are connected now. `users` lists who, and `clients` gives each one's user, address, when it connected, how many commands it has run and in which sessions |
+| **Connected since**   | When the client connected longest is connected since, or unknown with none                                                                                                                                  |
+| **Last disconnected** | When a client last disconnected, with its `user`                                                                                                                                                            |
+| **Last command**      | When code, a query, a stop or a reset last came, with the `user`, the `command` (`exec`, `sql`, `cancel`, `reset` or `stop`) and the `session`                                                              |
+| **Running code**      | On while code is running in any session - what **Stop running code** would stop - with the `sessions` running it                                                                                            |
+| **Sessions**          | How many named sessions Home Assistant holds, with their `names`                                                                                                                                            |
+
+A client is counted from its first command until its connection closes. Completing as you type counts as connecting, but isn't a command. **Last command** and **Last disconnected** carry on through a restart.
+
 ### Stopping Code and the Log
 
 The integration's device has a **Stop running code** button. Pressing it stops whatever is running in every live session - for when the shell that started it has gone, or from a dashboard or automation. Ctrl-C in the shell does the same for its own session.
 
-Every command a shell sends is written to the Home Assistant log, with the user who sent it: the code run and how it went (its value or error, and how long it took), each SQL query and how many rows it returned, and each stop and reset. They're logged at `warning`, so they show in the log with Home Assistant's default settings. They have a logger of their own, so to quieten them without hiding the integration's other warnings, add this to `configuration.yaml`:
+Every command a shell sends is written to the Home Assistant log, with the user who sent it: the code run and how it went (its value or error, and how long it took), each SQL query and how many rows it returned, and each stop and reset, as is each client connecting and disconnecting. **Configure** sets the level they're logged at, `info` unless changed, or `debug` or `warning`. Something that went wrong - code that raised an error or was stopped, a query that failed, a run cut off by its connection closing - is logged a level higher: at `warning`, or at `error` if the level chosen is `warning`.
+
+Home Assistant's log shows `warning` and above unless told otherwise, so at `info` only what went wrong shows. To see every command, choose `warning` in **Configure**, or keep `info` and add this to `configuration.yaml`:
 
 ```yaml
 logger:
   logs:
-    custom_components.ha_repl_server.commands: error
+    custom_components.ha_repl_server.commands: info
 ```
+
+The commands have that logger of their own, so this shows them without the rest of the integration's `info`.
 
 ### Removing
 

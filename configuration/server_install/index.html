@@ -864,6 +864,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#watching-who-uses-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Watching Who Uses It
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#stopping-code-and-the-log" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2042,20 +2053,66 @@
 <h3 id="limiting-what-is-exposed">Limiting What Is Exposed<a class="headerlink" href="#limiting-what-is-exposed" title="Permanent link">&para;</a></h3>
 <p><strong>Configure</strong>, on the integration's own page, has a switch for each of the two things a live session can reach: <code>hass</code>, and <code>sql</code>.</p>
 <p>Each switch has a time limit beside it, in minutes. Enter one and that capability is switched off again once the time is up, as if from the form - so it can be opened up for one piece of work without being left on. Leave the limit empty and it stays on.</p>
+<p>The same two switches are also entities on the integration's device, <strong>Expose hass</strong> and <strong>Expose sql</strong>, to use from a dashboard or an automation - to switch <code>hass</code> off overnight, say. While one has a time limit running, its <code>until</code> attribute says when it ends. Switching either entity drops that limit.</p>
 <ul>
-<li>The limit is counted from when the form is saved, and carries on through a restart of Home Assistant</li>
+<li><strong>Only an admin can switch one on.</strong> Any Home Assistant user can use a switch, so turning one on is refused to a user who isn't an admin. Turning one off, which only takes access away, is open to anyone who can use the switch. An automation or script can do either, since only an admin can make one</li>
+<li>
+<p>Switching either way reloads the integration, as saving <strong>Configure</strong> does</p>
+</li>
+<li>
+<p>The limit is counted from when the form is saved, and carries on through a restart of Home Assistant</p>
+</li>
 <li>Opening <strong>Configure</strong> again shows the minutes left, to change, or to clear for no limit</li>
 <li>Saving the form, or a limit running out, reloads the integration, which ends any live sessions' server-side state</li>
 </ul>
 <h3 id="completions-limits">Completion's Limits<a class="headerlink" href="#completions-limits" title="Permanent link">&para;</a></h3>
 <p><strong>Configure</strong> also has a <strong>Limits</strong> section, folded away, setting how much one completion answer can hold, and how long it may take to find it: 500 items and 500 milliseconds unless changed. They keep completing through something very large - every path of a big <code>obj</code>, say - from holding up Home Assistant. An answer cut short by either still shows what it found, and narrows as more is typed.</p>
+<h3 id="watching-who-uses-it">Watching Who Uses It<a class="headerlink" href="#watching-who-uses-it" title="Permanent link">&para;</a></h3>
+<p>The integration's device has sensors on who is using it, to watch on a dashboard or to trigger an automation, such as a notification whenever someone connects:</p>
+<table>
+<thead>
+<tr>
+<th>Entity</th>
+<th>What it shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Connected clients</strong></td>
+<td>How many shells, <code>ha-repl exec</code> calls and editors are connected now. <code>users</code> lists who, and <code>clients</code> gives each one's user, address, when it connected, how many commands it has run and in which sessions</td>
+</tr>
+<tr>
+<td><strong>Connected since</strong></td>
+<td>When the client connected longest is connected since, or unknown with none</td>
+</tr>
+<tr>
+<td><strong>Last disconnected</strong></td>
+<td>When a client last disconnected, with its <code>user</code></td>
+</tr>
+<tr>
+<td><strong>Last command</strong></td>
+<td>When code, a query, a stop or a reset last came, with the <code>user</code>, the <code>command</code> (<code>exec</code>, <code>sql</code>, <code>cancel</code>, <code>reset</code> or <code>stop</code>) and the <code>session</code></td>
+</tr>
+<tr>
+<td><strong>Running code</strong></td>
+<td>On while code is running in any session - what <strong>Stop running code</strong> would stop - with the <code>sessions</code> running it</td>
+</tr>
+<tr>
+<td><strong>Sessions</strong></td>
+<td>How many named sessions Home Assistant holds, with their <code>names</code></td>
+</tr>
+</tbody>
+</table>
+<p>A client is counted from its first command until its connection closes. Completing as you type counts as connecting, but isn't a command. <strong>Last command</strong> and <strong>Last disconnected</strong> carry on through a restart.</p>
 <h3 id="stopping-code-and-the-log">Stopping Code and the Log<a class="headerlink" href="#stopping-code-and-the-log" title="Permanent link">&para;</a></h3>
 <p>The integration's device has a <strong>Stop running code</strong> button. Pressing it stops whatever is running in every live session - for when the shell that started it has gone, or from a dashboard or automation. Ctrl-C in the shell does the same for its own session.</p>
-<p>Every command a shell sends is written to the Home Assistant log, with the user who sent it: the code run and how it went (its value or error, and how long it took), each SQL query and how many rows it returned, and each stop and reset. They're logged at <code>warning</code>, so they show in the log with Home Assistant's default settings. They have a logger of their own, so to quieten them without hiding the integration's other warnings, add this to <code>configuration.yaml</code>:</p>
+<p>Every command a shell sends is written to the Home Assistant log, with the user who sent it: the code run and how it went (its value or error, and how long it took), each SQL query and how many rows it returned, and each stop and reset, as is each client connecting and disconnecting. <strong>Configure</strong> sets the level they're logged at, <code>info</code> unless changed, or <code>debug</code> or <code>warning</code>. Something that went wrong - code that raised an error or was stopped, a query that failed, a run cut off by its connection closing - is logged a level higher: at <code>warning</code>, or at <code>error</code> if the level chosen is <code>warning</code>.</p>
+<p>Home Assistant's log shows <code>warning</code> and above unless told otherwise, so at <code>info</code> only what went wrong shows. To see every command, choose <code>warning</code> in <strong>Configure</strong>, or keep <code>info</code> and add this to <code>configuration.yaml</code>:</p>
 <div class="language-yaml highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">logger</span><span class="p">:</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">logs</span><span class="p">:</span>
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="nt">custom_components.ha_repl_server.commands</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">error</span>
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="nt">custom_components.ha_repl_server.commands</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">info</span>
 </span></code></pre></div>
+<p>The commands have that logger of their own, so this shows them without the rest of the integration's <code>info</code>.</p>
 <h3 id="removing">Removing<a class="headerlink" href="#removing" title="Permanent link">&para;</a></h3>
 <ol>
 <li>If <code>ha_repl_server:</code> is in <code>configuration.yaml</code>, take it out first. Otherwise the entry is imported again at the next restart</li>

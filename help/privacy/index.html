@@ -1442,6 +1442,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#what-the-server-component-keeps" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the server component keeps
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#keeping-the-exposure-down" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2040,6 +2051,21 @@ and with an administrator's token, which <a href="../../usage/modes/live_mode/">
   and handled under that provider's terms, which may include logging and retention. Personal data in a result
   goes with it.</li>
 </ul>
+<h2 id="what-the-server-component-keeps">What the server component keeps<a class="headerlink" href="#what-the-server-component-keeps" title="Permanent link">&para;</a></h2>
+<p>The server component keeps nothing of what code reads or returns. What it does keep, on your own Home
+Assistant, is a record of who used it:</p>
+<ul>
+<li><strong>Its log</strong>: each command with the user who sent it, the code or query itself and how it went, and each
+  client connecting, with its address, and disconnecting. Code can hold personal data or a secret typed into
+  it, and the log keeps it as long as Home Assistant's log is kept. These are logged at <code>info</code> unless changed,
+  which Home Assistant's log leaves out unless told otherwise, except for commands that went wrong (see
+  <a href="../../configuration/server_install/#stopping-code-and-the-log">Stopping Code and the Log</a>).</li>
+<li><strong>Its sensors</strong>: who is connected, their address and what they have run, and who last disconnected and
+  sent a command. Every Home Assistant user can see entities, not only admins, so anyone with a login sees
+  who is using <code>ha-repl</code> and when. The recorder keeps the names of those connected, when the last command came
+  and who sent it, as history; the addresses and each client's details are left out of it. Exclude the
+  sensors in the recorder's settings to keep none of it.</li>
+</ul>
 <h2 id="keeping-the-exposure-down">Keeping the exposure down<a class="headerlink" href="#keeping-the-exposure-down" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Use a test instance for agent work</strong> where you can, rather than the Home Assistant that runs your home,
@@ -2048,8 +2074,13 @@ and with an administrator's token, which <a href="../../usage/modes/live_mode/">
   remove the token when the work is done.</li>
 <li><strong>Switch off what you don't need.</strong> The server component has a switch for <code>hass</code> and one for <code>sql</code>, each
   with an optional time limit, so access can be opened for one piece of work without being left on (see
-  <a href="../../configuration/server_install/#limiting-what-is-exposed">Limiting What Is Exposed</a>). With both off, the
-  <a href="../../usage/modes/api_mode/">API mode</a> still reaches states and registries through Home Assistant's standard API.</li>
+  <a href="../../configuration/server_install/#limiting-what-is-exposed">Limiting What Is Exposed</a>). They are entities
+  too, so an automation can switch them off on a schedule, or when nobody is home to watch. Only an admin can
+  switch one on. With both off, the <a href="../../usage/modes/api_mode/">API mode</a> still reaches states and registries
+  through Home Assistant's standard API.</li>
+<li><strong>Watch who uses it.</strong> Sensors on the server component's device show who is connected, from where, and the
+  last command, so an automation can tell you whenever someone connects (see
+  <a href="../../configuration/server_install/#watching-who-uses-it">Watching Who Uses It</a>).</li>
 <li><strong>Keep queries narrow</strong>: ask for the entities and columns the task needs, with a small row limit.</li>
 <li><strong>Keep the token out of shared places</strong>: <code>HASS_TOKEN</code> in a <code>.env</code> file belongs in <code>.gitignore</code>, and the
   token never in an agent's prompt or a commit.</li>
