@@ -22,6 +22,12 @@
   - `2026.8` will continue until `2027.2` is released
 - No more deprecation warning about `UNDEFINED` from Home Assistant 2026.12 on, when the integration loads. Home Assistant removes that alias in 2027.12. Earlier versions still work
 
+## 📚 Documentation
+- Docs overhauled, with new and restructured sections for *Usage*, *Configuration*, *Help*
+- New articles
+  - Using ha-repl functionality from inside new **Home Assistant Debug Console**
+  - Guidance for coding agents like Claude Code using ha-repl for debugging or trialling ideas
+
 # 1.0.3
 
 ## ✨ Enhancements
