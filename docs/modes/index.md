@@ -1,4 +1,7 @@
+---
 title: REPL Modes
+icon: material/swap-horizontal-variant
+description: "The three ways to use ha-repl - API, live and exec - and which to start with."
 ---
 # Modes
 
@@ -8,4 +11,4 @@ Start with the simplest **API** mode, which doesn't require anything to be insta
 
 **Live** mode is the most powerful, with direct object and SQL access.
 
-{{ pagetree(siblings) }}
+{{ child_pills }}

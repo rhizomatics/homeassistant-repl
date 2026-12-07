@@ -1,3 +1,8 @@
+---
+icon: material/console-line
+description: "The most powerful mode: a local Python shell with hass, obj and sql inside a running Home Assistant, each statement run on whichever side it belongs."
+---
+
 # Live Mode
 
 Live mode is the most powerful, flexible and dangerous way to play around with Home Assistant. Use it with a devcontainer Home Assistant or development instance unless you really know what you're doing, and even then ...

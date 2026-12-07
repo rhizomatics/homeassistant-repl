@@ -1,3 +1,8 @@
+---
+icon: material/api
+description: "The simplest mode: Python against Home Assistant's standard APIs, with nothing installed on the server, only a token."
+---
+
 # API Mode
 
 This is the simplest mode, and easiest to get started with. It doesn't require any server side components, only a token. Since it uses the standard Home Assistant APIs, it doesn't offer the same security and footgun potential as live mode. Its also simple in-process Python, without the fancy blended operation of live mode.
@@ -8,7 +13,7 @@ Its aimed to be as code compatible with `live`, so you can use `obj` code in eit
 
 The two special variables in `api` mode are:
 
-* `obj` - the [Object Tree](../obj_tree.md) exposed as a dictionary object and common methods, with the source being the Home Assistant API. It has each integration's [actions](../obj_tree.md#actions) as well as the entities, to look at or call
+* `obj` - the [Object Tree](../usage/obj_tree.md) exposed as a dictionary object and common methods, with the source being the Home Assistant API. It has each integration's [actions](../usage/obj_tree.md#actions) as well as the entities, to look at or call
 * `hass_api` - the Home Assistant web socket / REST API exposed using the [homeassistant-api](https://pypi.org/project/HomeAssistant-API/) library
 
 The objects returned by `obj` are of class `ApiEntity`, and combines the `Entity` class from Home Assistant, with `RegistryEntity` since things of common use are split across both.
