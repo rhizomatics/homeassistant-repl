@@ -846,3 +846,158 @@ def test_describe_a_cached_property_with_its_value_once_it_has_one():
     under = describe("c.under", {"c": cached})
     assert under is not None and (under.kind, under.value) == ("property", "3")
     assert touched == [], "describing ran something"
+
+
+class Entry:
+    entity_id: str
+    platform: str
+    aliases: list[str]
+
+
+class Items[T](collections.UserDict[str, T]):
+    """Like Home Assistant's registry items: generic, with values() annotated by its type parameter."""
+
+    def values(self) -> collections.abc.ValuesView[T]:
+        touched.append("call")
+        return self.data.values()
+
+    def __iter__(self):
+        touched.append("iter")
+        return iter(())
+
+
+class PassedOn[U](Items[U]):
+    """A base passing a type variable of its own on, as DeviceRegistryItems does."""
+
+
+class EntryItems(PassedOn[Entry]):
+    pass
+
+
+class Registry:
+    entities: EntryItems
+
+    def __init__(self) -> None:
+        self.entities = EntryItems()
+
+    def all(self) -> list[Entry] | None:
+        touched.append("call")
+        return None
+
+    @property
+    def first(self) -> Entry:
+        touched.append("property")
+        return Entry()
+
+    @property
+    def listed(self) -> list[Entry]:
+        touched.append("property")
+        return []
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        # Your line, as it was typed: an item of a generic's values(), by its type argument through two bases
+        ("[ e for e in reg.entities.values() if e.", {"entity_id", "platform"}),
+        ("[e.entity_id for e in reg.entities.values() if e.pl", {"platform"}),
+        ("for e in reg.all():\n    e.", {"entity_id", "platform"}),
+        ("sum(1 for e in reg.listed if e.", {"platform"}),
+        # A plain container's first item
+        ("[n for n in nums if n.", {"bit_length"}),
+        ("[k for k in d if k.", {"upper"}),
+        ("{v for v in d.values() if v.", {"upper"}),
+        ("[p for p in d.items() if p.", {"count", "index"}),
+        # Nested, the inner loop over an attribute of the outer's item
+        ("[a for e in reg.all() for a in e.aliases if a.", {"upper"}),
+    ],
+)
+def test_loop_variables_complete_as_an_item_of_what_they_loop_over(source, expected):
+    touched.clear()
+    ns = {"reg": Registry(), "nums": [1, 2], "d": {"a": "x"}, "w": Watched()}
+    assert expected <= set(labels(source, ns))
+    assert touched == [], "completion ran something"
+
+
+class Annotated:
+    """Return annotations written every way a loop's items can be found from."""
+
+    def quoted(self) -> list[Entry]:
+        return []
+
+    def unioned(self) -> list[Entry] | None:
+        return []
+
+    def optional(self) -> list[Entry] | None:
+        return []
+
+    def kind(self) -> type[Entry]:
+        return Entry
+
+    def unannotated(self):
+        return []
+
+
+class OwnValues(dict):  # noqa: FURB189 - a dict with a method of its own is what's tested
+    def values(self):
+        touched.append("call")
+        return super().values()
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        ("[e for e in a.quoted() if e.", {"platform"}),
+        ("[e for e in a.unioned() if e.", {"platform"}),
+        ("[e for e in a.optional() if e.", {"platform"}),
+        # A bracket closing round the loop, and a string in the iterable
+        ("sum(n for n in nums) + [k for k in d.keys() if k.", {"upper"}),
+        ("[k for k in d if k.startswith(')') and k.", {"upper"}),
+    ],
+)
+def test_loop_variables_by_any_annotation(source, expected):
+    touched.clear()
+    ns = {"a": Annotated(), "nums": [1], "d": {"a": "x"}}
+    assert expected <= set(labels(source, ns))
+    assert touched == []
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "[e for e in a.kind() if e.",  # not something iterated
+        "[e for e in a.unannotated() if e.",
+        "[e for e in list() if e.",  # making something, not calling it
+        "[e for e in nothere.items if e.",
+        "[e for e in own.values() if e.",  # values() of its own: would run
+        "[e for e in Registry().entities.missing if e.",
+    ],
+)
+def test_loop_variables_whose_items_cannot_be_found_are_none(source):
+    touched.clear()
+    ns = {"a": Annotated(), "own": OwnValues(a=1), "Registry": Registry}
+    assert complete(source, len(source), ns) is None
+    assert touched == []
+
+
+def test_a_loop_over_a_missing_key_completes_nothing():
+    found = complete("[e for e in d['nope'] if e.", 27, {"d": {"a": 1}})
+    assert found is not None and found.items == []
+
+
+def test_loop_variables_that_cannot_be_followed_are_none(ns):
+    # Iterating anything but a plain container, unannotated, empty, or unpacked: for the caller's other ways
+    for text in (
+        "[x for x in w if x.",
+        "[x for x in w.method() if x.",
+        "for n in []:\n    n.",
+        "[k for k, v in d.items() if k.",
+    ):
+        assert complete(text, len(text), ns) is None, text
+    # A loop variable hides a namespace name of the same name, even when its items can't be found
+    assert complete("[w for w in nothere if w.", 26, ns) is None
+
+
+def test_a_signature_is_found_for_a_loop_variables_method():
+    found = signature("[e for e in nums if e.to_bytes(", 31, {"nums": [1]})
+    assert found is not None and found.name == "to_bytes"

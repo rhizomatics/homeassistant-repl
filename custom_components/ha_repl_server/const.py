@@ -19,3 +19,6 @@ DEFAULT_MAX_ROWS = 1000
 # Completion's limits, as the integration's options give them.
 DEFAULT_COMPLETE_LIMIT = 500
 DEFAULT_COMPLETE_BUDGET_MS = 500
+
+# The level commands are logged at, as the integration's options give it (see activity.py)
+DEFAULT_COMMAND_LOG_LEVEL = "info"

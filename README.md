@@ -37,6 +37,8 @@ Home Assistant REPL (API client mode) connected to ws://homeassistant.local:8123
     ('binary_sensor.pantry_sensor_occupancy', 'off')
 }
 >>>
+>>> { e.original_device_class for e in ent_reg.entities.values() if e.platform=='home_connect'}
+{None, 'door', 'duration', 'connectivity', 'timestamp', 'temperature', 'light', 'enum'}
 ```
 
 If you're not already comfortable using Python tools to manipulate data on the fly, or better REPL shells in other languages, this is a great way to learn, and faster at the keyboard than clicking around Jupyter notebooks.

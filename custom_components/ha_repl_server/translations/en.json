@@ -27,7 +27,8 @@
           "expose_hass": "Expose `hass`, `ent_reg` and `dev_reg` in live sessions",
           "expose_hass_minutes": "Switch `hass` off after (minutes)",
           "expose_sql": "Expose `sql` in live sessions",
-          "expose_sql_minutes": "Switch `sql` off after (minutes)"
+          "expose_sql_minutes": "Switch `sql` off after (minutes)",
+          "command_log_level": "Log commands at"
         },
         "description": "Either of `hass` and `sql` can be given a time limit, after which it is switched off again. Leave the limit empty to keep it on.",
         "sections": {
@@ -43,14 +44,49 @@
               "complete_budget_ms": "How long Home Assistant may spend finding them, holding up its event loop meanwhile. 500 unless changed."
             }
           }
+        },
+        "data_description": {
+          "command_log_level": "The level each command from a shell is written to Home Assistant's log at, with the user who sent it. One that went wrong is logged higher: at warning, or error if this is warning. Home Assistant's log shows warning and above unless its logger settings say otherwise."
         }
       }
     }
   },
   "entity": {
+    "binary_sensor": {
+      "running": {
+        "name": "Running code"
+      }
+    },
     "button": {
       "stop": {
         "name": "Stop running code"
+      }
+    },
+    "sensor": {
+      "clients": {
+        "name": "Connected clients",
+        "unit_of_measurement": "clients"
+      },
+      "connected_since": {
+        "name": "Connected since"
+      },
+      "last_disconnected": {
+        "name": "Last disconnected"
+      },
+      "last_command": {
+        "name": "Last command"
+      },
+      "sessions": {
+        "name": "Sessions",
+        "unit_of_measurement": "sessions"
+      }
+    },
+    "switch": {
+      "expose_hass": {
+        "name": "Expose hass"
+      },
+      "expose_sql": {
+        "name": "Expose sql"
       }
     }
   },
@@ -58,6 +94,15 @@
     "sql_unavailable": {
       "title": "Home Assistant REPL: sql couldn't be loaded",
       "description": "The packages `sql` needs couldn't be installed or imported, so `sql` is switched off. `hass`, `obj` and everything else in live sessions still work.\n\nWhy: {reason}\n\nIf the cause has gone, such as no network while Home Assistant was starting, reload the integration. If `sql` can't run on this platform, switch it off under **Configure** to stop seeing this."
+    }
+  },
+  "selector": {
+    "command_log_level": {
+      "options": {
+        "debug": "Debug",
+        "info": "Info",
+        "warning": "Warning"
+      }
     }
   }
 }

@@ -31,10 +31,13 @@ from homeassistant.config_entries import (
     OptionsFlowWithReload,
 )
 from homeassistant.data_entry_flow import section
+from homeassistant.helpers.selector import SelectSelector, SelectSelectorConfig, SelectSelectorMode
 from homeassistant.util import dt as dt_util
 
+from .activity import LEVELS
 from .const import (
     CAPABILITIES,
+    DEFAULT_COMMAND_LOG_LEVEL,
     DEFAULT_COMPLETE_BUDGET_MS,
     DEFAULT_COMPLETE_LIMIT,
     DOMAIN,
@@ -102,8 +105,8 @@ _COMPLETE_FIELDS = {
 
 
 class HaReplServerOptionsFlow(OptionsFlowWithReload):
-    """`expose_hass`/`expose_sql`, a time limit for each, and completion's
-    limits - editable
+    """`expose_hass`/`expose_sql`, a time limit for each, the level commands
+    are logged at, and completion's limits - editable
     after setup; changing any reloads the entry automatically
     (OptionsFlowWithReload's own job) so async_setup_entry re-reads them
     immediately, no manual listener needed.
@@ -125,6 +128,7 @@ class HaReplServerOptionsFlow(OptionsFlowWithReload):
                 else:
                     until = now + timedelta(minutes=minutes)
                     data[f"expose_{name}_until"] = until.isoformat()
+            data["command_log_level"] = user_input.get("command_log_level", DEFAULT_COMMAND_LOG_LEVEL)
             limits = user_input.get("limits", {})
             for field, (default, _, _) in _COMPLETE_FIELDS.items():
                 data[field] = limits.get(field, options.get(field, default))
@@ -139,6 +143,14 @@ class HaReplServerOptionsFlow(OptionsFlowWithReload):
             fields[vol.Optional(f"expose_{name}_minutes", description={"suggested_value": left})] = vol.All(
                 vol.Coerce(int), vol.Range(min=1)
             )
+        level = options.get("command_log_level", DEFAULT_COMMAND_LOG_LEVEL)
+        fields[vol.Required("command_log_level", default=level)] = SelectSelector(
+            SelectSelectorConfig(
+                options=list(LEVELS),
+                translation_key="command_log_level",
+                mode=SelectSelectorMode.DROPDOWN,
+            )
+        )
         # In a section of their own, folded away: rarely changed. Defaulting
         # to {} fills in each limit's own default when it's left out. The
         # cast as websocket_api.py's: section() is typed for probatio.

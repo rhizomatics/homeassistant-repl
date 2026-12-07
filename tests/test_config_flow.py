@@ -95,7 +95,7 @@ async def test_options_flow_shows_current_values_as_defaults(
         for k in result["data_schema"].schema
         if not k.schema.endswith("_minutes") and k.schema != "limits"
     }
-    assert defaults == {"expose_hass": False, "expose_sql": True}
+    assert defaults == {"expose_hass": False, "expose_sql": True, "command_log_level": "info"}
     # Completion's limits are in a section of their own, folded away.
     (limits,) = (v for k, v in result["data_schema"].schema.items() if k == "limits")
     assert limits.options == {"collapsed": True}
@@ -121,6 +121,7 @@ async def test_options_flow_updates_entry_options_and_reloads(
     assert entry.options == {
         "expose_hass": True,
         "expose_sql": False,
+        "command_log_level": "info",
         **COMPLETE_DEFAULTS,
     }
     # OptionsFlowWithReload reloaded the entry - the session manager was
@@ -172,6 +173,7 @@ async def test_a_time_limit_switches_just_that_capability_off_when_it_runs_out(
     assert entry.options == {
         "expose_hass": True,
         "expose_sql": False,
+        "command_log_level": "info",
         **COMPLETE_DEFAULTS,
     }
 
@@ -217,6 +219,7 @@ async def test_options_form_shows_a_running_limit_and_keeps_or_clears_it(
     assert entry.options == {
         "expose_hass": True,
         "expose_sql": True,
+        "command_log_level": "info",
         **COMPLETE_DEFAULTS,
     }
 
@@ -225,6 +228,7 @@ async def test_options_form_shows_a_running_limit_and_keeps_or_clears_it(
     assert entry.options == {
         "expose_hass": True,
         "expose_sql": False,
+        "command_log_level": "info",
         **COMPLETE_DEFAULTS,
     }
 

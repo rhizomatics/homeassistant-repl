@@ -38,7 +38,7 @@ Or both: `ha-repl`'s object tree, the registries, its help summaries and source 
 | Database | Through `hass` like anything else | [`sql`](sql.md), with results downloaded as Arrow for local dataframes or CSV |
 | Entities and actions | Through `hass` | Also the [object tree](obj_tree.md), `obj`, the same in live and API modes |
 | Sessions | One per browser tab. Deleted 30 minutes after the tab disconnects, or on restart | Named, and kept until Home Assistant restarts, so `ha-repl exec` calls can share one |
-| Audit trail | Each run is logged with the user who ran it | Each command is logged with the user who sent it, its outcome and timing, at `warning` so it shows by default - see [the log](../configuration/server_install.md#stopping-code-and-the-log) |
+| Audit trail | Each run is logged with the user who ran it | Each command is logged with the user who sent it, its outcome and timing, at a level you choose, with sensors on who is connected and the last command - see [the log](../configuration/server_install.md#stopping-code-and-the-log) and [Watching Who Uses It](../configuration/server_install.md#watching-who-uses-it) |
 | Paste protection | Pasting blocked until you type `allow pasting` | None - the terminal's own paste is used |
 | Extending | No hook for integrations, though anything installed can be imported - such as [`ha-repl`'s own names](#using-ha-repl-in-the-console) | [Plugins](../configuration/plugins.md), which a component can ship for its developers |
 

@@ -11,6 +11,7 @@ import re
 from typing import Any
 from unittest.mock import patch
 
+import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.loader import async_get_integration
 
@@ -349,19 +350,45 @@ async def test_ws_complete_answers_while_code_runs_and_sees_its_variables(
     await client.send_json({"id": 3, "type": "ha_repl_server/cancel"})
 
 
-async def test_commands_are_logged_at_warning_on_their_own_logger(
+@pytest.mark.parametrize(
+    ("chosen", "level", "problem"),
+    [
+        (None, logging.INFO, logging.WARNING),  # unless changed
+        ("debug", logging.DEBUG, logging.WARNING),
+        ("info", logging.INFO, logging.WARNING),
+        ("warning", logging.WARNING, logging.ERROR),
+    ],
+)
+async def test_commands_are_logged_at_the_level_chosen_and_problems_higher(
     recorder_mock,
     hass: HomeAssistant,
     enable_custom_integrations: None,
     hass_ws_client,
     caplog,
+    chosen,
+    level,
+    problem,
 ):
-    await _setup(hass)
+    caplog.set_level(logging.DEBUG, logger="custom_components.ha_repl_server.commands")
+    await _setup(hass, **({} if chosen is None else {"command_log_level": chosen}))
     client = await hass_ws_client(hass)
     await client.send_json({"id": 1, "type": "ha_repl_server/exec", "code": "1"})
     assert (await client.receive_json())["success"]
-    records = [r for r in caplog.records if "runs in session" in r.getMessage()]
-    assert [(r.name, r.levelno) for r in records] == [("custom_components.ha_repl_server.commands", logging.WARNING)]
+    await client.send_json({"id": 2, "type": "ha_repl_server/exec", "code": "1/0"})
+    assert (await client.receive_json())["success"]
+    logged = [
+        (r.getMessage(), r.levelno) for r in caplog.records if r.name == "custom_components.ha_repl_server.commands"
+    ]
+    expected = [
+        (" connected", level),
+        (" runs in session 'default':\n1", level),
+        ("run in session 'default' returned 1 in", level),
+        (" runs in session 'default':\n1/0", level),
+        ("run in session 'default' raised ZeroDivisionError", problem),
+    ]
+    assert len(logged) == len(expected)
+    for (message, levelno), (part, want) in zip(logged, expected, strict=True):
+        assert part in message and levelno == want, (message, levelno)
 
 
 async def test_ws_complete_gives_the_signature_of_the_call_being_typed(
@@ -482,6 +509,7 @@ async def test_complete_says_when_it_cant_follow_the_expression(
     assert (await client.receive_json())["result"] == {
         "items": [],
         "replace": 0,
+        "incomplete": False,
         "resolved": False,
     }
     # A string given to a name Home Assistant has nothing for

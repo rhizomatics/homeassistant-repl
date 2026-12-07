@@ -3,10 +3,11 @@ ha_repl_server/complete, ha_repl_server/reset, ha_repl_server/sessions, ha_repl_
 ha_repl_server/sql and ha_repl_server/sql_tables (all admin only).
 
 Every command that runs or stops something - exec, cancel, reset and sql - is
-logged at WARNING, so it shows in Home Assistant's log by default, with the
-user who sent it, and how it went with its timing - on its own logger,
-COMMAND_LOG, to be quietened without hiding the integration's other warnings.
-complete runs nothing, so is logged at DEBUG only.
+logged with the user who sent it, and how it went with its timing, on its own
+logger, COMMAND_LOG: at the level the integration's options choose, INFO
+unless changed, and higher when something went wrong (see activity.py).
+complete runs nothing, so is logged at DEBUG only. Each command also tells
+activity.py which connection it came on, for the integration's sensors.
 """
 
 from __future__ import annotations
@@ -22,7 +23,8 @@ from homeassistant.components import websocket_api
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.loader import async_get_integration
 
-from .complete import complete, describe, signature, source
+from .activity import activity
+from .complete import Completions, complete, describe, signature, source
 from .const import DEFAULT_MAX_ROWS, DEFAULT_SESSION, DOMAIN
 from .objtree import async_load_action_descriptions
 from .providers import ha_strings
@@ -36,7 +38,6 @@ else:
     import voluptuous as vol
 
 _LOGGER = logging.getLogger(__package__)
-COMMAND_LOG = logging.getLogger(f"{__package__}.commands")
 
 
 # What a client can ask this server for, given in ha_repl_server/info so a
@@ -68,6 +69,7 @@ def async_register(hass: HomeAssistant) -> None:
 def _manager(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> SessionManager | None:
+    activity(hass).seen(connection, _who(connection))
     # single_config_entry, so there's at most one
     loaded = hass.config_entries.async_loaded_entries(DOMAIN)
     if (manager := loaded[0].runtime_data if loaded else None) is None:
@@ -112,8 +114,9 @@ async def ws_exec(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
     # can be waited for. The code runs without it, just less well described.
     with contextlib.suppress(Exception):
         await async_load_action_descriptions(hass)
-    who, session = _who(connection), msg["session"]
-    COMMAND_LOG.warning("%s runs in session %r:\n%s", who, session, msg["code"])
+    who, session, act = _who(connection), msg["session"], activity(hass)
+    act.ran(connection, who, "exec", session)
+    act.log("%s runs in session %r:\n%s", who, session, msg["code"])
     try:
         result = await manager.get(session).run(
             msg["code"],
@@ -124,9 +127,9 @@ async def ws_exec(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
             fetch=msg["fetch"],
         )
     except asyncio.CancelledError:
-        COMMAND_LOG.warning("%s's run in session %r stopped: connection closed", who, session)
+        act.log("%s's run in session %r stopped: connection closed", who, session, problem=True)
         raise
-    COMMAND_LOG.warning("%s's run in session %r %s", who, session, result.summary())
+    act.log("%s's run in session %r %s", who, session, result.summary(), problem=result.error is not None)
     connection.send_result(msg["id"], result.as_dict())
 
 
@@ -147,9 +150,10 @@ def ws_cancel(hass: HomeAssistant, connection: websocket_api.ActiveConnection, m
     own exec, with a CancelledError."""
     if (manager := _manager(hass, connection, msg)) is None:
         return
-    who = _who(connection)
+    who, act = _who(connection), activity(hass)
     stopped = manager.cancel(msg.get("session"), f"Stopped by {who}")
-    COMMAND_LOG.warning(
+    act.ran(connection, who, "cancel", msg.get("session"))
+    act.log(
         "%s stopped %s",
         who,
         ", ".join(f"session {name!r}" for name in stopped) or "nothing (none running)",
@@ -229,7 +233,7 @@ async def ws_complete(hass: HomeAssistant, connection: websocket_api.ActiveConne
     )
     _LOGGER.debug("%s completes %r", _who(connection), msg["source"][: msg["cursor"]])
     if result is None:
-        connection.send_result(msg["id"], {"items": [], "replace": 0, "resolved": False})
+        connection.send_result(msg["id"], {**Completions().as_dict(), "resolved": False})
         return
     connection.send_result(msg["id"], {**result.as_dict(), "resolved": True})
 
@@ -249,7 +253,9 @@ def ws_reset(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
     if (manager := _manager(hass, connection, msg)) is None:
         return
     reset = manager.reset(msg["session"])
-    COMMAND_LOG.warning("%s reset session %r", _who(connection), msg["session"])
+    who, act = _who(connection), activity(hass)
+    act.ran(connection, who, "reset", msg["session"])
+    act.log("%s reset session %r", who, msg["session"])
     connection.send_result(msg["id"], {"reset": reset})
 
 
@@ -270,6 +276,7 @@ async def ws_info(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
     client's own package version in the live-mode shell's startup banner,
     since the two are versioned and deployed independently (PyPI package vs
     Marketplace component) and can drift out of sync."""
+    activity(hass).seen(connection, _who(connection))
     integration = await async_get_integration(hass, DOMAIN)
     connection.send_result(msg["id"], {"version": integration.version, "commands": sorted(COMMANDS)})
 
@@ -316,17 +323,18 @@ async def ws_sql(hass: HomeAssistant, connection: websocket_api.ActiveConnection
     # Imported only once _load_sql has, so only if it could be.
     from .sql import SqlError, sql
 
-    who = _who(connection)
-    COMMAND_LOG.warning("%s queries:\n%s", who, msg["query"])
+    who, act = _who(connection), activity(hass)
+    act.ran(connection, who, "sql")
+    act.log("%s queries:\n%s", who, msg["query"])
     start = time.perf_counter()
     try:
         result = await sql(hass, msg["query"], max_rows=msg["max_rows"], raw=msg["raw"])
     except Exception as err:  # noqa: BLE001 - a bad query is the caller's to see, whatever the driver raised
         message = str(err) if isinstance(err, SqlError) else f"{type(err).__name__}: {err}"
-        COMMAND_LOG.warning("%s's query failed in %.3fs: %s", who, time.perf_counter() - start, message)
+        act.log("%s's query failed in %.3fs: %s", who, time.perf_counter() - start, message, problem=True)
         connection.send_error(msg["id"], "sql_error", message)
         return
-    COMMAND_LOG.warning(
+    act.log(
         "%s's query returned %d rows in %.3fs%s",
         who,
         result.rowcount,

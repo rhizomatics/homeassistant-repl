@@ -78,7 +78,8 @@ class FakeClient:
                 }
             }
         if payload["source"].startswith("nothing"):
-            return {"items": [], "replace": 0, "incomplete": False, "resolved": False}
+            # As servers up to 1.1.0 answer, with no `incomplete`
+            return {"items": [], "replace": 0, "resolved": False}
         return {
             "items": [{"label": m, "kind": "function", "detail": ""} for m in self.members],
             "replace": 0,
@@ -158,6 +159,23 @@ async def test_what_home_assistant_cannot_follow_is_tried_locally():
     completer = HaCompleter(live.local.globals_, live)
     # Reads `states`, so asked remotely first; unresolved there.
     assert "upper" in await texts(completer, "nothing_here.up if states else 1;nothing_here.up")
+
+
+async def test_a_loop_variable_home_assistant_cannot_follow_completes_nothing():
+    # Its `e.` reads `ent_reg`, so is asked remotely, and is unresolved there: completing raised KeyError up to 1.1.0
+    class Unfollowed(FakeClient):
+        async def call(self, type_: str, **payload: Any) -> Any:
+            self.asked.append(payload["source"])
+            return {"items": [], "replace": 0, "resolved": False}
+
+    client = Unfollowed()
+    live = _live(client)
+    live.remote_names = {"ent_reg"}
+    completer = HaCompleter(live.local.globals_, live)
+    line = "[ e for e in ent_reg.entities.values() if e."
+    assert await texts(completer, line, TYPING) == []
+    assert await texts(completer, line + "pl", TYPING) == []
+    assert client.asked == [line]
 
 
 async def test_bare_names_come_from_both_sides():

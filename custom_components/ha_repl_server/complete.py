@@ -6,7 +6,10 @@ but a plain dict, list or tuple, or one of this project's own classes marked
 lookups only look things up). A cached property is followed to the value
 it already holds, if it holds one - in the instance's __dict__, or for
 propcache's under_cached_property its `_cache` dict - reading which runs
-nothing either. See RFC 0002.
+nothing either. A loop or comprehension variable (`for e in ...` before the
+cursor) is an item of what it loops over: the first, of a plain list, tuple,
+set or dict, or else the type the iterable's annotation gives its items. See
+RFC 0002.
 
 Kept identical in homeassistant_repl/complete.py (the shell's local
 completion) and custom_components/ha_repl_server/complete.py (the server's
@@ -29,7 +32,7 @@ import time
 import types
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass, field
-from typing import Any, cast
+from typing import Any, TypeVar, cast, get_args, get_origin
 
 # At most this many items in one answer, and this many seconds spent
 # finding them; more of either makes it `incomplete`.
@@ -59,6 +62,47 @@ _IDENTIFIER_END = re.compile(r"\w*$")
 _DICT_KEY = re.compile(r"""(["'])(\w+)\1\s*:$""")
 _KEYWORD = re.compile(r"\b(\w+)\s*=$")
 _IMPORTING = re.compile(r"(^|[\s;])(import|from)\s[\w.,\s]*$")
+# A loop or comprehension binding one name, and what ends its iterable
+_FOR = re.compile(r"\bfor\s+([A-Za-z_]\w*)\s+in\b")
+_CLAUSE = re.compile(r"\s+(?:if|for|async)\b")
+# The generics whose first argument is what iterating them gives
+_ITERABLES = frozenset({
+    "AbstractSet",
+    "AsyncGenerator",
+    "AsyncIterable",
+    "AsyncIterator",
+    "Collection",
+    "Dict",
+    "FrozenSet",
+    "Generator",
+    "Iterable",
+    "Iterator",
+    "KeysView",
+    "List",
+    "Mapping",
+    "MutableMapping",
+    "MutableSequence",
+    "MutableSet",
+    "Reversible",
+    "Sequence",
+    "Set",
+    "ValuesView",
+    "deque",
+    "dict",
+    "frozenset",
+    "list",
+    "set",
+})
+_ITERATES_PLAINLY: tuple[type, ...] = (
+    list,
+    tuple,
+    set,
+    frozenset,
+    dict,
+    type({}.keys()),
+    type({}.values()),
+    type({}.items()),
+)
 _MISSING = object()
 
 
@@ -225,7 +269,7 @@ def _complete(
     if before.endswith("."):
         if (expr := _expression_before(before[:-1])) is None:
             return None
-        found = _resolve(expr, namespace)
+        found = _resolve(expr, namespace, _loop_variables(before, namespace))
         if found is None:
             return None
         if isinstance(found, _Absent):
@@ -300,7 +344,7 @@ def signature(source: str, cursor: int, namespace: Mapping[str, Any]) -> Signatu
         return None
     if (callee := _expression_before(text[: call[0]])) is None:
         return None
-    found = _resolve(callee, namespace)
+    found = _resolve(callee, namespace, _loop_variables(text[: call[0]], namespace))
     if not isinstance(found, _Value):
         return None
     obj = found.obj
@@ -537,9 +581,18 @@ def _parse(expr: str) -> ast.expr | None:
         return None
 
 
-def _resolve(node: ast.expr, namespace: Mapping[str, Any]) -> _Found | None:
+def _resolve(
+    node: ast.expr,
+    namespace: Mapping[str, Any],
+    bound: Mapping[str, _Found | None] | None = None,
+) -> _Found | None:
+    """What `node` is, found without running anything; None if it can't be.
+    A name in `bound`, a loop variable, is what that holds, before the
+    namespace's."""
     match node:
         case ast.Name(id=name):
+            if bound is not None and name in bound:
+                return bound[name]
             if name in namespace:
                 return _Value(namespace[name])
             if (value := getattr(builtins, name, _MISSING)) is not _MISSING:
@@ -548,12 +601,12 @@ def _resolve(node: ast.expr, namespace: Mapping[str, Any]) -> _Found | None:
         case ast.Constant(value=value):
             return _Value(value)
         case ast.Attribute(value=owner, attr=name):
-            found = _resolve(owner, namespace)
+            found = _resolve(owner, namespace, bound)
             if found is None or isinstance(found, _Absent):
                 return found
             return _attribute(found, name)
         case ast.Subscript(value=owner, slice=key):
-            found = _resolve(owner, namespace)
+            found = _resolve(owner, namespace, bound)
             if not isinstance(found, _Value):
                 return found if isinstance(found, _Absent) else None
             try:
@@ -567,13 +620,190 @@ def _resolve(node: ast.expr, namespace: Mapping[str, Any]) -> _Found | None:
             except Exception:  # noqa: BLE001 - a missing key is just nothing to complete
                 return _ABSENT
         case ast.Call(func=func):
-            found = _resolve(func, namespace)
+            found = _resolve(func, namespace, bound)
             if not isinstance(found, _Value):
                 return found if isinstance(found, _Absent) else None
             if isinstance(found.obj, type):
                 return _Type(found.obj)
             return _returns(found.obj, found.owner)
     return None
+
+
+def _loop_variables(text: str, namespace: Mapping[str, Any]) -> dict[str, _Found | None]:
+    """The loop and comprehension variables in `text`, each `for name in
+    iterable` in turn, as an item of their iterable - None where that can't
+    be found, which still hides a namespace name of the same name. A single
+    name only: `for k, v in` is left to the caller's other ways."""
+    bound: dict[str, _Found | None] = {}
+    for match in _FOR.finditer(text):
+        node = _parse(text[match.end() : _iterable_end(text, match.end())].strip())
+        bound[match[1]] = None if node is None else _element(node, namespace, bound)
+    return bound
+
+
+def _iterable_end(text: str, start: int) -> int:
+    """Where the iterable starting at `start`, after a `for name in`, ends:
+    at a `:`, a new line or a comma, a bracket closing round the loop, or a
+    comprehension's next `if` or `for`."""
+    depth = 0
+    i = start
+    while i < len(text):
+        ch = text[i]
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            if depth == 0:
+                return i
+            depth -= 1
+        elif ch in "'\"":
+            if (close := text.find(ch, i + 1)) < 0:
+                return i
+            i = close
+        elif depth == 0 and (ch in ":\n," or _CLAUSE.match(text, i)):
+            return i
+        i += 1
+    return i
+
+
+def _element(node: ast.expr, namespace: Mapping[str, Any], bound: Mapping[str, _Found | None]) -> _Found | None:
+    """An item of the iterable `node`: the first of a plain container, or
+    else the type its annotation gives its items."""
+    found = _resolve(node, namespace, bound)
+    if isinstance(found, _Absent):
+        return found
+    if isinstance(found, _Value) and (item := _first(found.obj)) is not _MISSING:
+        return _Value(item)
+    if (view := _dict_view(node, namespace, bound)) is not None and (item := _first(view)) is not _MISSING:
+        return _Value(item)
+    if (annotated := _annotation_of(node, namespace, bound)) is None:
+        return None
+    return _item_type(*annotated)
+
+
+def _first(obj: Any) -> Any:
+    """The first item of a plain container, which iterating runs nothing of
+    anyone's; _MISSING if it's anything else, or empty."""
+    if type(obj) in _ITERATES_PLAINLY:
+        for item in obj:
+            return item
+    return _MISSING
+
+
+def _dict_view(node: ast.expr, namespace: Mapping[str, Any], bound: Mapping[str, _Found | None]) -> Any:
+    """`d.keys()`, `d.values()` or `d.items()` of a dict whose own methods
+    those are, so calling them runs nothing; None for anything else."""
+    match node:
+        case ast.Call(
+            func=ast.Attribute(value=owner, attr=("keys" | "values" | "items") as name), args=[], keywords=[]
+        ):
+            found = _resolve(owner, namespace, bound)
+            if isinstance(found, _Value) and isinstance(found.obj, dict) and _subscriptable(found.obj):
+                method = getattr(dict, name)
+                if inspect.getattr_static(type(found.obj), name) is method:
+                    return method(found.obj)
+    return None
+
+
+def _annotation_of(
+    node: ast.expr,
+    namespace: Mapping[str, Any],
+    bound: Mapping[str, _Found | None],
+) -> tuple[str, type | None, Mapping[str, Any] | None] | None:
+    """The annotation for what `node` gives, as written - a call's return
+    annotation, or an attribute's - with the class it's on and the globals
+    to read its names in."""
+    match node:
+        case ast.Call(func=func):
+            found = _resolve(func, namespace, bound)
+            if not isinstance(found, _Value) or isinstance(found.obj, type):
+                return None
+            annotation = _annotations(found.obj).get("return")
+            if annotation is None:
+                return None
+            return annotation, found.owner, getattr(found.obj, "__globals__", None)
+        case ast.Attribute(value=value, attr=name):
+            found = _resolve(value, namespace, bound)
+            if isinstance(found, _Value):
+                owner = found.obj if isinstance(found.obj, type) else type(found.obj)
+            elif isinstance(found, _Type):
+                owner = found.cls
+            else:
+                return None
+            raw = inspect.getattr_static(owner, name, _MISSING)
+            getter = raw.fget if isinstance(raw, property) else _cached(raw)
+            if getter is not None:
+                annotation = _annotations(getter).get("return")
+                return None if annotation is None else (annotation, owner, getattr(getter, "__globals__", None))
+            annotation = _declared(owner).get(name)
+            return None if annotation is None else (annotation, owner, None)
+    return None
+
+
+def _item_type(annotation: str, owner: type | None, globals_: Mapping[str, Any] | None) -> _Type | None:
+    """The type of an item of what `annotation` names, from its first type
+    argument - `State` of `list[State]` - with a type variable given its
+    value by `owner`'s generic bases."""
+    if globals_ is None:
+        module = sys.modules.get(owner.__module__) if owner is not None else None
+        globals_ = vars(module) if module is not None else {}
+    for generic in _generics(_parse(annotation)):
+        if ast.unparse(generic.value).rsplit(".", 1)[-1] not in _ITERABLES:
+            continue
+        first = generic.slice.elts[0] if isinstance(generic.slice, ast.Tuple) else generic.slice
+        for name in _named(first):
+            cls = _lookup(name, globals_)
+            if cls is None and owner is not None:
+                cls = _type_param(name, owner)
+            if isinstance(cls, TypeVar) and owner is not None:
+                cls = _type_argument(cls, owner)
+            if isinstance(cls, type) and cls is not type(None):
+                return _Type(cls)
+    return None
+
+
+def _generics(node: ast.expr | None) -> Iterator[ast.Subscript]:
+    """The subscripted types an annotation could mean, most likely first."""
+    match node:
+        case ast.Constant(value=str(text)):
+            yield from _generics(_parse(text))
+        case ast.BinOp(op=ast.BitOr(), left=left, right=right):
+            yield from _generics(left)
+            yield from _generics(right)
+        case ast.Subscript(value=origin, slice=args):
+            if ast.unparse(origin).rsplit(".", 1)[-1] in ("Optional", "Union"):
+                for arg in args.elts if isinstance(args, ast.Tuple) else [args]:
+                    yield from _generics(arg)
+            else:
+                yield node
+
+
+def _type_param(name: str, cls: type) -> TypeVar | None:
+    """A type parameter of `cls` or a base, declared `class Items[T]`, which
+    lives on the class rather than in its module."""
+    for klass in cls.__mro__:
+        for param in vars(klass).get("__type_params__", ()):
+            if isinstance(param, TypeVar) and param.__name__ == name:
+                return param
+    return None
+
+
+def _type_argument(var: TypeVar, cls: type) -> type | None:
+    """What `cls` makes the type variable `var` of one of its generic bases:
+    `RegistryEntry`, for `_DataT` of `BaseRegistryItems`, in
+    `EntityRegistryItems(BaseRegistryItems[RegistryEntry])`. Followed from
+    the base class down, through bases that pass on a variable of their own.
+    Reads only what the class statements left: no class's code runs."""
+    value: Any = var
+    for klass in reversed(cls.__mro__):
+        for base in vars(klass).get("__orig_bases__", ()):
+            origin = get_origin(base)
+            params = vars(origin).get("__parameters__", ()) if isinstance(origin, type) else ()
+            if isinstance(value, TypeVar) and value in params:
+                args = get_args(base)
+                value = args[params.index(value)] if len(args) == len(params) else None
+    if isinstance(value, TypeVar):
+        value = value.__bound__
+    return value if isinstance(value, type) else None
 
 
 def _attribute(found: _Value | _Type, name: str) -> _Found | None:

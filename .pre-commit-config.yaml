@@ -12,6 +12,8 @@ repos:
         types: [png]
         # the docs' own, compressed once as committed, so the docs build needs no pngquant (hq policies/docs_toolchain.md)
         files: ^docs/
+        # masters are kept lossless, for making the other sizes from
+        exclude: _master\.png$
   - repo: https://github.com/asottile/pyupgrade
     rev: v3.22.0
     hooks:
@@ -95,7 +97,7 @@ repos:
           SHELLCHECK_OPTS: --exclude=SC2086
 
   - repo: https://github.com/astral-sh/ty-pre-commit
-    rev: v0.0.112
+    rev: v0.0.115
     hooks:
       - id: ty
         # The hook's own entry, but without ~/.config/uv/uv.toml, as for

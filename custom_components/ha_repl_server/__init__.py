@@ -25,8 +25,10 @@ from homeassistant.requirements import RequirementsNotFound, async_process_requi
 from homeassistant.util import dt as dt_util
 
 from . import websocket_api
+from .activity import LEVELS, activity
 from .const import (
     CAPABILITIES,
+    DEFAULT_COMMAND_LOG_LEVEL,
     DEFAULT_COMPLETE_BUDGET_MS,
     DEFAULT_COMPLETE_LIMIT,
     DOMAIN,
@@ -42,8 +44,9 @@ SQL_DOCS = "https://homeassistant-repl.rhizomatics.org.uk/configuration/server_i
 
 CONFIG_SCHEMA = cv.empty_config_schema(DOMAIN)
 
-# The Stop button, see button.py.
-PLATFORMS = [Platform.BUTTON]
+# The Stop button (button.py), who is using it (sensor.py, binary_sensor.py)
+# and what live sessions are given (switch.py).
+PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.SENSOR, Platform.SWITCH]
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -122,12 +125,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: HaReplConfigEntry) -> bo
             )
     _report_sql(hass, unavailable.get("sql"))
 
+    act = activity(hass)
+    act.level = LEVELS[entry.options.get("command_log_level", DEFAULT_COMMAND_LOG_LEVEL)]
     entry.runtime_data = SessionManager(
         bindings,
         frozenset(features),
         complete_limit=entry.options.get("complete_limit", DEFAULT_COMPLETE_LIMIT),
         complete_budget=entry.options.get("complete_budget_ms", DEFAULT_COMPLETE_BUDGET_MS) / 1000,
         unavailable=unavailable,
+        on_change=act.changed,
     )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _LOGGER.warning("Home Assistant REPL is enabled: admin users can execute arbitrary Python in this instance")

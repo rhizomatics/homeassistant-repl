@@ -4,6 +4,51 @@
     For live mode, generally the client and server component have to be on the same version. Different versions *might* work
     with each other for point releases
 
+# 1.2.0
+
+## 🔒 Security
+- **Sensor Entities for Live Server sessions**,
+  - On the integration's device: 
+    - *Connected clients*, with who, from where, since when and what each has run
+    - *Connected since*
+    - *Last disconnected* and who
+    - *Last command*, with who sent it, what kind and in which session
+    - *Running code*, on while anything runs
+    - *Sessions*. 
+  - *Last command* and *Last disconnected* carry on through a restart. 
+- An automation can now tell you whenever someone connects. See [Watching Who Uses It](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/#watching-who-uses-it)
+- **Switch Entities to control access to for `hass` and `sql`**
+   - *Expose hass* and *Expose sql*, alongside **Configure**
+     - A dashboard or an automation can switch them off, overnight say.
+     - Only an admin can switch one on: any user can use a switch, so turning one on is refused to anyone else. 
+     - Switching either way drops a time limit set in **Configure**
+- **Choose Log Level for Remote Commands to Home Assistant Log**
+  - Choose in **Configure**: `debug`, `info` or `warning`, `info` unless changed. 
+  - Code that raised an error or was stopped, a failed query and a run cut off by its connection closing are logged a level higher, at `warning`, or `error` if the level is `warning`. 
+  - Clients connecting and disconnecting are logged too, with their address. 
+  - See [Stopping Code and the Log](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/#stopping-code-and-the-log)
+  - Before, every command was logged at `warning`. Since Home Assistant's log shows `warning` and above unless told otherwise, only commands that went wrong now show there by default: choose `warning` to see them all as before
+  - Use [Remote Logger](https://remote-logger.rhizomatics.org.uk) to send this to a syslog or OTel logging service or view on the local Home Assistant log viewer
+- Diagnostics say how many clients are connected and when the last command came, but not who or from where
+- The [Privacy](https://homeassistant-repl.rhizomatics.org.uk/help/privacy/) page covers what the log and the sensors keep, and who can see them
+
+## ✨ Enhancements
+- **Improved Auto Complere for Loops and Comprehensions**
+  - A loop or comprehension variable completes, in the shell and from Home Assistant
+  - Example getting to `e.` when typing in `[e for e in ent_reg.entities.values() if e.` 
+    - Offers a registry entry's attributes
+    - `e.` in a `for e in hass.states.async_all():` block a `State`'s attributes.
+  - Its items are found from a plain list, tuple, set or dict, or from the type the iterable's annotation gives them, through Home Assistant's generic registry classes.
+  - No code runs on the server to provide this, only values cached already by Home Assistant core
+- A transparent pie as the integration's icon in Home Assistant, in place of the old one
+
+## 🐛 Bug Fixes
+- Completing after something Home Assistant couldn't follow, such as `e.` in a comprehension, stopped the shell with `Exception 'incomplete'`. The client now copes with an older server's answer too.
+
+## 📝 Other changes
+- Client and server both change: update both
+- Icons used in Home Assistant now match the web site, and "devshell" icons removed
+
 # 1.1.0
 
 ## ✨ Enhancements

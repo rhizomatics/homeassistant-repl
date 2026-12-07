@@ -1,8 +1,41 @@
 {
   "entity": {
+    "binary_sensor": {
+      "running": {
+        "default": "mdi:play-circle-outline",
+        "state": {
+          "off": "mdi:pause-circle-outline"
+        }
+      }
+    },
     "button": {
       "stop": {
         "default": "mdi:stop-circle-outline"
+      }
+    },
+    "sensor": {
+      "clients": {
+        "default": "mdi:console-network"
+      },
+      "connected_since": {
+        "default": "mdi:clock-start"
+      },
+      "last_disconnected": {
+        "default": "mdi:clock-end"
+      },
+      "last_command": {
+        "default": "mdi:console-line"
+      },
+      "sessions": {
+        "default": "mdi:format-list-bulleted"
+      }
+    },
+    "switch": {
+      "expose_hass": {
+        "default": "mdi:home-assistant"
+      },
+      "expose_sql": {
+        "default": "mdi:database"
       }
     }
   }

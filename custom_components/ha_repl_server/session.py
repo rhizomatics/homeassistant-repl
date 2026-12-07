@@ -115,6 +115,8 @@ class Session:
     created: float = field(default_factory=time.time)
     last_used: float = field(default_factory=time.time)
     executions: int = 0
+    # Told when code starts or stops running here, for the Running sensor
+    on_change: Callable[[], None] | None = None
     _lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     _running: asyncio.Future[Any] | None = None
 
@@ -160,6 +162,7 @@ class Session:
             start = time.perf_counter()
             # Its own task, so cancel() can stop it without cancelling the caller.
             self._running = asyncio.ensure_future(_outcome(self._execute(source, auto_await=auto_await)))
+            self._changed()
             try:
                 async with asyncio.timeout(timeout):
                     value, raised = await self._running
@@ -181,6 +184,7 @@ class Session:
                 result.error = _format_error(err)
             finally:
                 self._running = None
+                self._changed()
                 result.duration = time.perf_counter() - start
             result.stdout = out.getvalue()
             for name in fetch:
@@ -194,6 +198,10 @@ class Session:
                     setattr(result, attr, text[:MAX_OUTPUT_CHARS])
                     result.truncated = True
             return result
+
+    def _changed(self) -> None:
+        if self.on_change is not None:
+            self.on_change()
 
     async def _execute(self, source: str, *, auto_await: bool = True) -> Any:
         # Named the way the client names its own cells (local_session.py).
@@ -1056,8 +1064,11 @@ class SessionManager:
         complete_limit: int = 500,
         complete_budget: float = 0.5,
         unavailable: dict[str, str] | None = None,
+        on_change: Callable[[], None] | None = None,
     ) -> None:
         self._bindings = bindings
+        # Told when a session is made or reset, or code starts or stops running
+        self._on_change = on_change
         self._features = features
         # Most items, and seconds, ha_repl_server/complete spends on one answer.
         self.complete_limit = complete_limit
@@ -1073,8 +1084,23 @@ class SessionManager:
                 "__builtins__": builtins,
                 **self._bindings,
             }
-            session = self._sessions[name] = Session(name, globals_, dict(self._bindings))
+            session = self._sessions[name] = Session(name, globals_, dict(self._bindings), on_change=self._on_change)
+            self._changed()
         return session
+
+    @property
+    def names(self) -> list[str]:
+        """The sessions held, by name."""
+        return sorted(self._sessions)
+
+    @property
+    def running(self) -> list[str]:
+        """The sessions running code now, by name."""
+        return sorted(name for name, session in self._sessions.items() if session.busy)
+
+    def _changed(self) -> None:
+        if self._on_change is not None:
+            self._on_change()
 
     def namespace(self, name: str) -> dict[str, Any]:
         """A copy of what session `name` holds, or of the bindings alone if
@@ -1090,7 +1116,10 @@ class SessionManager:
         return name in self._features
 
     def reset(self, name: str) -> bool:
-        return self._sessions.pop(name, None) is not None
+        if self._sessions.pop(name, None) is None:
+            return False
+        self._changed()
+        return True
 
     def cancel(self, name: str | None, reason: str) -> list[str]:
         """Stop what's running in session `name`, or in every session if

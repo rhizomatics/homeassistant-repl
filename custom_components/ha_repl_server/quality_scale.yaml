@@ -28,10 +28,10 @@ rules:
     comment: Nothing is polled (iot_class local_push).
   brands:
     status: done
-    comment: brand/ holds icon and dark_icon images, 1x and 2x.
+    comment: brand/ holds a transparent icon that works on light and dark, and light and dark logos, 1x and 2x.
   common-modules:
     status: done
-    comment: One platform and one entity; no coordinator or shared entity base needed.
+    comment: entity.py's HaReplEntity gives every entity the service device; ActivityEntity is told of changes by activity.py, so no coordinator.
   config-flow:
     status: done
     comment: |
@@ -100,16 +100,18 @@ rules:
     comment: No service actions. Websocket commands answer with send_error codes.
   config-entry-unloading:
     status: done
-    comment: async_unload_entry unloads the button platform and cancels every session; time limits use entry.async_on_unload.
+    comment: async_unload_entry unloads every platform and cancels every session; time limits and activity listeners use async_on_unload/async_on_remove.
   docs-configuration-parameters:
     status: done
-    comment: server_install.md "Limiting What Is Exposed" and "Completion's Limits" cover every option.
+    comment: server_install.md "Limiting What Is Exposed", "Completion's Limits" and "Stopping Code and the Log" cover every option.
   docs-installation-parameters:
     status: done
     comment: server_install.md describes the acknowledgement step; there are no other parameters.
   entity-unavailable:
     status: exempt
-    comment: The Stop button has no backing device to lose; it does nothing when no sessions run.
+    comment: |
+      No backing device to lose: the entities show the integration's own state, and go with the
+      entry when it's unloaded.
   integration-owner:
     status: done
     comment: codeowners @jeyrb.
@@ -118,16 +120,16 @@ rules:
     comment: No external service to become unavailable.
   parallel-updates:
     status: done
-    comment: button.py PARALLEL_UPDATES = 0 (pressing only cancels tasks on the event loop).
+    comment: PARALLEL_UPDATES = 0 on every platform - nothing is polled or fetched; a press or switch only acts on the event loop.
   reauthentication-flow:
     status: exempt
     comment: No authentication; access is Home Assistant's own admin check on each websocket command.
   test-coverage:
     status: done
     comment: |
-      Every module over 95%, as the rule asks, on 2026-11-25: complete 96%, objtree 98%,
-      session 98%, and __init__, button, config_flow, const, diagnostics, paths, providers, sql
-      and websocket_api 100%. complete.py is the same file as src/homeassistant_repl/complete.py,
+      Every module over 95%, as the rule asks, on 2026-12-07: complete 96%, entity 96%, activity,
+      objtree, session and switch 98%, and __init__, binary_sensor, button, config_flow, console,
+      const, diagnostics, paths, providers, sensor, sql and websocket_api 100%. complete.py is the same file as src/homeassistant_repl/complete.py,
       and tests/test_complete_server.py runs all of test_complete.py against this copy too.
       pyproject.toml fail-under is 45 across both packages, so the 95% isn't enforced by CI.
   # ==================
@@ -177,16 +179,16 @@ rules:
     comment: A single service device, created with the entry.
   entity-category:
     status: done
-    comment: The Stop button is a control in its own right, so it has no category.
+    comment: The Stop button, clients and Running code have none; the expose switches are CONFIG, Sessions DIAGNOSTIC.
   entity-device-class:
     status: exempt
-    comment: No button device class (identify, restart, update) fits stopping code.
+    comment: Timestamps for the time sensors and RUNNING for Running code; no button class fits stopping code, and none fits a count of clients.
   entity-disabled-by-default:
     status: exempt
-    comment: The one entity is the point of the platform.
+    comment: Each entity is about security - who is connected, what ran, what's exposed - so wanted on.
   entity-translations:
     status: done
-    comment: translations/en.json entity.button.stop.
+    comment: translations/en.json entity.*, and selector.command_log_level for the option.
   exception-translations:
     status: exempt
     comment: |

@@ -6,12 +6,11 @@ from __future__ import annotations
 
 from homeassistant.components.button import ButtonEntity
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import DOMAIN
-from .session import HaReplConfigEntry, SessionManager
-from .websocket_api import COMMAND_LOG
+from .activity import activity
+from .entity import HaReplEntity
+from .session import HaReplConfigEntry
 
 # Pressing only cancels tasks on the event loop: nothing to limit.
 PARALLEL_UPDATES = 0
@@ -25,18 +24,9 @@ async def async_setup_entry(
     async_add_entities([StopButton(entry)])
 
 
-class StopButton(ButtonEntity):
-    _attr_has_entity_name = True
-    _attr_translation_key = "stop"
-
+class StopButton(HaReplEntity, ButtonEntity):
     def __init__(self, entry: HaReplConfigEntry) -> None:
-        self._manager: SessionManager = entry.runtime_data
-        self._attr_unique_id = f"{entry.entry_id}_stop"
-        self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, entry.entry_id)},
-            name=entry.title,
-            entry_type=DeviceEntryType.SERVICE,
-        )
+        super().__init__(entry, "stop")
 
     async def async_press(self) -> None:
         manager = self._manager
@@ -45,7 +35,9 @@ class StopButton(ButtonEntity):
             user = await self.hass.auth.async_get_user(self._context.user_id)
             who = user.name or user.id if user else who
         stopped = manager.cancel(None, f"Stopped by {who}, from the Stop button")
-        COMMAND_LOG.warning(
+        act = activity(self.hass)
+        act.ran(None, who, "stop")
+        act.log(
             "%s stopped %s from the Stop button",
             who,
             ", ".join(f"session {name!r}" for name in stopped) or "nothing (none running)",

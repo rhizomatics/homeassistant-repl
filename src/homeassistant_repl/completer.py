@@ -312,14 +312,15 @@ class HaCompleter(Completer):
             answer = asking.result()
             if answer is None:
                 return None
-        if answer["incomplete"] and typed:
-            # More than one answer holds: ask about exactly what's typed.
-            answer = await self._fetch(text, keep=False)
-            if answer is None:
-                return None
-            typed = ""
         if not answer["resolved"]:
             return None
+        # Servers up to 1.1.0 leave `incomplete` out of an unresolved answer
+        if answer.get("incomplete") and typed:
+            # More than one answer holds: ask about exactly what's typed.
+            answer = await self._fetch(text, keep=False)
+            if answer is None or not answer["resolved"]:
+                return None
+            typed = ""
         items = [Item(**item) for item in answer["items"] if matches(item["label"], typed)]
         if typed:
             items.sort(key=lambda i: (i.kind != "parameter", *rank(i.label, typed)))
