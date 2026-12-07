@@ -28,12 +28,12 @@ Get help on the arguments in the usual way.
 
 The live shell is an ordinary Python session on your own machine. Import whatever you have installed, define functions, keep dataframes around - none of that touches Home Assistant.
 
-| Name                 | Where it lives                                                                                                                                                                                   |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `sql`                | Local. Sends the query to Home Assistant, downloads the result as Arrow data, and gives you a local result object - see [SQL Access](https://homeassistant-repl.rhizomatics.org.uk/sql/index.md) |
-| `hass_api`           | Local. A REST API client                                                                                                                                                                         |
-| `hass`, `obj`        | Inside Home Assistant                                                                                                                                                                            |
-| `ent_reg`, `dev_reg` | Inside Home Assistant: the entity and device registries, without `er.async_get(hass)` each time. There when `hass` is                                                                            |
+| Name                 | Where it lives                                                                                                                                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `sql`                | Local. Sends the query to Home Assistant, downloads the result as Arrow data, and gives you a local result object - see [SQL Access](https://homeassistant-repl.rhizomatics.org.uk/usage/sql/index.md) |
+| `hass_api`           | Local. A REST API client                                                                                                                                                                               |
+| `hass`, `obj`        | Inside Home Assistant                                                                                                                                                                                  |
+| `ent_reg`, `dev_reg` | Inside Home Assistant: the entity and device registries, without `er.async_get(hass)` each time. There when `hass` is                                                                                  |
 
 Since `hass`, `obj`, `ent_reg` and `dev_reg` only exist inside Home Assistant, any statement that uses one of them is sent there and run there, with its result sent back to be displayed. A variable assigned by such a statement stays there too, and later statements that use it follow it:
 
@@ -277,7 +277,7 @@ When the connection to Home Assistant goes - left idle behind a proxy, or Home A
 
 ## One-Shot Snippets and Agents
 
-`ha-repl exec` runs a snippet exactly as the live shell would, then exits - see [Exec Mode](https://homeassistant-repl.rhizomatics.org.uk/modes/exec_mode/index.md), which covers its JSON output and use by coding agents.
+`ha-repl exec` runs a snippet exactly as the live shell would, then exits - see [Exec Mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/index.md), which covers its JSON output and use by coding agents.
 
 ## Running from a clone/fork of this repo
 

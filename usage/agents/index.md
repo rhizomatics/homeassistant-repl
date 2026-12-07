@@ -1,0 +1,316 @@
+# Agents
+
+A coding agent that can run Python against a running Home Assistant checks its ideas instead of guessing them from source: what a service's schema really is, what an entity's attributes hold, what's in the registries, why an automation didn't fire. `ha-repl` gives it that through [Exec Mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/index.md), which covers the command, its JSON output and what runs where. This page is about setting an agent up for the two jobs it's most used for, and keeping its access under control.
+
+Warning
+
+Whatever an agent runs through `ha-repl exec` runs inside Home Assistant, with everything `hass` can reach, and whatever it reads goes to its model provider. Read [Privacy](https://homeassistant-repl.rhizomatics.org.uk/help/privacy/index.md) before pointing an agent at an instance with real people's data in it.
+
+## The Skill
+
+The `ha-repl` skill teaches an agent the command, its JSON output and the rules of exec mode, so you don't have to write them into your own instructions. For Claude Code, it comes from the Rhizomatics [plugin marketplace](https://github.com/rhizomatics/agent-plugins):
+
+```bash
+claude plugin marketplace add rhizomatics/agent-plugins
+claude plugin install homeassistant-repl@rhizomatics
+```
+
+For other agents, see [Agent Skill](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/#agent-skill). The whole of this site is also available to agents as Markdown, from [`llms.txt`](https://homeassistant-repl.rhizomatics.org.uk/llms.txt).
+
+The skill tells the agent to prefer reading to writing, to fetch only what a task needs, and never to show tokens. It's guidance, not a wall: what actually limits an agent is which instance it can reach, with which token, and for how long.
+
+## Developing a Marketplace Integration
+
+You're working on a custom component for the [Home Assistant Marketplace](https://www.home-assistant.io/integrations/marketplace/), and the agent is writing code with you. With `ha-repl` it can try an expression on a live instance before putting it in the code, see how the component actually behaved with real configuration, and reproduce an issue someone has reported.
+
+Give it a development instance, never the one running your house. A devcontainer, or a preview environment that starts Home Assistant with your component and `ha_repl_server` already installed, means the agent can call services and change things without anything real at stake.
+
+A repository can carry everything the agent needs, so anyone who clones it, and their agent, gets the same set-up:
+
+- **`homeassistant-repl` as a development dependency**, so `uv run ha-repl` works after `uv sync`.
+
+- **A `.ha-repl/config.toml`** that makes the development instance the default, so the agent connects there without being told, and not to whatever your own config's default is. See [Layering a Repo Over Home](https://homeassistant-repl.rhizomatics.org.uk/configuration/client_configuration/#layering-a-repo-over-home).
+
+  ```toml
+  default = "preview"
+
+  [servers.preview]
+  url = "http://localhost:9123"
+  token_command = "cat preview/homeassistant/.preview_token"
+  ```
+
+- **A [plugin](https://homeassistant-repl.rhizomatics.org.uk/configuration/plugins/index.md)** in `.ha-repl/plugins/` that puts your component's own objects at the prompt - its coordinator, its runtime data, its registries - as ordinary variables, so neither you nor the agent has to dig them out of `hass` each time.
+
+- **A paragraph in the project's instructions** for agents (`CLAUDE.md`, `AGENTS.md` or similar) saying when to use it, against which instance, and what the plugin provides:
+
+  ```markdown
+  ### Checking against a running Home Assistant
+
+  Check how the component really behaves on a running instance rather than guessing
+  from source, with `ha-repl` (the `ha-repl` skill, from the `homeassistant-repl`
+  plugin in the rhizomatics/agent-plugins marketplace). Use the preview environment
+  (`mise run preview-start`). The repo's `.ha-repl` plugin puts `coordinator` and
+  `devices` at the prompt once the user has run `ha-repl trust`. Use any other
+  instance only when the user asks, and read-only unless told otherwise.
+  ```
+
+`ha-repl` ignores a repository's `.ha-repl` directory until you approve it with `ha-repl trust`, since its plugins run code and its config chooses the server - see [Trusting a Repo Directory](https://homeassistant-repl.rhizomatics.org.uk/configuration/client_configuration/#trusting-a-repo-directory). The skill tells the agent not to run `ha-repl trust` itself.
+
+### Supernotify as an Example
+
+[Supernotify](https://supernotify.rhizomatics.org.uk) is set up this way, and its [Developer Shell](https://supernotify.rhizomatics.org.uk/latest/developer/ha_repl/) page describes it from the component developer's side:
+
+- [`.ha-repl/plugins/10-supernotify-internals.py`](https://github.com/rhizomatics/supernotify/blob/main/.ha-repl/plugins/10-supernotify-internals.py) puts the engine, deliveries, scenarios, people and the archive at the prompt, with a guard so the parts that need `hass` are only run in live and exec modes.
+- Its preview environment starts Home Assistant with Supernotify and `ha_repl_server` installed, and seeded with configuration to try things against.
+- Its [`CLAUDE.md`](https://github.com/rhizomatics/supernotify/blob/main/.claude/CLAUDE.md) points the agent at the `ha-repl` skill, the preview environment and the plugin's variables, and keeps it off any other instance unless asked.
+- Its own skill, [`supernotify-dev`](https://github.com/rhizomatics/supernotify/tree/main/.agents/skills/supernotify-dev), gives the agent the project's concepts, principles and roadmap, so what it finds with `ha-repl` has some context.
+
+So an agent asked why a notification went to the wrong place can look at `engine.last_notification` and each delivery's `last_skip_reason` on the preview instance, rather than reading the delivery code and guessing.
+
+## Debugging Your Own Home Assistant
+
+Here the instance is the real one: something at home isn't working - an automation didn't fire, an integration keeps going unavailable, the database has grown - and you want an agent to help find out why. With `ha-repl` it can read states and their history through [`sql`](https://homeassistant-repl.rhizomatics.org.uk/usage/sql/index.md), the entity and device registries, config entries and their state, and anything else `hass` holds, then explain what it found.
+
+The stakes are different from a development instance, so:
+
+- **Ask for reading, not fixing.** Say so in the prompt, and have it propose any change for you to make. A service call or a change to a `hass` object takes effect at once.
+- **Open access for the piece of work, not for good.** The server component's switches for `hass` and `sql` each take a time limit - see [Limiting What Is Exposed](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/#limiting-what-is-exposed).
+- **Give `ha-repl` its own Home Assistant user and token**, so it can be revoked without disturbing anything else.
+- **Keep the token where the agent can't read it.** A `.env` file, or a `token` in `config.toml`, is readable by the agent too, and it can be copied into a prompt or a log. A lease, below, keeps it out of the agent's reach altogether.
+
+## Keeping Access on a Lease
+
+This is how the `ha-repl` maintainer gives agents access to a production Home Assistant, with [fnox](https://fnox.jdx.dev) and [mise](https://mise.jdx.dev). [Secrets with fnox](https://homeassistant-repl.rhizomatics.org.uk/configuration/fnox/index.md) covers the basics, and this builds on its [Agents and Other Unattended Use](https://homeassistant-repl.rhizomatics.org.uk/configuration/fnox/#agents-and-other-unattended-use).
+
+The idea:
+
+- The token is kept in fnox, encrypted with an age key that is itself protected by a passphrase.
+- Only a person at a terminal can open a **lease**, by typing the passphrase. An agent has no terminal, so it can't open one, and never sees the passphrase.
+- While the lease is open, the agent runs `ha-repl` through a mise task, which hands the token to that one command and hides it in the output. The token never appears in the agent's environment, its config or its context.
+- The lease ends by itself: 30 minutes after the token was last read, or an hour after the passphrase was typed, whichever is first. Or at once with `mise run lease-end`.
+
+Development instances need none of this: their tokens can be in a profile with an unprotected key, or fetched with `token_command`, and the same `mise run ha-repl` runs straight through to them.
+
+### fnox
+
+Secrets are grouped into profiles, one per service, named `prod-<service>` for the ones that need a lease. `ha-repl`'s token gets a profile of its own, so a command run with it sees nothing else.
+
+```toml
+# ~/.config/fnox/config.toml
+[audit]
+enabled = true            # `fnox audit` lists which secrets were read, never their values
+
+[providers.prod]
+type = "age"
+recipients = ["age1..."]
+key_file = "~/.config/fnox/prod-key.age"   # the age identity, encrypted with a passphrase
+# A value read once is cached until 30 minutes after its last read, or 1 hour
+# after the passphrase was typed, whichever comes first (fnox 1.50.0 or later)
+cache_ttl = "30m"
+max_cache_ttl = "1h"
+
+[daemon]
+enabled = true
+idle_timeout = "30m"
+
+[profiles.prod-ha-repl.secrets]
+HA_REPL_TOKEN = { provider = "prod", value = "..." }   # set with: fnox -P prod-ha-repl set HA_REPL_TOKEN
+```
+
+The identity is encrypted with `age -p`, which asks for the passphrase. fnox's daemon holds the decrypted values for the lease, which is what lets a later command without a terminal reach them.
+
+### ha-repl
+
+The production server reads its token from the environment, so on its own `ha-repl` can't connect to it at all: it stops with `environment variable HA_REPL_TOKEN is not set`.
+
+```toml
+# ~/.config/ha-repl/config.toml
+default = "prod"
+
+[servers.prod]
+url = "https://homeassistant.example.org"
+token_env = "HA_REPL_TOKEN"
+
+[servers.dev]
+url = "http://localhost:8123"
+token_command = "fnox -c /home/me/.config/fnox/config.toml -P dev-hass --non-interactive get HASS_TOKEN"
+```
+
+To keep the production address out of a dotfiles repository as well, see [Keeping the URL Out of Dotfiles](https://homeassistant-repl.rhizomatics.org.uk/configuration/fnox/#keeping-the-url-out-of-dotfiles).
+
+### mise Tasks
+
+Four tasks in the global mise config do the work. Two environment variables keep them all to the same fnox config, whichever directory they run in, and record which profiles the open lease covers:
+
+```toml
+# ~/.config/mise/config.toml
+[env]
+FNOX_SECRETS = "{{ env.HOME }}/.config/fnox/config.toml"
+FNOX_LEASE_FILE = "{{ env.HOME }}/.local/state/fnox/lease-profiles"
+```
+
+| Task                                       | Run by             | Does                                                                                                                                                 |
+| ------------------------------------------ | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mise run lease-start ha-repl`             | You, at a terminal | Asks for the passphrase, checks every secret decrypted, and records the lease. Several services can share one lease: `lease-start ha-repl hass`      |
+| `mise run lease-end`                       | Either             | Stops fnox's daemons, dropping the cached values, and removes the record                                                                             |
+| `mise run lease-status`                    | Either             | Which profiles are leased, which daemons are running, and the names of the secrets read most recently                                                |
+| `mise run ha-repl ...`                     | The agent          | `ha-repl` with all its arguments. For the production server it goes through `prod-run`, and stops with the command to give you when there's no lease |
+| `mise run prod-run <service> -- <command>` | The agent          | Any other command with one leased service's secrets, output redacted                                                                                 |
+
+The things fnox needs to be told, which the tasks take care of:
+
+- A daemon serves exactly the set of profiles and the global flags that unlocked it, so `prod-run` reads with the lease's whole profile set, as recorded by `lease-start`, and narrows that to one service's secrets with `exec --only`.
+- `--non-interactive` makes a read fail at once, rather than wait for a passphrase nobody is there to type, once the lease has ended.
+- `--redact` replaces the secrets' values wherever they appear in the command's output.
+- fnox exits `0` even when a secret didn't decrypt, so `lease-start` checks that every one arrived, and `prod-run` that its first one did - by name, never printing a value.
+
+`lease-start`, `lease-end` and `lease-status`
+
+```toml
+[tasks.lease-start]
+description = "Open a lease on production secrets (asks for the passphrase: run it yourself, not an agent)"
+usage = 'arg "<service>" var=#true help="one or more prod services, e.g. ha-repl"'
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+if [ ! -t 0 ]; then echo "lease-start needs a terminal: the maintainer runs it and types the passphrase" >&2; exit 1; fi
+eval "set -- $usage_service"
+profiles=$(for s in "$@"; do printf 'prod-%s,' "$s"; done); profiles=${profiles%,}
+mise run -q lease-end >/dev/null 2>&1 || true
+keys=$(for s in "$@"; do fnox -c "$FNOX_SECRETS" -P "prod-$s" --no-defaults --no-color list | awk 'NR>1 && $1 ~ /^[A-Za-z_]/ {print $1}'; done)
+[ -n "$keys" ] || { echo "No secrets defined for $profiles" >&2; exit 1; }
+# fnox exits 0 even when the identity fails to decrypt, so check every secret arrived (names only)
+# shellcheck disable=SC2086  # one word per key
+if ! fnox -c "$FNOX_SECRETS" -P "$profiles" exec -- \
+    bash -c 'for k; do [ -n "${!k:-}" ] || { echo "not decrypted: $k" >&2; exit 97; }; done' bash $keys; then
+  mise run -q lease-end >/dev/null 2>&1 || true
+  echo "Lease NOT opened for $profiles: secrets did not decrypt (wrong or no passphrase?)" >&2
+  exit 1
+fi
+mkdir -p "$(dirname "$FNOX_LEASE_FILE")"; ( umask 077; echo "$profiles" > "$FNOX_LEASE_FILE" )
+echo "Lease open for: $profiles. Ends after the idle timeout, or with: mise run lease-end"
+'''
+
+[tasks.lease-end]
+description = "End every open lease: stop all fnox daemons and drop their cached secrets"
+run = '''
+#!/usr/bin/env bash
+set -uo pipefail
+# Each daemon is stopped by the binary that started it, with its own flags: after an upgrade
+# that changes fnox's daemon protocol, a new client can't reach an older daemon.
+# `daemon stop` exits 0 even when it reached nothing, so check the process is gone.
+n=0
+while read -r pid cmd; do
+  bin=${cmd%% *}; args=${cmd#* }; args=${args% daemon serve}
+  # shellcheck disable=SC2086  # the daemon's own flags, as it was started
+  "$bin" -c "$FNOX_SECRETS" $args daemon stop >/dev/null 2>&1
+  for _ in 1 2 3 4 5; do kill -0 "$pid" 2>/dev/null || break; sleep 0.2; done
+  kill -0 "$pid" 2>/dev/null && kill "$pid" 2>/dev/null && sleep 0.5
+  kill -0 "$pid" 2>/dev/null || n=$((n+1))
+done < <(ps -U "$(id -u)" -o pid=,command= | grep -E '^ *[0-9]+ [^ ]*fnox .*daemon serve$')
+rm -f "$FNOX_LEASE_FILE"
+left=$(ps -U "$(id -u)" -o command= | grep -cE '^[^ ]*fnox .*daemon serve$')
+echo "Stopped $n fnox daemon(s); $left left running"
+[ "$left" -eq 0 ]
+'''
+
+[tasks.lease-status]
+description = "Is a lease open, which fnox daemons are running, and recent secret reads (names only)"
+run = '''
+#!/usr/bin/env bash
+if [ -f "$FNOX_LEASE_FILE" ]; then echo "Lease profiles: $(cat "$FNOX_LEASE_FILE")"; else echo "No lease recorded"; fi
+echo "fnox daemons:"; ps -U "$(id -u)" -o pid=,command= | grep -E 'fnox .*daemon serve$' | sed -E 's#[^ ]*/fnox ##; s# daemon serve$##; s#^#  #' || echo "  none"
+echo "Recent reads:"; fnox -c "$FNOX_SECRETS" audit 2>/dev/null | tail -8
+'''
+```
+
+`prod-run` and `ha-repl`
+
+```toml
+[tasks.prod-run]
+description = "Run a command with one prod service's secrets, from an open lease; output redacted"
+usage = '''
+arg "<service>" help="prod service, e.g. ha-repl"
+arg "<command>" var=#true help="command and arguments, after --"
+'''
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+svc=$usage_service; eval "set -- $usage_command"
+ask="the maintainer runs: mise run lease-start $svc"
+[ -f "$FNOX_LEASE_FILE" ] || { echo "No lease open for $svc ($ask)" >&2; exit 1; }
+profiles=$(cat "$FNOX_LEASE_FILE")
+case ",$profiles," in *",prod-$svc,"*) ;; *) echo "The open lease ($profiles) doesn't cover prod-$svc ($ask)" >&2; exit 1 ;; esac
+keys=$(fnox -c "$FNOX_SECRETS" -P "prod-$svc" --no-defaults --no-color list | awk 'NR>1 && $1 ~ /^[A-Za-z_]/ {print $1}')
+[ -n "$keys" ] || { echo "prod-$svc has no secrets" >&2; exit 1; }
+only=(); for k in $keys; do only+=(--only "$k"); done
+first=${keys%%$'\n'*}
+fnox -c "$FNOX_SECRETS" -P "$profiles" --non-interactive exec --redact "${only[@]}" -- \
+  bash -c '[ -n "${!1:-}" ] || { echo "Lease for $2 has ended or is not serving: $3" >&2; exit 97; }; shift 3; exec "$@"' \
+  bash "$first" "prod-$svc" "$ask" "$@"
+'''
+
+[tasks.ha-repl]
+description = "ha-repl with all its args; the prod server goes through a lease"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+ha=(uvx --from homeassistant-repl ha-repl)
+# Which server ha-repl will pick: --server, else HASS_SERVER, else config.toml's default.
+# (no hash-length expansions in here: mise's template engine reads brace-hash as a comment)
+server=${HASS_SERVER:-}; local_only=; prev=
+for a in "$@"; do
+  [ "$prev" = --server ] && server=$a
+  case $a in
+    --server=*) server=${a#--server=} ;;
+    -h|--help|servers|trust) local_only=1 ;;
+  esac
+  prev=$a
+done
+if [ -z "$server" ]; then
+  server=$(awk -F'"' '/^default[[:space:]]*=/ {print $2; exit}' "$HOME/.config/ha-repl/config.toml" 2>/dev/null || true)
+fi
+if [ "$server" != prod ] || [ -n "$local_only" ]; then exec "${ha[@]}" "$@"; fi
+
+# prod: needs a lease covering prod-ha-repl. Open one, keeping any services already
+# leased, if at a terminal; otherwise ask the maintainer.
+profiles=$(cat "$FNOX_LEASE_FILE" 2>/dev/null || true)
+case ",$profiles," in
+  *",prod-ha-repl,"*) ;;
+  *)
+    services=$(tr ',' '\n' <<<"$profiles" | sed -n 's/^prod-//p' | tr '\n' ' ')
+    if [ ! -t 0 ]; then
+      echo "ha-repl on prod needs a lease: the maintainer runs: mise run lease-start ${services}ha-repl" >&2; exit 1
+    fi
+    echo "ha-repl on prod needs a lease; opening one for: ${services}ha-repl" >&2
+    # shellcheck disable=SC2086  # one word per service
+    mise run lease-start $services ha-repl
+    ;;
+esac
+exec mise run prod-run ha-repl -- "${ha[@]}" "$@"
+'''
+```
+
+### Telling the Agent
+
+The agent needs to know the rules as well as the commands. In its global instructions, such as `~/.claude/CLAUDE.md`:
+
+```markdown
+## Production Home Assistant
+
+Production is reached only when I ask in this session, through a lease I open. Secrets never
+appear in your environment.
+
+- `mise run -q lease-status` shows what lease is open. Check it before saying a lease isn't
+  reaching you.
+- `mise run -q ha-repl --json exec ...` runs ha-repl, through the lease for the prod server.
+- `mise run -q prod-run <service> -- <command>` runs any other command with that service's
+  secrets, output redacted.
+- With no lease, ask me to run `mise run lease-start <service>`. Never open one, read secrets
+  with `fnox`, or ask for the passphrase.
+- Never write the server's address into docs, issues, commits or memories: name the fnox key
+  instead.
+- Read only, unless I ask for a change.
+```
+
+A session then goes like this: the agent tries `mise run ha-repl exec ...`, is told there's no lease, and asks you. You run `mise run lease-start ha-repl` in a terminal and type the passphrase. The agent carries on for as long as it's working, and half an hour after it stops, the lease has ended without anyone having to remember.

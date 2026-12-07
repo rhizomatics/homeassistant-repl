@@ -8,13 +8,14 @@ Home Assistant REPL is a Python shell for developers of Home Assistant custom co
 ## Start here
 
 - [Home Assistant REPL](https://homeassistant-repl.rhizomatics.org.uk/index.md): Overview of what Home Assistant REPL does, api vs live mode, and getting started
-- [Exec Mode](https://homeassistant-repl.rhizomatics.org.uk/modes/exec_mode/index.md): Running one-shot snippets with `ha-repl exec` - options, JSON output, exit codes, sessions and tips for coding agents
+- [Exec Mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/index.md): Running one-shot snippets with `ha-repl exec` - options, JSON output, exit codes, sessions and tips for coding agents
+- [Agents](https://homeassistant-repl.rhizomatics.org.uk/usage/agents/index.md): Giving a coding agent `ha-repl` - developing a Marketplace integration against a development instance, debugging your own Home Assistant, and keeping a production token on a lease with fnox and mise
 
 ## Reference
 
-- [Live Mode](https://homeassistant-repl.rhizomatics.org.uk/modes/live_mode/index.md): Installing the server component, the live shell, and which statements run locally or inside Home Assistant
+- [Live Mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/index.md): Installing the server component, the live shell, and which statements run locally or inside Home Assistant
 - [The Object Tree](https://homeassistant-repl.rhizomatics.org.uk/usage/obj_tree/index.md): The `obj` object tree - path and entity id lookup, `find()` filters and `show()`
-- [SQL Access](https://homeassistant-repl.rhizomatics.org.uk/sql/index.md): The `sql` object for querying the Recorder database, and its result and table objects
+- [SQL Access](https://homeassistant-repl.rhizomatics.org.uk/usage/sql/index.md): The `sql` object for querying the Recorder database, and its result and table objects
 - [Debug Console](https://homeassistant-repl.rhizomatics.org.uk/usage/debug_console/index.md): How `ha-repl` compares with Home Assistant 2026.11's own browser Debug console, which suits what, and using `obj`, the registries, help and source links inside it
 - [Secrets with fnox](https://homeassistant-repl.rhizomatics.org.uk/configuration/fnox/index.md): Keeping the Home Assistant token and URL in fnox, for people and for coding agents with no terminal
 - [Alternative Integration](https://homeassistant-repl.rhizomatics.org.uk/configuration/alternative_integration/index.md): Using `homeassistant_repl.connect()` from plain Python, ipython or Marimo instead of the shell

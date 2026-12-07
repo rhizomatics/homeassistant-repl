@@ -1,8 +1,8 @@
 # Exec Mode
 
-`ha-repl exec` runs one snippet of Python against a running Home Assistant and exits. It is the non-interactive form of [live mode](https://homeassistant-repl.rhizomatics.org.uk/modes/live_mode/index.md), and its main use is giving a coding agent a way to check its ideas against a real instance: read an entity's state, query the recorder, call a service, inspect an object, then decide what to do next.
+`ha-repl exec` runs one snippet of Python against a running Home Assistant and exits. It is the non-interactive form of [live mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/index.md), and its main use is giving a coding agent a way to check its ideas against a real instance: read an entity's state, query the recorder, call a service, inspect an object, then decide what to do next.
 
-It needs the same server component as live mode - read the warnings on the [live mode](https://homeassistant-repl.rhizomatics.org.uk/modes/live_mode/index.md) page first: an agent with `exec` can run any Python inside Home Assistant. Point it at a devcontainer or development instance, not the one running your house.
+It needs the same server component as live mode - read the warnings on the [live mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/index.md) page first: an agent with `exec` can run any Python inside Home Assistant. Point it at a devcontainer or development instance, not the one running your house.
 
 ## Setup
 
@@ -18,7 +18,7 @@ Both can also go in a `.env` file in the directory the agent runs from, or the s
 ```markdown
 Use `ha-repl --json exec '<python>'` to run Python against the development
 Home Assistant. `hass` is the live HomeAssistant object, `obj` the object tree,
-`sql("select ...")` queries the recorder. See [Exec Mode](https://homeassistant-repl.rhizomatics.org.uk/exec_mode/) documentation.
+`sql("select ...")` queries the recorder. See [Exec Mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/) documentation.
 ```
 
 ### Agent Skill
@@ -108,14 +108,14 @@ What `value` holds depends on where the last expression ran:
 
 ## What Runs Where
 
-A snippet is ordinary Python running in the `ha-repl` process, with whatever is installed there. Statements that use `hass` or `obj` are the exception: they are sent to Home Assistant and run inside it. The rules are the same as the interactive shell and are described in full under [What Runs Where](https://homeassistant-repl.rhizomatics.org.uk/modes/live_mode/#what-runs-where). The points that matter most for a script:
+A snippet is ordinary Python running in the `ha-repl` process, with whatever is installed there. Statements that use `hass` or `obj` are the exception: they are sent to Home Assistant and run inside it. The rules are the same as the interactive shell and are described in full under [What Runs Where](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/#what-runs-where). The points that matter most for a script:
 
 - `sql` and `hass_api` are local. A query's result is downloaded, and everything done with it afterwards happens locally.
 - Plain local data (strings, numbers, lists and dicts of them) and `sql` results can be used in a statement that runs inside Home Assistant. A `sql` result arrives there as a list of rows.
 - A variable assigned by a statement that used `hass` or `obj` comes back, and is local afterwards, if it holds plain data. Anything else stays inside Home Assistant, and later statements that use it run there too.
 - Don't use `sql` or `hass_api` in the same statement as `hass` or `obj` - it is refused. Assign one part on its own line first.
 
-[Mixing Both Sides](https://homeassistant-repl.rhizomatics.org.uk/modes/live_mode/#mixing-both-sides) has the details and worked examples.
+[Mixing Both Sides](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/#mixing-both-sides) has the details and worked examples.
 
 ## State Between Calls
 
@@ -160,6 +160,6 @@ A rejected query raises `SqlError`. Only a single `SELECT` statement is accepted
 - Always set `-t`. A snippet that waits on something that never happens otherwise blocks forever.
 - Keep `max_rows` small while exploring. The default is 1000 rows; `sql.tables` lists the tables and their columns without running a query.
 - Prefer reading to writing. `hass.states.get(...)`, `obj[...]` and `sql(...)` are safe to repeat; service calls and direct changes to `hass` objects take effect immediately on the instance.
-- `show(thing)` as the last expression gives an object's attributes and their values, cut down to a readable size - see [Looking Inside Objects](https://homeassistant-repl.rhizomatics.org.uk/modes/live_mode/#looking-inside-objects). With `--json` it comes back in `value` as text.
+- `show(thing)` as the last expression gives an object's attributes and their values, cut down to a readable size - see [Looking Inside Objects](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/#looking-inside-objects). With `--json` it comes back in `value` as text.
 - `help(thing)` prints a summary of an object's methods and properties, which is often quicker than reading the source. `help(thing, full=True)` gives Python's own full help page instead.
 - `ha-repl --json inspect EXPR` describes what an expression names - kind, type, signature and docstring - without running it, and gives where its source is, with a GitHub link at the version running. It's decided where to look as `exec` would, plugins included. `--source` adds the location to the plain text output too. Exit status `1` if it can't be followed without running something.

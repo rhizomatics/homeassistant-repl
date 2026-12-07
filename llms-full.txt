@@ -47,9 +47,9 @@ This is primarily for developers of custom components, and their LLM agents, tho
 - Add in your own [plugins](https://homeassistant-repl.rhizomatics.org.uk/configuration/plugins/index.md) or package up a plugin with your component to help other developers
 - Usable from inside `ipython` shell, Marimo notebooks or plain `python -m asyncio`
 
-All of the above works with standard Home Assistant APIs, referred to as [`api` mode](https://homeassistant-repl.rhizomatics.org.uk/modes/api_mode/index.md).
+All of the above works with standard Home Assistant APIs, referred to as [`api` mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/api_mode/index.md).
 
-Home Assistant REPL also has an advanced [`live` mode](https://homeassistant-repl.rhizomatics.org.uk/modes/live_mode/index.md) that taps directly into a live Home Assistant using an optional server component available via the [Home Assistant Marketplace](https://www.home-assistant.io/integrations/marketplace/) where you have access to the central `hass` object.
+Home Assistant REPL also has an advanced [`live` mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/index.md) that taps directly into a live Home Assistant using an optional server component available via the [Home Assistant Marketplace](https://www.home-assistant.io/integrations/marketplace/) where you have access to the central `hass` object.
 
 Get started with a single line at [Quick Start](https://homeassistant-repl.rhizomatics.org.uk/quick_start/index.md)
 
@@ -59,7 +59,7 @@ These modes require a custom component to be [installed](https://homeassistant-r
 
 - Full access to the core Home Assistant Python API via `hass`
 - Read/write access to the actual objects, e.g. entities and their helpers
-- Agent friendly non-interactive mode using [Exec Mode](https://homeassistant-repl.rhizomatics.org.uk/modes/exec_mode/index.md)
+- Agent friendly non-interactive mode using [Exec Mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/index.md)
 - A frisson of danger
 
 ## Future Developments
@@ -76,7 +76,7 @@ Home Assistant 2026.11 added its own browser-based Python console, the [Debug co
 
 ## Agent Support
 
-For coding agents, there is [Exec Mode](https://homeassistant-repl.rhizomatics.org.uk/modes/exec_mode/index.md) and a [marketplace skill](https://homeassistant-repl.rhizomatics.org.uk/modes/exec_mode/#agent-skill).
+For coding agents, there is [Exec Mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/index.md) and a [marketplace skill](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/#agent-skill).
 
 To install the skill in Claude Code (2.1.275 or later) as a plugin:
 
@@ -84,7 +84,7 @@ To install the skill in Claude Code (2.1.275 or later) as a plugin:
 /plugin install homeassistant-repl --marketplace rhizomatics/agent-plugins
 ```
 
-For other agents, `npx skills add https://github.com/rhizomatics/homeassistant-repl/tree/main/plugin/skills/ha-repl`; older Claude Code versions and the details are in [Agent Skill](https://homeassistant-repl.rhizomatics.org.uk/modes/exec_mode/#agent-skill).
+For other agents, `npx skills add https://github.com/rhizomatics/homeassistant-repl/tree/main/plugin/skills/ha-repl`; older Claude Code versions and the details are in [Agent Skill](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/#agent-skill).
 
 **Privacy:** an agent using `ha-repl` can read anything in Home Assistant, including people's names, emails and locations, and sends what it reads to its model provider. See [Privacy](https://homeassistant-repl.rhizomatics.org.uk/help/privacy/index.md) before using it on the Home Assistant that runs your home.
 
@@ -117,9 +117,9 @@ These are all current with Python v3, there are others like dreampie that didn't
 
 # Exec Mode
 
-`ha-repl exec` runs one snippet of Python against a running Home Assistant and exits. It is the non-interactive form of [live mode](https://homeassistant-repl.rhizomatics.org.uk/modes/live_mode/index.md), and its main use is giving a coding agent a way to check its ideas against a real instance: read an entity's state, query the recorder, call a service, inspect an object, then decide what to do next.
+`ha-repl exec` runs one snippet of Python against a running Home Assistant and exits. It is the non-interactive form of [live mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/index.md), and its main use is giving a coding agent a way to check its ideas against a real instance: read an entity's state, query the recorder, call a service, inspect an object, then decide what to do next.
 
-It needs the same server component as live mode - read the warnings on the [live mode](https://homeassistant-repl.rhizomatics.org.uk/modes/live_mode/index.md) page first: an agent with `exec` can run any Python inside Home Assistant. Point it at a devcontainer or development instance, not the one running your house.
+It needs the same server component as live mode - read the warnings on the [live mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/index.md) page first: an agent with `exec` can run any Python inside Home Assistant. Point it at a devcontainer or development instance, not the one running your house.
 
 ## Setup
 
@@ -135,7 +135,7 @@ Both can also go in a `.env` file in the directory the agent runs from, or the s
 ```markdown
 Use `ha-repl --json exec '<python>'` to run Python against the development
 Home Assistant. `hass` is the live HomeAssistant object, `obj` the object tree,
-`sql("select ...")` queries the recorder. See [Exec Mode](https://homeassistant-repl.rhizomatics.org.uk/exec_mode/) documentation.
+`sql("select ...")` queries the recorder. See [Exec Mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/) documentation.
 ```
 
 ### Agent Skill
@@ -225,14 +225,14 @@ What `value` holds depends on where the last expression ran:
 
 ## What Runs Where
 
-A snippet is ordinary Python running in the `ha-repl` process, with whatever is installed there. Statements that use `hass` or `obj` are the exception: they are sent to Home Assistant and run inside it. The rules are the same as the interactive shell and are described in full under [What Runs Where](https://homeassistant-repl.rhizomatics.org.uk/modes/live_mode/#what-runs-where). The points that matter most for a script:
+A snippet is ordinary Python running in the `ha-repl` process, with whatever is installed there. Statements that use `hass` or `obj` are the exception: they are sent to Home Assistant and run inside it. The rules are the same as the interactive shell and are described in full under [What Runs Where](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/#what-runs-where). The points that matter most for a script:
 
 - `sql` and `hass_api` are local. A query's result is downloaded, and everything done with it afterwards happens locally.
 - Plain local data (strings, numbers, lists and dicts of them) and `sql` results can be used in a statement that runs inside Home Assistant. A `sql` result arrives there as a list of rows.
 - A variable assigned by a statement that used `hass` or `obj` comes back, and is local afterwards, if it holds plain data. Anything else stays inside Home Assistant, and later statements that use it run there too.
 - Don't use `sql` or `hass_api` in the same statement as `hass` or `obj` - it is refused. Assign one part on its own line first.
 
-[Mixing Both Sides](https://homeassistant-repl.rhizomatics.org.uk/modes/live_mode/#mixing-both-sides) has the details and worked examples.
+[Mixing Both Sides](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/#mixing-both-sides) has the details and worked examples.
 
 ## State Between Calls
 
@@ -277,9 +277,326 @@ A rejected query raises `SqlError`. Only a single `SELECT` statement is accepted
 - Always set `-t`. A snippet that waits on something that never happens otherwise blocks forever.
 - Keep `max_rows` small while exploring. The default is 1000 rows; `sql.tables` lists the tables and their columns without running a query.
 - Prefer reading to writing. `hass.states.get(...)`, `obj[...]` and `sql(...)` are safe to repeat; service calls and direct changes to `hass` objects take effect immediately on the instance.
-- `show(thing)` as the last expression gives an object's attributes and their values, cut down to a readable size - see [Looking Inside Objects](https://homeassistant-repl.rhizomatics.org.uk/modes/live_mode/#looking-inside-objects). With `--json` it comes back in `value` as text.
+- `show(thing)` as the last expression gives an object's attributes and their values, cut down to a readable size - see [Looking Inside Objects](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/#looking-inside-objects). With `--json` it comes back in `value` as text.
 - `help(thing)` prints a summary of an object's methods and properties, which is often quicker than reading the source. `help(thing, full=True)` gives Python's own full help page instead.
 - `ha-repl --json inspect EXPR` describes what an expression names - kind, type, signature and docstring - without running it, and gives where its source is, with a GitHub link at the version running. It's decided where to look as `exec` would, plugins included. `--source` adds the location to the plain text output too. Exit status `1` if it can't be followed without running something.
+
+# Agents
+
+A coding agent that can run Python against a running Home Assistant checks its ideas instead of guessing them from source: what a service's schema really is, what an entity's attributes hold, what's in the registries, why an automation didn't fire. `ha-repl` gives it that through [Exec Mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/index.md), which covers the command, its JSON output and what runs where. This page is about setting an agent up for the two jobs it's most used for, and keeping its access under control.
+
+Warning
+
+Whatever an agent runs through `ha-repl exec` runs inside Home Assistant, with everything `hass` can reach, and whatever it reads goes to its model provider. Read [Privacy](https://homeassistant-repl.rhizomatics.org.uk/help/privacy/index.md) before pointing an agent at an instance with real people's data in it.
+
+## The Skill
+
+The `ha-repl` skill teaches an agent the command, its JSON output and the rules of exec mode, so you don't have to write them into your own instructions. For Claude Code, it comes from the Rhizomatics [plugin marketplace](https://github.com/rhizomatics/agent-plugins):
+
+```bash
+claude plugin marketplace add rhizomatics/agent-plugins
+claude plugin install homeassistant-repl@rhizomatics
+```
+
+For other agents, see [Agent Skill](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/#agent-skill). The whole of this site is also available to agents as Markdown, from [`llms.txt`](https://homeassistant-repl.rhizomatics.org.uk/llms.txt).
+
+The skill tells the agent to prefer reading to writing, to fetch only what a task needs, and never to show tokens. It's guidance, not a wall: what actually limits an agent is which instance it can reach, with which token, and for how long.
+
+## Developing a Marketplace Integration
+
+You're working on a custom component for the [Home Assistant Marketplace](https://www.home-assistant.io/integrations/marketplace/), and the agent is writing code with you. With `ha-repl` it can try an expression on a live instance before putting it in the code, see how the component actually behaved with real configuration, and reproduce an issue someone has reported.
+
+Give it a development instance, never the one running your house. A devcontainer, or a preview environment that starts Home Assistant with your component and `ha_repl_server` already installed, means the agent can call services and change things without anything real at stake.
+
+A repository can carry everything the agent needs, so anyone who clones it, and their agent, gets the same set-up:
+
+- **`homeassistant-repl` as a development dependency**, so `uv run ha-repl` works after `uv sync`.
+
+- **A `.ha-repl/config.toml`** that makes the development instance the default, so the agent connects there without being told, and not to whatever your own config's default is. See [Layering a Repo Over Home](https://homeassistant-repl.rhizomatics.org.uk/configuration/client_configuration/#layering-a-repo-over-home).
+
+  ```toml
+  default = "preview"
+
+  [servers.preview]
+  url = "http://localhost:9123"
+  token_command = "cat preview/homeassistant/.preview_token"
+  ```
+
+- **A [plugin](https://homeassistant-repl.rhizomatics.org.uk/configuration/plugins/index.md)** in `.ha-repl/plugins/` that puts your component's own objects at the prompt - its coordinator, its runtime data, its registries - as ordinary variables, so neither you nor the agent has to dig them out of `hass` each time.
+
+- **A paragraph in the project's instructions** for agents (`CLAUDE.md`, `AGENTS.md` or similar) saying when to use it, against which instance, and what the plugin provides:
+
+  ```markdown
+  ### Checking against a running Home Assistant
+
+  Check how the component really behaves on a running instance rather than guessing
+  from source, with `ha-repl` (the `ha-repl` skill, from the `homeassistant-repl`
+  plugin in the rhizomatics/agent-plugins marketplace). Use the preview environment
+  (`mise run preview-start`). The repo's `.ha-repl` plugin puts `coordinator` and
+  `devices` at the prompt once the user has run `ha-repl trust`. Use any other
+  instance only when the user asks, and read-only unless told otherwise.
+  ```
+
+`ha-repl` ignores a repository's `.ha-repl` directory until you approve it with `ha-repl trust`, since its plugins run code and its config chooses the server - see [Trusting a Repo Directory](https://homeassistant-repl.rhizomatics.org.uk/configuration/client_configuration/#trusting-a-repo-directory). The skill tells the agent not to run `ha-repl trust` itself.
+
+### Supernotify as an Example
+
+[Supernotify](https://supernotify.rhizomatics.org.uk) is set up this way, and its [Developer Shell](https://supernotify.rhizomatics.org.uk/latest/developer/ha_repl/) page describes it from the component developer's side:
+
+- [`.ha-repl/plugins/10-supernotify-internals.py`](https://github.com/rhizomatics/supernotify/blob/main/.ha-repl/plugins/10-supernotify-internals.py) puts the engine, deliveries, scenarios, people and the archive at the prompt, with a guard so the parts that need `hass` are only run in live and exec modes.
+- Its preview environment starts Home Assistant with Supernotify and `ha_repl_server` installed, and seeded with configuration to try things against.
+- Its [`CLAUDE.md`](https://github.com/rhizomatics/supernotify/blob/main/.claude/CLAUDE.md) points the agent at the `ha-repl` skill, the preview environment and the plugin's variables, and keeps it off any other instance unless asked.
+- Its own skill, [`supernotify-dev`](https://github.com/rhizomatics/supernotify/tree/main/.agents/skills/supernotify-dev), gives the agent the project's concepts, principles and roadmap, so what it finds with `ha-repl` has some context.
+
+So an agent asked why a notification went to the wrong place can look at `engine.last_notification` and each delivery's `last_skip_reason` on the preview instance, rather than reading the delivery code and guessing.
+
+## Debugging Your Own Home Assistant
+
+Here the instance is the real one: something at home isn't working - an automation didn't fire, an integration keeps going unavailable, the database has grown - and you want an agent to help find out why. With `ha-repl` it can read states and their history through [`sql`](https://homeassistant-repl.rhizomatics.org.uk/usage/sql/index.md), the entity and device registries, config entries and their state, and anything else `hass` holds, then explain what it found.
+
+The stakes are different from a development instance, so:
+
+- **Ask for reading, not fixing.** Say so in the prompt, and have it propose any change for you to make. A service call or a change to a `hass` object takes effect at once.
+- **Open access for the piece of work, not for good.** The server component's switches for `hass` and `sql` each take a time limit - see [Limiting What Is Exposed](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/#limiting-what-is-exposed).
+- **Give `ha-repl` its own Home Assistant user and token**, so it can be revoked without disturbing anything else.
+- **Keep the token where the agent can't read it.** A `.env` file, or a `token` in `config.toml`, is readable by the agent too, and it can be copied into a prompt or a log. A lease, below, keeps it out of the agent's reach altogether.
+
+## Keeping Access on a Lease
+
+This is how the `ha-repl` maintainer gives agents access to a production Home Assistant, with [fnox](https://fnox.jdx.dev) and [mise](https://mise.jdx.dev). [Secrets with fnox](https://homeassistant-repl.rhizomatics.org.uk/configuration/fnox/index.md) covers the basics, and this builds on its [Agents and Other Unattended Use](https://homeassistant-repl.rhizomatics.org.uk/configuration/fnox/#agents-and-other-unattended-use).
+
+The idea:
+
+- The token is kept in fnox, encrypted with an age key that is itself protected by a passphrase.
+- Only a person at a terminal can open a **lease**, by typing the passphrase. An agent has no terminal, so it can't open one, and never sees the passphrase.
+- While the lease is open, the agent runs `ha-repl` through a mise task, which hands the token to that one command and hides it in the output. The token never appears in the agent's environment, its config or its context.
+- The lease ends by itself: 30 minutes after the token was last read, or an hour after the passphrase was typed, whichever is first. Or at once with `mise run lease-end`.
+
+Development instances need none of this: their tokens can be in a profile with an unprotected key, or fetched with `token_command`, and the same `mise run ha-repl` runs straight through to them.
+
+### fnox
+
+Secrets are grouped into profiles, one per service, named `prod-<service>` for the ones that need a lease. `ha-repl`'s token gets a profile of its own, so a command run with it sees nothing else.
+
+```toml
+# ~/.config/fnox/config.toml
+[audit]
+enabled = true            # `fnox audit` lists which secrets were read, never their values
+
+[providers.prod]
+type = "age"
+recipients = ["age1..."]
+key_file = "~/.config/fnox/prod-key.age"   # the age identity, encrypted with a passphrase
+# A value read once is cached until 30 minutes after its last read, or 1 hour
+# after the passphrase was typed, whichever comes first (fnox 1.50.0 or later)
+cache_ttl = "30m"
+max_cache_ttl = "1h"
+
+[daemon]
+enabled = true
+idle_timeout = "30m"
+
+[profiles.prod-ha-repl.secrets]
+HA_REPL_TOKEN = { provider = "prod", value = "..." }   # set with: fnox -P prod-ha-repl set HA_REPL_TOKEN
+```
+
+The identity is encrypted with `age -p`, which asks for the passphrase. fnox's daemon holds the decrypted values for the lease, which is what lets a later command without a terminal reach them.
+
+### ha-repl
+
+The production server reads its token from the environment, so on its own `ha-repl` can't connect to it at all: it stops with `environment variable HA_REPL_TOKEN is not set`.
+
+```toml
+# ~/.config/ha-repl/config.toml
+default = "prod"
+
+[servers.prod]
+url = "https://homeassistant.example.org"
+token_env = "HA_REPL_TOKEN"
+
+[servers.dev]
+url = "http://localhost:8123"
+token_command = "fnox -c /home/me/.config/fnox/config.toml -P dev-hass --non-interactive get HASS_TOKEN"
+```
+
+To keep the production address out of a dotfiles repository as well, see [Keeping the URL Out of Dotfiles](https://homeassistant-repl.rhizomatics.org.uk/configuration/fnox/#keeping-the-url-out-of-dotfiles).
+
+### mise Tasks
+
+Four tasks in the global mise config do the work. Two environment variables keep them all to the same fnox config, whichever directory they run in, and record which profiles the open lease covers:
+
+```toml
+# ~/.config/mise/config.toml
+[env]
+FNOX_SECRETS = "{{ env.HOME }}/.config/fnox/config.toml"
+FNOX_LEASE_FILE = "{{ env.HOME }}/.local/state/fnox/lease-profiles"
+```
+
+| Task                                       | Run by             | Does                                                                                                                                                 |
+| ------------------------------------------ | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mise run lease-start ha-repl`             | You, at a terminal | Asks for the passphrase, checks every secret decrypted, and records the lease. Several services can share one lease: `lease-start ha-repl hass`      |
+| `mise run lease-end`                       | Either             | Stops fnox's daemons, dropping the cached values, and removes the record                                                                             |
+| `mise run lease-status`                    | Either             | Which profiles are leased, which daemons are running, and the names of the secrets read most recently                                                |
+| `mise run ha-repl ...`                     | The agent          | `ha-repl` with all its arguments. For the production server it goes through `prod-run`, and stops with the command to give you when there's no lease |
+| `mise run prod-run <service> -- <command>` | The agent          | Any other command with one leased service's secrets, output redacted                                                                                 |
+
+The things fnox needs to be told, which the tasks take care of:
+
+- A daemon serves exactly the set of profiles and the global flags that unlocked it, so `prod-run` reads with the lease's whole profile set, as recorded by `lease-start`, and narrows that to one service's secrets with `exec --only`.
+- `--non-interactive` makes a read fail at once, rather than wait for a passphrase nobody is there to type, once the lease has ended.
+- `--redact` replaces the secrets' values wherever they appear in the command's output.
+- fnox exits `0` even when a secret didn't decrypt, so `lease-start` checks that every one arrived, and `prod-run` that its first one did - by name, never printing a value.
+
+`lease-start`, `lease-end` and `lease-status`
+
+```toml
+[tasks.lease-start]
+description = "Open a lease on production secrets (asks for the passphrase: run it yourself, not an agent)"
+usage = 'arg "<service>" var=#true help="one or more prod services, e.g. ha-repl"'
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+if [ ! -t 0 ]; then echo "lease-start needs a terminal: the maintainer runs it and types the passphrase" >&2; exit 1; fi
+eval "set -- $usage_service"
+profiles=$(for s in "$@"; do printf 'prod-%s,' "$s"; done); profiles=${profiles%,}
+mise run -q lease-end >/dev/null 2>&1 || true
+keys=$(for s in "$@"; do fnox -c "$FNOX_SECRETS" -P "prod-$s" --no-defaults --no-color list | awk 'NR>1 && $1 ~ /^[A-Za-z_]/ {print $1}'; done)
+[ -n "$keys" ] || { echo "No secrets defined for $profiles" >&2; exit 1; }
+# fnox exits 0 even when the identity fails to decrypt, so check every secret arrived (names only)
+# shellcheck disable=SC2086  # one word per key
+if ! fnox -c "$FNOX_SECRETS" -P "$profiles" exec -- \
+    bash -c 'for k; do [ -n "${!k:-}" ] || { echo "not decrypted: $k" >&2; exit 97; }; done' bash $keys; then
+  mise run -q lease-end >/dev/null 2>&1 || true
+  echo "Lease NOT opened for $profiles: secrets did not decrypt (wrong or no passphrase?)" >&2
+  exit 1
+fi
+mkdir -p "$(dirname "$FNOX_LEASE_FILE")"; ( umask 077; echo "$profiles" > "$FNOX_LEASE_FILE" )
+echo "Lease open for: $profiles. Ends after the idle timeout, or with: mise run lease-end"
+'''
+
+[tasks.lease-end]
+description = "End every open lease: stop all fnox daemons and drop their cached secrets"
+run = '''
+#!/usr/bin/env bash
+set -uo pipefail
+# Each daemon is stopped by the binary that started it, with its own flags: after an upgrade
+# that changes fnox's daemon protocol, a new client can't reach an older daemon.
+# `daemon stop` exits 0 even when it reached nothing, so check the process is gone.
+n=0
+while read -r pid cmd; do
+  bin=${cmd%% *}; args=${cmd#* }; args=${args% daemon serve}
+  # shellcheck disable=SC2086  # the daemon's own flags, as it was started
+  "$bin" -c "$FNOX_SECRETS" $args daemon stop >/dev/null 2>&1
+  for _ in 1 2 3 4 5; do kill -0 "$pid" 2>/dev/null || break; sleep 0.2; done
+  kill -0 "$pid" 2>/dev/null && kill "$pid" 2>/dev/null && sleep 0.5
+  kill -0 "$pid" 2>/dev/null || n=$((n+1))
+done < <(ps -U "$(id -u)" -o pid=,command= | grep -E '^ *[0-9]+ [^ ]*fnox .*daemon serve$')
+rm -f "$FNOX_LEASE_FILE"
+left=$(ps -U "$(id -u)" -o command= | grep -cE '^[^ ]*fnox .*daemon serve$')
+echo "Stopped $n fnox daemon(s); $left left running"
+[ "$left" -eq 0 ]
+'''
+
+[tasks.lease-status]
+description = "Is a lease open, which fnox daemons are running, and recent secret reads (names only)"
+run = '''
+#!/usr/bin/env bash
+if [ -f "$FNOX_LEASE_FILE" ]; then echo "Lease profiles: $(cat "$FNOX_LEASE_FILE")"; else echo "No lease recorded"; fi
+echo "fnox daemons:"; ps -U "$(id -u)" -o pid=,command= | grep -E 'fnox .*daemon serve$' | sed -E 's#[^ ]*/fnox ##; s# daemon serve$##; s#^#  #' || echo "  none"
+echo "Recent reads:"; fnox -c "$FNOX_SECRETS" audit 2>/dev/null | tail -8
+'''
+```
+
+`prod-run` and `ha-repl`
+
+```toml
+[tasks.prod-run]
+description = "Run a command with one prod service's secrets, from an open lease; output redacted"
+usage = '''
+arg "<service>" help="prod service, e.g. ha-repl"
+arg "<command>" var=#true help="command and arguments, after --"
+'''
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+svc=$usage_service; eval "set -- $usage_command"
+ask="the maintainer runs: mise run lease-start $svc"
+[ -f "$FNOX_LEASE_FILE" ] || { echo "No lease open for $svc ($ask)" >&2; exit 1; }
+profiles=$(cat "$FNOX_LEASE_FILE")
+case ",$profiles," in *",prod-$svc,"*) ;; *) echo "The open lease ($profiles) doesn't cover prod-$svc ($ask)" >&2; exit 1 ;; esac
+keys=$(fnox -c "$FNOX_SECRETS" -P "prod-$svc" --no-defaults --no-color list | awk 'NR>1 && $1 ~ /^[A-Za-z_]/ {print $1}')
+[ -n "$keys" ] || { echo "prod-$svc has no secrets" >&2; exit 1; }
+only=(); for k in $keys; do only+=(--only "$k"); done
+first=${keys%%$'\n'*}
+fnox -c "$FNOX_SECRETS" -P "$profiles" --non-interactive exec --redact "${only[@]}" -- \
+  bash -c '[ -n "${!1:-}" ] || { echo "Lease for $2 has ended or is not serving: $3" >&2; exit 97; }; shift 3; exec "$@"' \
+  bash "$first" "prod-$svc" "$ask" "$@"
+'''
+
+[tasks.ha-repl]
+description = "ha-repl with all its args; the prod server goes through a lease"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+ha=(uvx --from homeassistant-repl ha-repl)
+# Which server ha-repl will pick: --server, else HASS_SERVER, else config.toml's default.
+# (no hash-length expansions in here: mise's template engine reads brace-hash as a comment)
+server=${HASS_SERVER:-}; local_only=; prev=
+for a in "$@"; do
+  [ "$prev" = --server ] && server=$a
+  case $a in
+    --server=*) server=${a#--server=} ;;
+    -h|--help|servers|trust) local_only=1 ;;
+  esac
+  prev=$a
+done
+if [ -z "$server" ]; then
+  server=$(awk -F'"' '/^default[[:space:]]*=/ {print $2; exit}' "$HOME/.config/ha-repl/config.toml" 2>/dev/null || true)
+fi
+if [ "$server" != prod ] || [ -n "$local_only" ]; then exec "${ha[@]}" "$@"; fi
+
+# prod: needs a lease covering prod-ha-repl. Open one, keeping any services already
+# leased, if at a terminal; otherwise ask the maintainer.
+profiles=$(cat "$FNOX_LEASE_FILE" 2>/dev/null || true)
+case ",$profiles," in
+  *",prod-ha-repl,"*) ;;
+  *)
+    services=$(tr ',' '\n' <<<"$profiles" | sed -n 's/^prod-//p' | tr '\n' ' ')
+    if [ ! -t 0 ]; then
+      echo "ha-repl on prod needs a lease: the maintainer runs: mise run lease-start ${services}ha-repl" >&2; exit 1
+    fi
+    echo "ha-repl on prod needs a lease; opening one for: ${services}ha-repl" >&2
+    # shellcheck disable=SC2086  # one word per service
+    mise run lease-start $services ha-repl
+    ;;
+esac
+exec mise run prod-run ha-repl -- "${ha[@]}" "$@"
+'''
+```
+
+### Telling the Agent
+
+The agent needs to know the rules as well as the commands. In its global instructions, such as `~/.claude/CLAUDE.md`:
+
+```markdown
+## Production Home Assistant
+
+Production is reached only when I ask in this session, through a lease I open. Secrets never
+appear in your environment.
+
+- `mise run -q lease-status` shows what lease is open. Check it before saying a lease isn't
+  reaching you.
+- `mise run -q ha-repl --json exec ...` runs ha-repl, through the lease for the prod server.
+- `mise run -q prod-run <service> -- <command>` runs any other command with that service's
+  secrets, output redacted.
+- With no lease, ask me to run `mise run lease-start <service>`. Never open one, read secrets
+  with `fnox`, or ask for the passphrase.
+- Never write the server's address into docs, issues, commits or memories: name the fnox key
+  instead.
+- Read only, unless I ask for a change.
+```
+
+A session then goes like this: the agent tries `mise run ha-repl exec ...`, is told there's no lease, and asks you. You run `mise run lease-start ha-repl` in a terminal and type the passphrase. The agent carries on for as long as it's working, and half an hour after it stops, the lease has ended without anyone having to remember.
 # Reference
 
 # Live Mode
@@ -312,12 +629,12 @@ Get help on the arguments in the usual way.
 
 The live shell is an ordinary Python session on your own machine. Import whatever you have installed, define functions, keep dataframes around - none of that touches Home Assistant.
 
-| Name                 | Where it lives                                                                                                                                                                                   |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `sql`                | Local. Sends the query to Home Assistant, downloads the result as Arrow data, and gives you a local result object - see [SQL Access](https://homeassistant-repl.rhizomatics.org.uk/sql/index.md) |
-| `hass_api`           | Local. A REST API client                                                                                                                                                                         |
-| `hass`, `obj`        | Inside Home Assistant                                                                                                                                                                            |
-| `ent_reg`, `dev_reg` | Inside Home Assistant: the entity and device registries, without `er.async_get(hass)` each time. There when `hass` is                                                                            |
+| Name                 | Where it lives                                                                                                                                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `sql`                | Local. Sends the query to Home Assistant, downloads the result as Arrow data, and gives you a local result object - see [SQL Access](https://homeassistant-repl.rhizomatics.org.uk/usage/sql/index.md) |
+| `hass_api`           | Local. A REST API client                                                                                                                                                                               |
+| `hass`, `obj`        | Inside Home Assistant                                                                                                                                                                                  |
+| `ent_reg`, `dev_reg` | Inside Home Assistant: the entity and device registries, without `er.async_get(hass)` each time. There when `hass` is                                                                                  |
 
 Since `hass`, `obj`, `ent_reg` and `dev_reg` only exist inside Home Assistant, any statement that uses one of them is sent there and run there, with its result sent back to be displayed. A variable assigned by such a statement stays there too, and later statements that use it follow it:
 
@@ -561,7 +878,7 @@ When the connection to Home Assistant goes - left idle behind a proxy, or Home A
 
 ## One-Shot Snippets and Agents
 
-`ha-repl exec` runs a snippet exactly as the live shell would, then exits - see [Exec Mode](https://homeassistant-repl.rhizomatics.org.uk/modes/exec_mode/index.md), which covers its JSON output and use by coding agents.
+`ha-repl exec` runs a snippet exactly as the live shell would, then exits - see [Exec Mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/index.md), which covers its JSON output and use by coding agents.
 
 ## Running from a clone/fork of this repo
 
@@ -811,7 +1128,7 @@ Data is serialized as Apache Arrow using the `nanofeather` library - this provid
 | `sql.table("<name>", legacy=True)` | The same, with the table's [legacy columns](#legacy-columns) included                                                                        |
 | `sql.tables`                       | Returns a list of `Table` objects that describe each table and its contents, with a `VirtualTable` for each [virtual table](#virtual-tables) |
 
-In the shell, Tab completes inside the query: table names after `from` and `join`, a table's columns after its name or alias and a `.`, and elsewhere the columns of the tables named so far - see [Completion](https://homeassistant-repl.rhizomatics.org.uk/modes/live_mode/#completion).
+In the shell, Tab completes inside the query: table names after `from` and `join`, a table's columns after its name or alias and a `.`, and elsewhere the columns of the tables named so far - see [Completion](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/#completion).
 
 For example this will show the size of the `statistics` table.
 
@@ -992,13 +1309,13 @@ Home Assistant 2026.11 adds its own Python console, the [Debug console](https://
 
 Once `debug_console:` is added to `configuration.yaml` and Home Assistant restarted, administrators find it under *Settings > Tools > Debug console*: a browser console with `hass` available, top-level `await`, and the last result in `_`.
 
-It covers some of the same ground as `ha-repl`'s [live mode](https://homeassistant-repl.rhizomatics.org.uk/modes/live_mode/index.md), so this page sets out which suits what. The two don't conflict, and can both be enabled on the same instance.
+It covers some of the same ground as `ha-repl`'s [live mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/index.md), so this page sets out which suits what. The two don't conflict, and can both be enabled on the same instance.
 
 ## In Short
 
 Use the **Debug console** to poke around a running instance from a browser - on any machine, a tablet, with nothing to install or configure beyond one line of YAML.
 
-Use **`ha-repl`** to work from a terminal or a coding agent, to work on data with your own local Python libraries, to query the Recorder database, or against a Home Assistant older than 2026.11 - or with nothing installed on Home Assistant at all, in [API mode](https://homeassistant-repl.rhizomatics.org.uk/modes/api_mode/index.md).
+Use **`ha-repl`** to work from a terminal or a coding agent, to work on data with your own local Python libraries, to query the Recorder database, or against a Home Assistant older than 2026.11 - or with nothing installed on Home Assistant at all, in [API mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/api_mode/index.md).
 
 Or both: `ha-repl`'s object tree, the registries, its help summaries and source links can be imported into the Debug console - see [Using `ha-repl` in the Console](#using-ha-repl-in-the-console).
 
@@ -1010,15 +1327,15 @@ Or both: `ha-repl`'s object tree, the registries, its help summaries and source 
 | Home Assistant version       | 2026.11 or later                                                                                                                     | Live mode: see [Server Installation](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/index.md). API mode works with any version                                                                           |
 | Installed on Home Assistant  | Part of core                                                                                                                         | Live mode: the `ha_repl_server` Marketplace component. API mode: nothing                                                                                                                                                             |
 | Enabling                     | YAML only, then restart                                                                                                              | Requires a custom Marketplace install, then added from *Devices & services* after a risk acknowledgement, or YAML. `hass` and `sql` can be switched on separately, with a time limit                                                 |
-| Where your code runs         | All of it inside Home Assistant                                                                                                      | Locally, except statements using `hass` or `obj`, which are sent to Home Assistant - see [What Runs Where](https://homeassistant-repl.rhizomatics.org.uk/modes/live_mode/#what-runs-where)                                           |
+| Where your code runs         | All of it inside Home Assistant                                                                                                      | Locally, except statements using `hass` or `obj`, which are sent to Home Assistant - see [What Runs Where](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/#what-runs-where)                                     |
 | Libraries you can import     | Only what Home Assistant's Python has installed                                                                                      | Anything installed locally, such as polars or pandas                                                                                                                                                                                 |
-| Looking inside objects       | Expandable results, with properties only evaluated when clicked                                                                      | [`show()`](https://homeassistant-repl.rhizomatics.org.uk/modes/live_mode/#looking-inside-objects), printed in colour as text                                                                                                         |
+| Looking inside objects       | Expandable results, with properties only evaluated when clicked                                                                      | [`show()`](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/#looking-inside-objects), printed in colour as text                                                                                                   |
 | Completion and signatures    | Yes, static                                                                                                                          | Yes, static, on both sides, including `obj` paths and dict keys, matching anywhere in a name - see [RFC 0002](https://homeassistant-repl.rhizomatics.org.uk/developer/rfcs/0002-auto-completed/index.md)                             |
 | Help                         | Expand a result to look inside it                                                                                                    | `thing?` for help, `thing??` for a GitHub link to the source at the version running                                                                                                                                                  |
 | Multi-line input and history | Yes, recalled with the arrow keys                                                                                                    | Yes, a whole block per history entry, kept across sessions in a history file                                                                                                                                                         |
 | Stopping running code        | *Stop* button or Ctrl-C                                                                                                              | Ctrl-C in the shell, a *Stop running code* button in Home Assistant, or `ha-repl exec --timeout`                                                                                                                                     |
 | Waiting code                 | Doesn't block the console                                                                                                            | Blocks the prompt until it finishes                                                                                                                                                                                                  |
-| Database                     | Through `hass` like anything else                                                                                                    | [`sql`](https://homeassistant-repl.rhizomatics.org.uk/sql/index.md), with results downloaded as Arrow for local dataframes or CSV                                                                                                    |
+| Database                     | Through `hass` like anything else                                                                                                    | [`sql`](https://homeassistant-repl.rhizomatics.org.uk/usage/sql/index.md), with results downloaded as Arrow for local dataframes or CSV                                                                                              |
 | Entities and actions         | Through `hass`                                                                                                                       | Also the [object tree](https://homeassistant-repl.rhizomatics.org.uk/usage/obj_tree/index.md), `obj`, the same in live and API modes                                                                                                 |
 | Sessions                     | One per browser tab. Deleted 30 minutes after the tab disconnects, or on restart                                                     | Named, and kept until Home Assistant restarts, so `ha-repl exec` calls can share one                                                                                                                                                 |
 | Audit trail                  | Each run is logged with the user who ran it                                                                                          | Each command is logged with the user who sent it, its outcome and timing, at `warning` so it shows by default - see [the log](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/#stopping-code-and-the-log) |
