@@ -1,7 +1,7 @@
 ---
 icon: material/wrench-outline
 title: Troubleshooting
-description: Known limitations of Remote Logger, and what to check when logs don't arrive.
+description: Known limitations of Home Assistant REPL, and how to report a problem.
 ---
 
 # Troubleshooting
@@ -10,7 +10,7 @@ description: Known limitations of Remote Logger, and what to check when logs don
 ## Reporting a Problem with Server Integration
 
 Download the diagnostics from the entry's menu (⋮ > **Download diagnostics**) and attach them to an
-[issue](https://github.com/rhizomatics/homeassistant_repl/issues). Check the contents of the diagnostic bundle to make sure the integration has correctly removed or redacted any information that shouldn't be shared.
+[issue](https://github.com/rhizomatics/homeassistant-repl/issues). Check the contents of the diagnostic bundle to make sure the integration has correctly removed or redacted any information that shouldn't be shared.
 
 ## Using `ha-repl` for `ha-repl`
 
