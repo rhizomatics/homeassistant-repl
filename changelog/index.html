@@ -1698,14 +1698,19 @@
 <p>For live mode, generally the client and server component have to be on the same version. Different versions <em>might</em> work
 with each other for point releases</p>
 </div>
-<h1 id="104">1.0.4<a class="headerlink" href="#104" title="Permanent link">&para;</a></h1>
+<h1 id="110">1.1.0<a class="headerlink" href="#110" title="Permanent link">&para;</a></h1>
 <h2 id="-enhancements">✨ Enhancements<a class="headerlink" href="#-enhancements" title="Permanent link">&para;</a></h2>
 <ul>
+<li><code>ent_reg</code> and <code>dev_reg</code>, the entity and device registries, are there in live and exec sessions alongside <code>hass</code>, without <code>er.async_get(hass)</code> each time. Like <code>hass</code>, they're there only while the integration's "Expose <code>hass</code>" option is on, and a statement using them runs inside Home Assistant</li>
 <li><code>help(hass)</code> and <code>hass?</code> list attributes as well as methods: <code>hass.states</code>, <code>hass.services</code>, <code>hass.config</code>, <code>hass.bus</code> and the rest of what an object is given in <code>__init__</code> or declares, each with its type. Cached properties, such as <code>hass.is_running</code> or an entity's <code>unique_id</code>, are listed under Properties</li>
 <li><code>obj.find()</code> takes an entity id or action name: <code>obj.find("todo.shopping_list")</code>, <code>obj.find("sensor.barn")</code> for every sensor starting with <code>barn</code>, <code>obj.find("mqtt.publish")</code>. Any pattern without a <code>/</code> is matched against entity ids and action names as well as paths. Before, the <code>.</code> made it a regular expression matched only against paths, which start with <code>/</code>, so it found nothing</li>
 <li>Completion reads a cached property's value once it has one, both functools's and propcache's (<code>cached_property</code>, and <code>under_cached_property</code> used all over Home Assistant), so it completes from the value's real class. Before it's worked out, it's followed by its return annotation, like a property. Nothing is run either way (<a href="https://github.com/rhizomatics/homeassistant-repl/issues/50" class="external">#50</a>)</li>
 <li>In live mode, a string in a statement that runs locally, such as a <code>hass_api</code> call, completes entity ids, domains, actions and config entry ids from Home Assistant (<a href="https://github.com/rhizomatics/homeassistant-repl/issues/50" class="external">#50</a>)</li>
 <li>Client and server both change: update both</li>
+</ul>
+<h2 id="-other-changes">📝 Other changes<a class="headerlink" href="#-other-changes" title="Permanent link">&para;</a></h2>
+<ul>
+<li>No more deprecation warning about <code>UNDEFINED</code> from Home Assistant 2026.12 on, when the integration loads. Home Assistant removes that alias in 2027.12. Earlier versions still work</li>
 </ul>
 <h1 id="103">1.0.3<a class="headerlink" href="#103" title="Permanent link">&para;</a></h1>
 <h2 id="-enhancements_1">✨ Enhancements<a class="headerlink" href="#-enhancements_1" title="Permanent link">&para;</a></h2>
@@ -1718,7 +1723,7 @@ with each other for point releases</p>
   In the above example <code>detail(hass)</code> reads Home Assistant's file. 
   - Before, the function was defined locally and the call was refused, unless its body happened to use <code>hass</code>. 
 - Client only: the server component is unchanged</p>
-<h2 id="-other-changes">📝 Other changes<a class="headerlink" href="#-other-changes" title="Permanent link">&para;</a></h2>
+<h2 id="-other-changes_1">📝 Other changes<a class="headerlink" href="#-other-changes_1" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Standard brand logos added</li>
 </ul>
@@ -1866,7 +1871,7 @@ with each other for point releases</p>
 <li><a href="https://homeassistant-repl.rhizomatics.org.uk/developer/design/rfcs/0002-auto-completed/">RFC 0002</a> has the results of its step 0 spike, and where <code>ha-repl</code> would still differ from the Debug console once it's done</li>
 <li>New <a href="https://homeassistant-repl.rhizomatics.org.uk/debug_console/">Debug Console</a> page, comparing <code>ha-repl</code> with the Debug console that Home Assistant 2026.11 adds</li>
 </ul>
-<h2 id="-other-changes_1">📝 Other changes<a class="headerlink" href="#-other-changes_1" title="Permanent link">&para;</a></h2>
+<h2 id="-other-changes_2">📝 Other changes<a class="headerlink" href="#-other-changes_2" title="Permanent link">&para;</a></h2>
 <ul>
 <li>If <code>nanoarrow</code> can't be installed or loaded, only <code>sql</code> is switched off, with the reason in the log and the shell, rather than the whole integration failing to load</li>
 <li><code>nanoarrow</code> and <code>sqlparse</code> are installed when the integration starts, no longer as its manifest requirements</li>
