@@ -7,7 +7,7 @@
 # 1.2.1
 
 ## ✨ Enhancements
-- **Commands and data in and out, counted**
+- **Sensor Entities for commands received, and bytes in/out**
   - New sensors since Home Assistant started: *Commands*, *Data received* and *Data sent*, with long-term statistics
   - Each entry in *Connected clients*' `clients` has its own `bytes_in` and `bytes_out`, beside its `commands`
   - Every message is counted, completions included. Changes in data alone reach the sensors at most every 10 seconds
