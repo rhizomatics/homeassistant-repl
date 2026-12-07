@@ -38,7 +38,7 @@ This is primarily for developers of custom components, and their LLM agents, tho
 - Multi-line editing, with a whole statement or block per history entry - Up brings back the complete `for` loop, to edit any line of it
 - Integrated with `rich` and `pygments` for pretty object printouts and stack traces
 - Reuses session and history features from `prompt-toolkit`
-- Access to all entities via an [Object Tree](https://homeassistant-repl.rhizomatics.org.uk/obj_tree/index.md) dictionary like interface
+- Access to all entities via an [Object Tree](https://homeassistant-repl.rhizomatics.org.uk/usage/obj_tree/index.md) dictionary like interface
 - Tab completion for objects, function signatures, entity IDs and Object Tree paths.
 - IPython style `thing?` help, and `thing??` for a link to its source on GitHub at the version running
 - Integrated with [homeassistant-api](https://pypi.org/project/HomeAssistant-API/) as `hass_api` object
@@ -64,15 +64,15 @@ These modes require a custom component to be [installed](https://homeassistant-r
 
 ## Future Developments
 
-See the [Roadmap](https://homeassistant-repl.rhizomatics.org.uk/developer/design/roadmap/index.md) for where this might go, and your feedback welcome.
+See the [Roadmap](https://homeassistant-repl.rhizomatics.org.uk/help/roadmap/index.md) for where this might go, and your feedback welcome.
 
 Note
 
-It is not intended to ever be a replacement for a Python debugger, although it may complement one. It also does not intend to replicate [PyScript](https://pyscript.net), instead focusing on standard python (PyScript uses MicroPython) even at expense of general usability or home assistance access, and not a general automation script execution service. For most non-developer cases, [homeassistant-cli](https://pypi.org/project/homeassistant-cli/) is a better choice, with pre-packaged access to devices, entities, services etc, or for occasional use the built-in [Debug Console](https://homeassistant-repl.rhizomatics.org.uk/developer/design/debug_console/index.md).
+It is not intended to ever be a replacement for a Python debugger, although it may complement one. It also does not intend to replicate [PyScript](https://pyscript.net), instead focusing on standard python (PyScript uses MicroPython) even at expense of general usability or home assistance access, and not a general automation script execution service. For most non-developer cases, [homeassistant-cli](https://pypi.org/project/homeassistant-cli/) is a better choice, with pre-packaged access to devices, entities, services etc, or for occasional use the built-in [Debug Console](https://www.home-assistant.io/integrations/debug_console).
 
 ## Home Assistant's Debug Console
 
-Home Assistant 2026.11 added its own browser-based Python console, the [Debug console](https://www.home-assistant.io/integrations/debug_console/). See [Debug Console](https://homeassistant-repl.rhizomatics.org.uk/developer/design/debug_console/index.md) for how it compares, and which suits what.
+Home Assistant 2026.11 added its own browser-based Python console, the [Debug console](https://www.home-assistant.io/integrations/debug_console/). See [Debug Console](https://homeassistant-repl.rhizomatics.org.uk/usage/debug_console/index.md) for how it compares, and which suits what.
 
 ## Agent Support
 
@@ -86,7 +86,7 @@ To install the skill in Claude Code (2.1.275 or later) as a plugin:
 
 For other agents, `npx skills add https://github.com/rhizomatics/homeassistant-repl/tree/main/plugin/skills/ha-repl`; older Claude Code versions and the details are in [Agent Skill](https://homeassistant-repl.rhizomatics.org.uk/modes/exec_mode/#agent-skill).
 
-**Privacy:** an agent using `ha-repl` can read anything in Home Assistant, including people's names, emails and locations, and sends what it reads to its model provider. See [Privacy](https://homeassistant-repl.rhizomatics.org.uk/privacy/index.md) before using it on the Home Assistant that runs your home.
+**Privacy:** an agent using `ha-repl` can read anything in Home Assistant, including people's names, emails and locations, and sends what it reads to its model provider. See [Privacy](https://homeassistant-repl.rhizomatics.org.uk/help/privacy/index.md) before using it on the Home Assistant that runs your home.
 
 ## Other Python REPLs
 
@@ -94,7 +94,7 @@ These are all current with Python v3, there are others like dreampie that didn't
 
 ### Out of the Box
 
-- [Home Assistant Debug console](https://www.home-assistant.io/integrations/debug_console/) - browser console inside Home Assistant itself, from 2026.11 - see [comparison](https://homeassistant-repl.rhizomatics.org.uk/developer/design/debug_console/index.md)
+- [Home Assistant Debug console](https://www.home-assistant.io/integrations/debug_console/) - browser console inside Home Assistant itself, from 2026.11 - see [comparison](https://homeassistant-repl.rhizomatics.org.uk/usage/debug_console/index.md)
 - [Python Interactive Mode](https://docs.python.org/3/tutorial/appendix.html#tut-interac) - Core python REPL, greatly enhanced in v3.13 with PyPi code, and now the default Python terminal experience.
 - [VSCode Python REPL](https://code.visualstudio.com/docs/python/run#_native-repl) - Notebook style with Intellisense, bundled with the standard Microsoft VSCode Python bundle
 
@@ -142,7 +142,7 @@ Home Assistant. `hass` is the live HomeAssistant object, `obj` the object tree,
 
 The repo also ships an [Agent Skill](https://agentskills.io), [`plugin/skills/ha-repl`](https://github.com/rhizomatics/homeassistant-repl/tree/main/plugin/skills/ha-repl), which teaches an agent the command, its JSON output and the rules on this page, so you don't have to write the instructions yourself. Install it in the project where you develop your component.
 
-Everything an agent reads through `ha-repl`, personal data included, goes to its model provider: read [Privacy](https://homeassistant-repl.rhizomatics.org.uk/privacy/index.md) first.
+Everything an agent reads through `ha-repl`, personal data included, goes to its model provider: read [Privacy](https://homeassistant-repl.rhizomatics.org.uk/help/privacy/index.md) first.
 
 For Claude Code, as a plugin:
 
@@ -986,7 +986,7 @@ Polars 2
 
 Use `help(sql)`, or call `help(..)` on a result, row or table object, to get reminded of the API. It gives a short summary of the methods, properties and attributes; add `full=True` for Python's own full help page.
 
-# Home Assistant's Debug Console
+# Debug Console
 
 Home Assistant 2026.11 adds its own Python console, the [Debug console](https://www.home-assistant.io/integrations/debug_console/) integration, described in the [developer blog](https://contributors.home-assistant.io/blog/2026/10/17/debug-console/) a couple of weeks after this component was first announced.
 
@@ -1000,28 +1000,30 @@ Use the **Debug console** to poke around a running instance from a browser - on 
 
 Use **`ha-repl`** to work from a terminal or a coding agent, to work on data with your own local Python libraries, to query the Recorder database, or against a Home Assistant older than 2026.11 - or with nothing installed on Home Assistant at all, in [API mode](https://homeassistant-repl.rhizomatics.org.uk/modes/api_mode/index.md).
 
+Or both: `ha-repl`'s object tree, the registries, its help summaries and source links can be imported into the Debug console - see [Using `ha-repl` in the Console](#using-ha-repl-in-the-console).
+
 ## Side by Side
 
-|                              | Debug console                                                                    | `ha-repl`                                                                                                                                                                                                                            |
-| ---------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Where it runs                | Browser, in Home Assistant's own UI                                              | Terminal, `ha-repl exec` for scripts and agents, or from plain Python, ipython or Marimo                                                                                                                                             |
-| Home Assistant version       | 2026.11 or later                                                                 | Live mode: see [Server Installation](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/index.md). API mode works with any version                                                                           |
-| Installed on Home Assistant  | Part of core                                                                     | Live mode: the `ha_repl_server` Marketplace component. API mode: nothing                                                                                                                                                             |
-| Enabling                     | YAML only, then restart                                                          | Requires a custom Marketplace install, then added from *Devices & services* after a risk acknowledgement, or YAML. `hass` and `sql` can be switched on separately, with a time limit                                                 |
-| Where your code runs         | All of it inside Home Assistant                                                  | Locally, except statements using `hass` or `obj`, which are sent to Home Assistant - see [What Runs Where](https://homeassistant-repl.rhizomatics.org.uk/modes/live_mode/#what-runs-where)                                           |
-| Libraries you can import     | Only what Home Assistant's Python has installed                                  | Anything installed locally, such as polars or pandas                                                                                                                                                                                 |
-| Looking inside objects       | Expandable results, with properties only evaluated when clicked                  | [`show()`](https://homeassistant-repl.rhizomatics.org.uk/modes/live_mode/#looking-inside-objects), printed in colour as text                                                                                                         |
-| Completion and signatures    | Yes, static                                                                      | Yes, static, on both sides, including `obj` paths and dict keys, matching anywhere in a name - see [RFC 0002](https://homeassistant-repl.rhizomatics.org.uk/developer/design/rfcs/0002-auto-completed/index.md)                      |
-| Help                         | Expand a result to look inside it                                                | `thing?` for help, `thing??` for a GitHub link to the source at the version running                                                                                                                                                  |
-| Multi-line input and history | Yes, recalled with the arrow keys                                                | Yes, a whole block per history entry, kept across sessions in a history file                                                                                                                                                         |
-| Stopping running code        | *Stop* button or Ctrl-C                                                          | Ctrl-C in the shell, a *Stop running code* button in Home Assistant, or `ha-repl exec --timeout`                                                                                                                                     |
-| Waiting code                 | Doesn't block the console                                                        | Blocks the prompt until it finishes                                                                                                                                                                                                  |
-| Database                     | Through `hass` like anything else                                                | [`sql`](https://homeassistant-repl.rhizomatics.org.uk/sql/index.md), with results downloaded as Arrow for local dataframes or CSV                                                                                                    |
-| Entities and actions         | Through `hass`                                                                   | Also the [object tree](https://homeassistant-repl.rhizomatics.org.uk/obj_tree/index.md), `obj`, the same in live and API modes                                                                                                       |
-| Sessions                     | One per browser tab. Deleted 30 minutes after the tab disconnects, or on restart | Named, and kept until Home Assistant restarts, so `ha-repl exec` calls can share one                                                                                                                                                 |
-| Audit trail                  | Each run is logged with the user who ran it                                      | Each command is logged with the user who sent it, its outcome and timing, at `warning` so it shows by default - see [the log](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/#stopping-code-and-the-log) |
-| Paste protection             | Pasting blocked until you type `allow pasting`                                   | None - the terminal's own paste is used                                                                                                                                                                                              |
-| Extending                    | No                                                                               | [Plugins](https://homeassistant-repl.rhizomatics.org.uk/configuration/plugins/index.md), which a component can ship for its developers                                                                                               |
+|                              | Debug console                                                                                                                        | `ha-repl`                                                                                                                                                                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Where it runs                | Browser, in Home Assistant's own UI                                                                                                  | Terminal, `ha-repl exec` for scripts and agents, or from plain Python, ipython or Marimo                                                                                                                                             |
+| Home Assistant version       | 2026.11 or later                                                                                                                     | Live mode: see [Server Installation](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/index.md). API mode works with any version                                                                           |
+| Installed on Home Assistant  | Part of core                                                                                                                         | Live mode: the `ha_repl_server` Marketplace component. API mode: nothing                                                                                                                                                             |
+| Enabling                     | YAML only, then restart                                                                                                              | Requires a custom Marketplace install, then added from *Devices & services* after a risk acknowledgement, or YAML. `hass` and `sql` can be switched on separately, with a time limit                                                 |
+| Where your code runs         | All of it inside Home Assistant                                                                                                      | Locally, except statements using `hass` or `obj`, which are sent to Home Assistant - see [What Runs Where](https://homeassistant-repl.rhizomatics.org.uk/modes/live_mode/#what-runs-where)                                           |
+| Libraries you can import     | Only what Home Assistant's Python has installed                                                                                      | Anything installed locally, such as polars or pandas                                                                                                                                                                                 |
+| Looking inside objects       | Expandable results, with properties only evaluated when clicked                                                                      | [`show()`](https://homeassistant-repl.rhizomatics.org.uk/modes/live_mode/#looking-inside-objects), printed in colour as text                                                                                                         |
+| Completion and signatures    | Yes, static                                                                                                                          | Yes, static, on both sides, including `obj` paths and dict keys, matching anywhere in a name - see [RFC 0002](https://homeassistant-repl.rhizomatics.org.uk/developer/rfcs/0002-auto-completed/index.md)                             |
+| Help                         | Expand a result to look inside it                                                                                                    | `thing?` for help, `thing??` for a GitHub link to the source at the version running                                                                                                                                                  |
+| Multi-line input and history | Yes, recalled with the arrow keys                                                                                                    | Yes, a whole block per history entry, kept across sessions in a history file                                                                                                                                                         |
+| Stopping running code        | *Stop* button or Ctrl-C                                                                                                              | Ctrl-C in the shell, a *Stop running code* button in Home Assistant, or `ha-repl exec --timeout`                                                                                                                                     |
+| Waiting code                 | Doesn't block the console                                                                                                            | Blocks the prompt until it finishes                                                                                                                                                                                                  |
+| Database                     | Through `hass` like anything else                                                                                                    | [`sql`](https://homeassistant-repl.rhizomatics.org.uk/sql/index.md), with results downloaded as Arrow for local dataframes or CSV                                                                                                    |
+| Entities and actions         | Through `hass`                                                                                                                       | Also the [object tree](https://homeassistant-repl.rhizomatics.org.uk/usage/obj_tree/index.md), `obj`, the same in live and API modes                                                                                                 |
+| Sessions                     | One per browser tab. Deleted 30 minutes after the tab disconnects, or on restart                                                     | Named, and kept until Home Assistant restarts, so `ha-repl exec` calls can share one                                                                                                                                                 |
+| Audit trail                  | Each run is logged with the user who ran it                                                                                          | Each command is logged with the user who sent it, its outcome and timing, at `warning` so it shows by default - see [the log](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/#stopping-code-and-the-log) |
+| Paste protection             | Pasting blocked until you type `allow pasting`                                                                                       | None - the terminal's own paste is used                                                                                                                                                                                              |
+| Extending                    | No hook for integrations, though anything installed can be imported - such as [`ha-repl`'s own names](#using-ha-repl-in-the-console) | [Plugins](https://homeassistant-repl.rhizomatics.org.uk/configuration/plugins/index.md), which a component can ship for its developers                                                                                               |
 
 ## Things in Common
 
@@ -1032,6 +1034,79 @@ Use **`ha-repl`** to work from a terminal or a coding agent, to work on data wit
 ## Security Choices
 
 The Debug console can only be enabled in YAML: the Home Assistant team chose that so code in an administrator's browser, such as a custom card, can't switch it on. `ha-repl`'s server component can be added from the UI as well as YAML, as most integrations can. If that matters for your instance, add it with `ha_repl_server:` in YAML, and use the [time limits](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/#limiting-what-is-exposed) on `hass` and `sql` so they don't stay on.
+
+## Using `ha-repl` in the Console
+
+The Debug console starts every session with only `hass`, and there's no way for an integration to add more. With the `ha_repl_server` component installed, one line in the console brings in some of what the `ha-repl` shell has:
+
+```python
+from custom_components.ha_repl_server.console import *
+```
+
+| Name                 | What it is                                                                               |
+| -------------------- | ---------------------------------------------------------------------------------------- |
+| `obj`                | The [object tree](https://homeassistant-repl.rhizomatics.org.uk/usage/obj_tree/index.md) |
+| `ent_reg`, `dev_reg` | The entity and device registries                                                         |
+| `help(thing)`        | A short summary of an object, shown in the console                                       |
+| `summary(thing)`     | The same summary, as a string                                                            |
+| `source(thing)`      | Where an object's source is, with a link to it on GitHub                                 |
+
+### Before You Start
+
+- The `ha_repl_server` component has to be installed from the Marketplace. See [Server Installation](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/index.md). It doesn't have to be set up as an integration, except for `source()` to link to its own code.
+- The Debug console has to be turned on, with `debug_console:` in `configuration.yaml` and a restart.
+- Run the import in each console session: a new browser tab is a new session.
+
+The component's options for exposing `hass` and `sql` don't apply here. The console already has `hass`, and everything you can reach through these names, you can also reach through `hass`.
+
+### The Object Tree
+
+`obj` is the same [object tree](https://homeassistant-repl.rhizomatics.org.uk/usage/obj_tree/index.md) as in `ha-repl` live mode. It's a mapping, so the console shows it as a tree to click through: integrations, then domains, then entities and actions, opened one level at a time.
+
+```python
+obj
+obj["/sun/sun/sun"]
+list(obj.find("sensor.barn"))
+list(obj.find(domain="light", area="Kitchen"))
+```
+
+Each import makes a new `obj`, so switching one to `obj.mode("api")` doesn't affect any other session.
+
+### The Registries
+
+`ent_reg` and `dev_reg` are the entity and device registries, so you don't have to import them and call `async_get(hass)` each time:
+
+```python
+ent_reg.async_get("sun.sun")
+[e.entity_id for e in ent_reg.entities.values() if e.disabled_by]
+dev_reg.async_get(ent_reg.async_get("sun.sun").device_id)
+```
+
+### Help
+
+Python's own `help()` doesn't work in the console. It writes to Home Assistant's standard output, which ends up in the log, not on the page. After the import, `help` prints in the console instead. It gives the same short summary as `thing?` in the shell: what an object is, then its methods, properties and attributes, each with its type.
+
+```python
+help(hass)
+help(hass.states)
+help(obj["sun.sun"], full=True)
+```
+
+`full=True` gives Python's own full help page. `summary()` returns the same text as a string, for when you want to search or keep it.
+
+### Source
+
+`source(thing)` finds where something is defined. For an instance, that's its class. It returns the module, file and line, with a link to that line on GitHub at the version running, where it knows the repository: Home Assistant itself, the Python standard library, or this component once it's set up.
+
+```python
+source(hass.states)
+source(obj["sun.sun"])
+```
+
+### Things to Know
+
+- These are made as they're imported, from the code running on Home Assistant's event loop, as all console code does. Importing them anywhere else, such as from an executor thread, fails.
+- Assigning to a name replaces it for that session only. Run the import again to get it back.
 
 # Secrets with fnox
 
