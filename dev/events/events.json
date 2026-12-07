@@ -1,18 +1,18 @@
 {
- "home_assistant": "2026.11.3",
- "source_url": "https://github.com/home-assistant/core/blob/2026.11.3/{path}#L{line}",
- "dev": "caea9f803098eb9358abaeead7843bcdf78484d5",
- "dev_source_url": "https://github.com/home-assistant/core/blob/caea9f803098eb9358abaeead7843bcdf78484d5/{path}#L{line}",
+ "home_assistant": "2026.12.0",
+ "source_url": "https://github.com/home-assistant/core/blob/2026.12.0/{path}#L{line}",
+ "dev": "862a1b760eadbb2693b34d615385d23a9e1ad0a5",
+ "dev_source_url": "https://github.com/home-assistant/core/blob/862a1b760eadbb2693b34d615385d23a9e1ad0a5/{path}#L{line}",
  "counts": {
-  "event": 128,
+  "event": 129,
   "entity_event_type": 26,
-  "data_key": 4,
-  "not_event": 123,
-  "unknown": 60
+  "data_key": 6,
+  "not_event": 125,
+  "unknown": 56
  },
  "dev_counts": {
-  "upcoming": 5,
-  "going": 5
+  "upcoming": 1,
+  "going": 0
  },
  "events": [
   {
@@ -82,7 +82,7 @@
    "domain": "assist_pipeline",
    "integration": "Assist pipeline",
    "module": "homeassistant.components.assist_pipeline.const",
-   "line": 18,
+   "line": 19,
    "constant": "EVENT_RECORDING",
    "path": "homeassistant/components/assist_pipeline/const.py"
   },
@@ -126,8 +126,7 @@
    "module": "homeassistant.components.bluetooth.storage",
    "line": 22,
    "constant": "EVENT_DRIVEN_STORAGE_KEY",
-   "path": "homeassistant/components/bluetooth/storage.py",
-   "upcoming": true
+   "path": "homeassistant/components/bluetooth/storage.py"
   },
   {
    "event_type": "button_pressed",
@@ -192,7 +191,7 @@
     "value starts with its domain"
    ],
    "domain": "cloud",
-   "integration": "Home Assistant Cloud",
+   "integration": "Home Assistant Link",
    "module": "homeassistant.components.cloud.const",
    "line": 27,
    "constant": "EVENT_CLOUD_EVENT",
@@ -221,7 +220,7 @@
    ],
    "integration": "Home Assistant core",
    "module": "homeassistant.config_entries",
-   "line": 215,
+   "line": 209,
    "constant": "EVENT_FLOW_DISCOVERED",
    "path": "homeassistant/config_entries.py"
   },
@@ -303,7 +302,7 @@
    "domain": "device_tracker",
    "integration": "Device tracker",
    "module": "homeassistant.components.device_tracker.legacy",
-   "line": 138,
+   "line": 136,
    "constant": "EVENT_NEW_DEVICE",
    "path": "homeassistant/components/device_tracker/legacy.py"
   },
@@ -359,8 +358,7 @@
    "module": "homeassistant.components.dsmr.sensor",
    "line": 70,
    "constant": "EVENT_TELEGRAM",
-   "path": "homeassistant/components/dsmr/sensor.py",
-   "upcoming": true
+   "path": "homeassistant/components/dsmr/sensor.py"
   },
   {
    "event_type": "dynalite_packet",
@@ -411,7 +409,7 @@
    "domain": "elkm1",
    "integration": "Elk-M1 Control",
    "module": "homeassistant.components.elkm1.const",
-   "line": 40,
+   "line": 38,
    "constant": "EVENT_ELKM1_KEYPAD_KEY_PRESSED",
    "path": "homeassistant/components/elkm1/const.py"
   },
@@ -453,7 +451,7 @@
    "domain": "mqtt",
    "integration": "MQTT",
    "module": "homeassistant.components.mqtt.services",
-   "line": 182,
+   "line": 185,
    "path": "homeassistant/components/mqtt/services.py"
   },
   {
@@ -466,7 +464,7 @@
    "domain": "template",
    "integration": "Template",
    "module": "homeassistant.components.template.services",
-   "line": 41,
+   "line": 43,
    "path": "homeassistant/components/template/services.py"
   },
   {
@@ -534,9 +532,9 @@
     "fired"
    ],
    "domain": "google_assistant",
-   "integration": "Google Assistant",
+   "integration": "Google Home",
    "module": "homeassistant.components.google_assistant.const",
-   "line": 149,
+   "line": 148,
    "constant": "EVENT_COMMAND_RECEIVED",
    "path": "homeassistant/components/google_assistant/const.py"
   },
@@ -548,9 +546,9 @@
     "fired"
    ],
    "domain": "google_assistant",
-   "integration": "Google Assistant",
+   "integration": "Google Home",
    "module": "homeassistant.components.google_assistant.const",
-   "line": 150,
+   "line": 149,
    "constant": "EVENT_QUERY_RECEIVED",
    "path": "homeassistant/components/google_assistant/const.py"
   },
@@ -562,9 +560,9 @@
     "fired"
    ],
    "domain": "google_assistant",
-   "integration": "Google Assistant",
+   "integration": "Google Home",
    "module": "homeassistant.components.google_assistant.const",
-   "line": 151,
+   "line": 150,
    "constant": "EVENT_SYNC_RECEIVED",
    "path": "homeassistant/components/google_assistant/const.py"
   },
@@ -579,7 +577,7 @@
    "domain": "hdmi_cec",
    "integration": "HDMI-CEC",
    "module": "homeassistant.components.hdmi_cec.const",
-   "line": 7,
+   "line": 14,
    "constant": "EVENT_HDMI_CEC_UNAVAILABLE",
    "path": "homeassistant/components/hdmi_cec/const.py"
   },
@@ -668,7 +666,7 @@
    "domain": "homekit",
    "integration": "HomeKit Bridge",
    "module": "homeassistant.components.homekit.const",
-   "line": 100,
+   "line": 105,
    "constant": "EVENT_HOMEKIT_CHANGED",
    "path": "homeassistant/components/homekit/const.py"
   },
@@ -682,7 +680,7 @@
    "domain": "homekit",
    "integration": "HomeKit Bridge",
    "module": "homeassistant.components.homekit.const",
-   "line": 101,
+   "line": 106,
    "constant": "EVENT_HOMEKIT_TV_REMOTE_KEY_PRESSED",
    "path": "homeassistant/components/homekit/const.py"
   },
@@ -696,7 +694,7 @@
    "domain": "homematic",
    "integration": "Homematic",
    "module": "homeassistant.components.homematic.const",
-   "line": 34,
+   "line": 38,
    "constant": "EVENT_ERROR",
    "path": "homeassistant/components/homematic/const.py"
   },
@@ -710,7 +708,7 @@
    "domain": "homematic",
    "integration": "Homematic",
    "module": "homeassistant.components.homematic.const",
-   "line": 33,
+   "line": 37,
    "constant": "EVENT_IMPULSE",
    "path": "homeassistant/components/homematic/const.py"
   },
@@ -724,7 +722,7 @@
    "domain": "homematic",
    "integration": "Homematic",
    "module": "homeassistant.components.homematic.const",
-   "line": 32,
+   "line": 36,
    "constant": "EVENT_KEYPRESS",
    "path": "homeassistant/components/homematic/const.py"
   },
@@ -836,7 +834,7 @@
    "domain": "insteon",
    "integration": "Insteon",
    "module": "homeassistant.components.insteon.const",
-   "line": 132,
+   "line": 118,
    "constant": "EVENT_GROUP_OFF",
    "path": "homeassistant/components/insteon/const.py"
   },
@@ -850,7 +848,7 @@
    "domain": "insteon",
    "integration": "Insteon",
    "module": "homeassistant.components.insteon.const",
-   "line": 134,
+   "line": 120,
    "constant": "EVENT_GROUP_OFF_FAST",
    "path": "homeassistant/components/insteon/const.py"
   },
@@ -864,7 +862,7 @@
    "domain": "insteon",
    "integration": "Insteon",
    "module": "homeassistant.components.insteon.const",
-   "line": 131,
+   "line": 117,
    "constant": "EVENT_GROUP_ON",
    "path": "homeassistant/components/insteon/const.py"
   },
@@ -878,7 +876,7 @@
    "domain": "insteon",
    "integration": "Insteon",
    "module": "homeassistant.components.insteon.const",
-   "line": 133,
+   "line": 119,
    "constant": "EVENT_GROUP_ON_FAST",
    "path": "homeassistant/components/insteon/const.py"
   },
@@ -919,7 +917,7 @@
    "domain": "keyboard_remote",
    "integration": "Keyboard Remote",
    "module": "homeassistant.components.keyboard_remote.const",
-   "line": 32,
+   "line": 35,
    "constant": "EVENT_KEYBOARD_REMOTE_COMMAND_RECEIVED",
    "path": "homeassistant/components/keyboard_remote/const.py"
   },
@@ -933,7 +931,7 @@
    "domain": "keyboard_remote",
    "integration": "Keyboard Remote",
    "module": "homeassistant.components.keyboard_remote.const",
-   "line": 33,
+   "line": 36,
    "constant": "EVENT_KEYBOARD_REMOTE_CONNECTED",
    "path": "homeassistant/components/keyboard_remote/const.py"
   },
@@ -947,7 +945,7 @@
    "domain": "keyboard_remote",
    "integration": "Keyboard Remote",
    "module": "homeassistant.components.keyboard_remote.const",
-   "line": 34,
+   "line": 37,
    "constant": "EVENT_KEYBOARD_REMOTE_DISCONNECTED",
    "path": "homeassistant/components/keyboard_remote/const.py"
   },
@@ -1016,7 +1014,7 @@
    "domain": "kodi",
    "integration": "Kodi",
    "module": "homeassistant.components.kodi.media_player",
-   "line": 214,
+   "line": 216,
    "path": "homeassistant/components/kodi/media_player.py"
   },
   {
@@ -1137,7 +1135,7 @@
    "domain": "matrix",
    "integration": "Matrix",
    "module": "homeassistant.components.matrix",
-   "line": 71,
+   "line": 68,
    "constant": "EVENT_MATRIX_COMMAND",
    "path": "homeassistant/components/matrix/__init__.py"
   },
@@ -1246,7 +1244,7 @@
    "domain": "overseerr",
    "integration": "Seerr",
    "module": "homeassistant.components.overseerr.const",
-   "line": 21,
+   "line": 12,
    "constant": "EVENT_KEY",
    "path": "homeassistant/components/overseerr/const.py"
   },
@@ -1313,7 +1311,7 @@
    ],
    "integration": "Home Assistant core",
    "module": "homeassistant.helpers.issue_registry",
-   "line": 27,
+   "line": 28,
    "constant": "EVENT_REPAIRS_ISSUE_REGISTRY_UPDATED",
    "path": "homeassistant/helpers/issue_registry.py"
   },
@@ -1327,7 +1325,7 @@
    "domain": "rfxtrx",
    "integration": "RFXCOM RFXtrx",
    "module": "homeassistant.components.rfxtrx.const",
-   "line": 47,
+   "line": 46,
    "constant": "EVENT_RFXTRX_EVENT",
    "path": "homeassistant/components/rfxtrx/const.py"
   },
@@ -1410,7 +1408,7 @@
    "domain": "shelly",
    "integration": "Shelly",
    "module": "homeassistant.components.shelly.const",
-   "line": 124,
+   "line": 126,
    "constant": "EVENT_SHELLY_CLICK",
    "path": "homeassistant/components/shelly/const.py"
   },
@@ -1479,7 +1477,7 @@
    "domain": "smartthings",
    "integration": "SmartThings",
    "module": "homeassistant.components.smartthings.const",
-   "line": 41,
+   "line": 50,
    "constant": "EVENT_BUTTON",
    "path": "homeassistant/components/smartthings/const.py"
   },
@@ -1522,7 +1520,7 @@
    "domain": "system_log",
    "integration": "System Log",
    "module": "homeassistant.components.system_log.const",
-   "line": 14,
+   "line": 11,
    "constant": "EVENT_SYSTEM_LOG",
    "path": "homeassistant/components/system_log/const.py"
   },
@@ -1540,21 +1538,6 @@
    "line": 8,
    "constant": "EVENT_TAG_SCANNED",
    "path": "homeassistant/components/tag/const.py"
-  },
-  {
-   "event_type": "telegram_sent",
-   "kind": "event",
-   "certain": true,
-   "evidence": [
-    "fired"
-   ],
-   "domain": "telegram_bot",
-   "integration": "Telegram bot",
-   "module": "homeassistant.components.telegram_bot.const",
-   "line": 59,
-   "constant": "EVENT_TELEGRAM_SENT",
-   "path": "homeassistant/components/telegram_bot/const.py",
-   "going": true
   },
   {
    "event_type": "themes_updated",
@@ -1663,7 +1646,7 @@
    "domain": "transmission",
    "integration": "Transmission",
    "module": "homeassistant.components.transmission.const",
-   "line": 57,
+   "line": 42,
    "constant": "EVENT_DOWNLOADED_TORRENT",
    "path": "homeassistant/components/transmission/const.py"
   },
@@ -1677,7 +1660,7 @@
    "domain": "transmission",
    "integration": "Transmission",
    "module": "homeassistant.components.transmission.const",
-   "line": 56,
+   "line": 41,
    "constant": "EVENT_REMOVED_TORRENT",
    "path": "homeassistant/components/transmission/const.py"
   },
@@ -1691,7 +1674,7 @@
    "domain": "transmission",
    "integration": "Transmission",
    "module": "homeassistant.components.transmission.const",
-   "line": 55,
+   "line": 40,
    "constant": "EVENT_STARTED_TORRENT",
    "path": "homeassistant/components/transmission/const.py"
   },
@@ -1705,7 +1688,7 @@
    "domain": "upb",
    "integration": "Universal Powerline Bus (UPB)",
    "module": "homeassistant.components.upb.const",
-   "line": 16,
+   "line": 9,
    "constant": "EVENT_UPB_SCENE_CHANGED",
    "path": "homeassistant/components/upb/const.py"
   },
@@ -1811,9 +1794,24 @@
    "domain": "zwave_js",
    "integration": "Z-Wave",
    "module": "homeassistant.components.zwave_js.const",
-   "line": 41,
+   "line": 42,
    "constant": "EVENT_DEVICE_ADDED_TO_REGISTRY",
    "path": "homeassistant/components/zwave_js/const.py"
+  },
+  {
+   "event_type": "achievement_unlocked",
+   "kind": "entity_event_type",
+   "certain": true,
+   "evidence": [
+    "event entity type"
+   ],
+   "domain": "xbox",
+   "integration": "Xbox",
+   "module": "homeassistant.components.xbox.event",
+   "line": 20,
+   "constant": "EVENT_ACHIEVEMENT_UNLOCKED",
+   "path": "homeassistant/components/xbox/event.py",
+   "upcoming": true
   },
   {
    "event_type": "barrier_obstructed",
@@ -1883,8 +1881,7 @@
    "module": "homeassistant.components.system_bridge.event",
    "line": 20,
    "constant": "EVENT_CLICKED",
-   "path": "homeassistant/components/system_bridge/event.py",
-   "upcoming": true
+   "path": "homeassistant/components/system_bridge/event.py"
   },
   {
    "event_type": "closed",
@@ -1898,8 +1895,7 @@
    "module": "homeassistant.components.system_bridge.event",
    "line": 21,
    "constant": "EVENT_CLOSED",
-   "path": "homeassistant/components/system_bridge/event.py",
-   "upcoming": true
+   "path": "homeassistant/components/system_bridge/event.py"
   },
   {
    "event_type": "detected",
@@ -1939,7 +1935,7 @@
    "domain": "transmission",
    "integration": "Transmission",
    "module": "homeassistant.components.transmission.const",
-   "line": 61,
+   "line": 46,
    "constant": "EVENT_TYPE_DOWNLOADED",
    "path": "homeassistant/components/transmission/const.py"
   },
@@ -2051,7 +2047,7 @@
    "domain": "transmission",
    "integration": "Transmission",
    "module": "homeassistant.components.transmission.const",
-   "line": 60,
+   "line": 45,
    "constant": "EVENT_TYPE_REMOVED",
    "path": "homeassistant/components/transmission/const.py"
   },
@@ -2081,8 +2077,7 @@
    "module": "homeassistant.components.system_bridge.event",
    "line": 22,
    "constant": "EVENT_SENT",
-   "path": "homeassistant/components/system_bridge/event.py",
-   "upcoming": true
+   "path": "homeassistant/components/system_bridge/event.py"
   },
   {
    "event_type": "session_authorized",
@@ -2122,69 +2117,9 @@
    "domain": "transmission",
    "integration": "Transmission",
    "module": "homeassistant.components.transmission.const",
-   "line": 59,
+   "line": 44,
    "constant": "EVENT_TYPE_STARTED",
    "path": "homeassistant/components/transmission/const.py"
-  },
-  {
-   "event_type": "telegram_attachment",
-   "kind": "entity_event_type",
-   "certain": true,
-   "evidence": [
-    "event entity type"
-   ],
-   "domain": "telegram_bot",
-   "integration": "Telegram bot",
-   "module": "homeassistant.components.telegram_bot.const",
-   "line": 58,
-   "constant": "EVENT_TELEGRAM_ATTACHMENT",
-   "path": "homeassistant/components/telegram_bot/const.py",
-   "going": true
-  },
-  {
-   "event_type": "telegram_callback",
-   "kind": "entity_event_type",
-   "certain": true,
-   "evidence": [
-    "event entity type"
-   ],
-   "domain": "telegram_bot",
-   "integration": "Telegram bot",
-   "module": "homeassistant.components.telegram_bot.const",
-   "line": 55,
-   "constant": "EVENT_TELEGRAM_CALLBACK",
-   "path": "homeassistant/components/telegram_bot/const.py",
-   "going": true
-  },
-  {
-   "event_type": "telegram_command",
-   "kind": "entity_event_type",
-   "certain": true,
-   "evidence": [
-    "event entity type"
-   ],
-   "domain": "telegram_bot",
-   "integration": "Telegram bot",
-   "module": "homeassistant.components.telegram_bot.const",
-   "line": 56,
-   "constant": "EVENT_TELEGRAM_COMMAND",
-   "path": "homeassistant/components/telegram_bot/const.py",
-   "going": true
-  },
-  {
-   "event_type": "telegram_text",
-   "kind": "entity_event_type",
-   "certain": true,
-   "evidence": [
-    "event entity type"
-   ],
-   "domain": "telegram_bot",
-   "integration": "Telegram bot",
-   "module": "homeassistant.components.telegram_bot.const",
-   "line": 57,
-   "constant": "EVENT_TELEGRAM_TEXT",
-   "path": "homeassistant/components/telegram_bot/const.py",
-   "going": true
   },
   {
    "event_type": "transaction_created",
@@ -2229,6 +2164,20 @@
    "path": "homeassistant/components/knocki/event.py"
   },
   {
+   "event_type": "triggered",
+   "kind": "entity_event_type",
+   "certain": true,
+   "evidence": [
+    "event entity type"
+   ],
+   "domain": "onvif",
+   "integration": "ONVIF",
+   "module": "homeassistant.components.onvif.event",
+   "line": 19,
+   "constant": "EVENT_TYPE_TRIGGERED",
+   "path": "homeassistant/components/onvif/event.py"
+  },
+  {
    "event_type": "button_address",
    "kind": "data_key",
    "certain": true,
@@ -2271,6 +2220,34 @@
    "path": "homeassistant/components/flic/binary_sensor.py"
   },
   {
+   "event_type": "download_path",
+   "kind": "data_key",
+   "certain": true,
+   "evidence": [
+    "data key"
+   ],
+   "domain": "transmission",
+   "integration": "Transmission",
+   "module": "homeassistant.components.transmission.const",
+   "line": 48,
+   "constant": "EVENT_ATTR_DOWNLOAD_PATH",
+   "path": "homeassistant/components/transmission/const.py"
+  },
+  {
+   "event_type": "labels",
+   "kind": "data_key",
+   "certain": true,
+   "evidence": [
+    "data key"
+   ],
+   "domain": "transmission",
+   "integration": "Transmission",
+   "module": "homeassistant.components.transmission.const",
+   "line": 49,
+   "constant": "EVENT_ATTR_LABELS",
+   "path": "homeassistant/components/transmission/const.py"
+  },
+  {
    "event_type": "queued_time",
    "kind": "data_key",
    "certain": true,
@@ -2306,9 +2283,35 @@
    "domain": "bang_olufsen",
    "integration": "Bang & Olufsen",
    "module": "homeassistant.components.bang_olufsen.const",
-   "line": 257,
+   "line": 256,
    "constant": "EVENT_TRANSLATION_MAP",
    "path": "homeassistant/components/bang_olufsen/const.py"
+  },
+  {
+   "kind": "not_event",
+   "certain": true,
+   "evidence": [
+    "not a string"
+   ],
+   "domain": "bluetooth",
+   "integration": "Bluetooth",
+   "module": "homeassistant.components.bluetooth.manager",
+   "line": 71,
+   "constant": "EVENT_DRIVEN_CLAIM_SECONDS",
+   "path": "homeassistant/components/bluetooth/manager.py"
+  },
+  {
+   "kind": "not_event",
+   "certain": true,
+   "evidence": [
+    "not a string"
+   ],
+   "domain": "bluetooth",
+   "integration": "Bluetooth",
+   "module": "homeassistant.components.bluetooth.storage",
+   "line": 21,
+   "constant": "EVENT_DRIVEN_STORAGE_VERSION",
+   "path": "homeassistant/components/bluetooth/storage.py"
   },
   {
    "kind": "not_event",
@@ -2449,7 +2452,7 @@
    "domain": "home_connect",
    "integration": "Home Connect",
    "module": "homeassistant.components.home_connect.sensor",
-   "line": 37,
+   "line": 39,
    "constant": "EVENT_OPTIONS",
    "path": "homeassistant/components/home_connect/sensor.py"
   },
@@ -2462,7 +2465,7 @@
    "domain": "home_connect",
    "integration": "Home Connect",
    "module": "homeassistant.components.home_connect.sensor",
-   "line": 197,
+   "line": 212,
    "constant": "EVENT_SENSORS",
    "path": "homeassistant/components/home_connect/sensor.py"
   },
@@ -2527,7 +2530,7 @@
    "domain": "imap",
    "integration": "IMAP",
    "module": "homeassistant.components.imap.config_flow",
-   "line": 61,
+   "line": 55,
    "constant": "EVENT_MESSAGE_DATA_SELECTOR",
    "path": "homeassistant/components/imap/config_flow.py"
   },
@@ -2696,7 +2699,7 @@
    "domain": "netatmo",
    "integration": "Netatmo",
    "module": "homeassistant.components.netatmo.const",
-   "line": 163,
+   "line": 152,
    "constant": "EVENT_ID_MAP",
    "path": "homeassistant/components/netatmo/const.py"
   },
@@ -2709,7 +2712,7 @@
    "domain": "overkiz",
    "integration": "Overkiz",
    "module": "homeassistant.components.overkiz.coordinator",
-   "line": 58,
+   "line": 62,
    "constant": "EVENT_HANDLERS",
    "path": "homeassistant/components/overkiz/coordinator.py"
   },
@@ -2722,7 +2725,7 @@
    "domain": "peblar",
    "integration": "Peblar",
    "module": "homeassistant.components.peblar.const",
-   "line": 27,
+   "line": 26,
    "constant": "EVENT_STREAM_RETRY_MAXIMUM",
    "path": "homeassistant/components/peblar/const.py"
   },
@@ -2735,7 +2738,7 @@
    "domain": "peblar",
    "integration": "Peblar",
    "module": "homeassistant.components.peblar.const",
-   "line": 26,
+   "line": 25,
    "constant": "EVENT_STREAM_RETRY_MINIMUM",
    "path": "homeassistant/components/peblar/const.py"
   },
@@ -2761,7 +2764,7 @@
    "domain": "recorder",
    "integration": "Recorder",
    "module": "homeassistant.components.recorder.const",
-   "line": 54,
+   "line": 45,
    "constant": "EVENT_TYPE_IDS_SCHEMA_VERSION",
    "path": "homeassistant/components/recorder/const.py"
   },
@@ -2839,7 +2842,7 @@
    "domain": "sofar",
    "integration": "Sofar",
    "module": "homeassistant.components.sofar.event",
-   "line": 41,
+   "line": 39,
    "constant": "EVENT_DESCRIPTIONS",
    "path": "homeassistant/components/sofar/event.py"
   },
@@ -2877,8 +2880,34 @@
    ],
    "domain": "template",
    "integration": "Template",
+   "module": "homeassistant.components.template.const",
+   "line": 271,
+   "constant": "EVENT_DEPRECATED_ATTRIBUTES",
+   "path": "homeassistant/components/template/const.py"
+  },
+  {
+   "kind": "not_event",
+   "certain": true,
+   "evidence": [
+    "not a string"
+   ],
+   "domain": "template",
+   "integration": "Template",
+   "module": "homeassistant.components.template.const",
+   "line": 101,
+   "constant": "EVENT_DEPRECATED_ATTRIBUTES_OPTIONS",
+   "path": "homeassistant/components/template/const.py"
+  },
+  {
+   "kind": "not_event",
+   "certain": true,
+   "evidence": [
+    "not a string"
+   ],
+   "domain": "template",
+   "integration": "Template",
    "module": "homeassistant.components.template.event",
-   "line": 53,
+   "line": 54,
    "constant": "EVENT_COMMON_SCHEMA",
    "path": "homeassistant/components/template/event.py"
   },
@@ -2891,7 +2920,7 @@
    "domain": "template",
    "integration": "Template",
    "module": "homeassistant.components.template.event",
-   "line": 73,
+   "line": 74,
    "constant": "EVENT_CONFIG_ENTRY_SCHEMA",
    "path": "homeassistant/components/template/event.py"
   },
@@ -2904,7 +2933,7 @@
    "domain": "template",
    "integration": "Template",
    "module": "homeassistant.components.template.event",
-   "line": 68,
+   "line": 69,
    "constant": "EVENT_YAML_SCHEMA",
    "path": "homeassistant/components/template/event.py"
   },
@@ -2930,7 +2959,7 @@
    "domain": "unifiprotect",
    "integration": "UniFi Protect",
    "module": "homeassistant.components.unifiprotect.binary_sensor",
-   "line": 519,
+   "line": 502,
    "constant": "EVENT_SENSORS",
    "path": "homeassistant/components/unifiprotect/binary_sensor.py"
   },
@@ -2943,7 +2972,7 @@
    "domain": "unifiprotect",
    "integration": "UniFi Protect",
    "module": "homeassistant.components.unifiprotect.event",
-   "line": 681,
+   "line": 972,
    "constant": "EVENT_DESCRIPTIONS",
    "path": "homeassistant/components/unifiprotect/event.py"
   },
@@ -2992,10 +3021,36 @@
    "evidence": [
     "not a string"
    ],
+   "domain": "voice_support",
+   "integration": "Voice support",
+   "module": "homeassistant.components.voice_support.client",
+   "line": 42,
+   "constant": "EVENT_SCHEMA",
+   "path": "homeassistant/components/voice_support/client.py"
+  },
+  {
+   "kind": "not_event",
+   "certain": true,
+   "evidence": [
+    "not a string"
+   ],
+   "domain": "voice_support",
+   "integration": "Voice support",
+   "module": "homeassistant.components.voice_support.client",
+   "line": 43,
+   "constant": "EVENT_SCHEMAS",
+   "path": "homeassistant/components/voice_support/client.py"
+  },
+  {
+   "kind": "not_event",
+   "certain": true,
+   "evidence": [
+    "not a string"
+   ],
    "domain": "weatherflow",
    "integration": "WeatherFlow",
    "module": "homeassistant.components.weatherflow.event",
-   "line": 32,
+   "line": 33,
    "constant": "EVENT_DESCRIPTIONS",
    "path": "homeassistant/components/weatherflow/event.py"
   },
@@ -3020,7 +3075,7 @@
    ],
    "integration": "Home Assistant core",
    "module": "homeassistant.helpers.config_validation",
-   "line": 1506,
+   "line": 1558,
    "constant": "EVENT_SCHEMA",
    "path": "homeassistant/helpers/config_validation.py"
   },
@@ -3062,7 +3117,7 @@
    "domain": "hassio",
    "integration": "Home Assistant Supervisor",
    "module": "homeassistant.components.hassio.const",
-   "line": 97,
+   "line": 93,
    "constant": "EVENT_ADDON",
    "path": "homeassistant/components/hassio/const.py"
   },
@@ -3090,7 +3145,7 @@
    "domain": "netatmo",
    "integration": "Netatmo",
    "module": "homeassistant.components.netatmo.const",
-   "line": 112,
+   "line": 101,
    "constant": "EVENT_TYPE_ANIMAL",
    "path": "homeassistant/components/netatmo/const.py"
   },
@@ -3132,7 +3187,7 @@
    "domain": "insteon",
    "integration": "Insteon",
    "module": "homeassistant.components.insteon.const",
-   "line": 135,
+   "line": 121,
    "constant": "EVENT_CONF_BUTTON",
    "path": "homeassistant/components/insteon/const.py"
   },
@@ -3188,7 +3243,7 @@
    "domain": "netatmo",
    "integration": "Netatmo",
    "module": "homeassistant.components.netatmo.const",
-   "line": 126,
+   "line": 115,
    "constant": "EVENT_TYPE_CONNECTION",
    "path": "homeassistant/components/netatmo/const.py"
   },
@@ -3230,7 +3285,7 @@
    "domain": "google",
    "integration": "Google Calendar",
    "module": "homeassistant.components.google.const",
-   "line": 43,
+   "line": 39,
    "constant": "EVENT_IN_DAYS",
    "path": "homeassistant/components/google/const.py"
   },
@@ -3247,20 +3302,6 @@
    "line": 62,
    "constant": "EVENT_DESCRIPTION",
    "path": "homeassistant/components/calendar/const.py"
-  },
-  {
-   "event_type": "description",
-   "kind": "not_event",
-   "certain": false,
-   "evidence": [
-    "a single word"
-   ],
-   "domain": "google",
-   "integration": "Google Calendar",
-   "module": "homeassistant.components.google.const",
-   "line": 39,
-   "constant": "EVENT_DESCRIPTION",
-   "path": "homeassistant/components/google/const.py"
   },
   {
    "event_type": "dimmer",
@@ -3300,7 +3341,7 @@
    "domain": "netatmo",
    "integration": "Netatmo",
    "module": "homeassistant.components.netatmo.const",
-   "line": 127,
+   "line": 116,
    "constant": "EVENT_TYPE_DISCONNECTION",
    "path": "homeassistant/components/netatmo/const.py"
   },
@@ -3426,7 +3467,7 @@
    "domain": "netatmo",
    "integration": "Netatmo",
    "module": "homeassistant.components.netatmo.const",
-   "line": 113,
+   "line": 102,
    "constant": "EVENT_TYPE_HUMAN",
    "path": "homeassistant/components/netatmo/const.py"
   },
@@ -3459,20 +3500,6 @@
    "path": "homeassistant/components/calendar/const.py"
   },
   {
-   "event_type": "in",
-   "kind": "not_event",
-   "certain": false,
-   "evidence": [
-    "a single word"
-   ],
-   "domain": "google",
-   "integration": "Google Calendar",
-   "module": "homeassistant.components.google.const",
-   "line": 42,
-   "constant": "EVENT_IN",
-   "path": "homeassistant/components/google/const.py"
-  },
-  {
    "event_type": "job",
    "kind": "not_event",
    "certain": false,
@@ -3482,7 +3509,7 @@
    "domain": "hassio",
    "integration": "Home Assistant Supervisor",
    "module": "homeassistant.components.hassio.const",
-   "line": 95,
+   "line": 91,
    "constant": "EVENT_JOB",
    "path": "homeassistant/components/hassio/const.py"
   },
@@ -3529,20 +3556,6 @@
    "path": "homeassistant/components/calendar/const.py"
   },
   {
-   "event_type": "location",
-   "kind": "not_event",
-   "certain": false,
-   "evidence": [
-    "a single word"
-   ],
-   "domain": "google",
-   "integration": "Google Calendar",
-   "module": "homeassistant.components.google.const",
-   "line": 45,
-   "constant": "EVENT_LOCATION",
-   "path": "homeassistant/components/google/const.py"
-  },
-  {
    "event_type": "lock",
    "kind": "not_event",
    "certain": false,
@@ -3580,7 +3593,7 @@
    "domain": "zwave_js",
    "integration": "Z-Wave",
    "module": "homeassistant.components.zwave_js.const",
-   "line": 45,
+   "line": 46,
    "constant": "EVENT_METADATA_UPDATED",
    "path": "homeassistant/components/zwave_js/const.py"
   },
@@ -3608,7 +3621,7 @@
    "domain": "netatmo",
    "integration": "Netatmo",
    "module": "homeassistant.components.netatmo.const",
-   "line": 114,
+   "line": 103,
    "constant": "EVENT_TYPE_MOVEMENT",
    "path": "homeassistant/components/netatmo/const.py"
   },
@@ -3622,7 +3635,7 @@
    "domain": "netatmo",
    "integration": "Netatmo",
    "module": "homeassistant.components.netatmo.const",
-   "line": 130,
+   "line": 119,
    "constant": "EVENT_TYPE_OFF",
    "path": "homeassistant/components/netatmo/const.py"
   },
@@ -3636,7 +3649,7 @@
    "domain": "netatmo",
    "integration": "Netatmo",
    "module": "homeassistant.components.netatmo.const",
-   "line": 131,
+   "line": 120,
    "constant": "EVENT_TYPE_ON",
    "path": "homeassistant/components/netatmo/const.py"
   },
@@ -3650,7 +3663,7 @@
    "domain": "netatmo",
    "integration": "Netatmo",
    "module": "homeassistant.components.netatmo.const",
-   "line": 115,
+   "line": 104,
    "constant": "EVENT_TYPE_OUTDOOR",
    "path": "homeassistant/components/netatmo/const.py"
   },
@@ -3664,7 +3677,7 @@
    "domain": "netatmo",
    "integration": "Netatmo",
    "module": "homeassistant.components.netatmo.const",
-   "line": 116,
+   "line": 105,
    "constant": "EVENT_TYPE_PERSON",
    "path": "homeassistant/components/netatmo/const.py"
   },
@@ -3692,7 +3705,7 @@
    "domain": "netatmo",
    "integration": "Netatmo",
    "module": "homeassistant.components.netatmo.const",
-   "line": 108,
+   "line": 97,
    "constant": "EVENT_TYPE_SCHEDULE",
    "path": "homeassistant/components/netatmo/const.py"
   },
@@ -3734,7 +3747,7 @@
    "domain": "smarttub",
    "integration": "SmartTub",
    "module": "homeassistant.components.smarttub.const",
-   "line": 5,
+   "line": 7,
    "constant": "EVENT_SMARTTUB",
    "path": "homeassistant/components/smarttub/const.py"
   },
@@ -3795,20 +3808,6 @@
    "path": "homeassistant/components/calendar/const.py"
   },
   {
-   "event_type": "summary",
-   "kind": "not_event",
-   "certain": false,
-   "evidence": [
-    "a single word"
-   ],
-   "domain": "google",
-   "integration": "Google Calendar",
-   "module": "homeassistant.components.google.const",
-   "line": 48,
-   "constant": "EVENT_SUMMARY",
-   "path": "homeassistant/components/google/const.py"
-  },
-  {
    "event_type": "triggered",
    "kind": "not_event",
    "certain": false,
@@ -3860,7 +3859,7 @@
    "domain": "zwave_js",
    "integration": "Z-Wave",
    "module": "homeassistant.components.zwave_js.const",
-   "line": 42,
+   "line": 43,
    "constant": "EVENT_VALUE_ADDED",
    "path": "homeassistant/components/zwave_js/const.py"
   },
@@ -3874,7 +3873,7 @@
    "domain": "zwave_js",
    "integration": "Z-Wave",
    "module": "homeassistant.components.zwave_js.const",
-   "line": 43,
+   "line": 44,
    "constant": "EVENT_VALUE_REMOVED",
    "path": "homeassistant/components/zwave_js/const.py"
   },
@@ -3888,7 +3887,7 @@
    "domain": "zwave_js",
    "integration": "Z-Wave",
    "module": "homeassistant.components.zwave_js.const",
-   "line": 44,
+   "line": 45,
    "constant": "EVENT_VALUE_UPDATED",
    "path": "homeassistant/components/zwave_js/const.py"
   },
@@ -3902,7 +3901,7 @@
    "domain": "netatmo",
    "integration": "Netatmo",
    "module": "homeassistant.components.netatmo.const",
-   "line": 118,
+   "line": 107,
    "constant": "EVENT_TYPE_VEHICLE",
    "path": "homeassistant/components/netatmo/const.py"
   },
@@ -3930,7 +3929,7 @@
    "domain": "google",
    "integration": "Google Calendar",
    "module": "homeassistant.components.google.const",
-   "line": 44,
+   "line": 40,
    "constant": "EVENT_IN_WEEKS",
    "path": "homeassistant/components/google/const.py"
   },
@@ -3956,7 +3955,7 @@
    "domain": "isy994",
    "integration": "Universal Devices ISY/IoX",
    "module": "homeassistant.components.isy994.event",
-   "line": 43,
+   "line": 42,
    "constant": "EVENT_BUTTON_UNIQUE_ID_SUFFIX",
    "path": "homeassistant/components/isy994/event.py"
   },
@@ -3968,7 +3967,7 @@
    "domain": "netatmo",
    "integration": "Netatmo",
    "module": "homeassistant.components.netatmo.const",
-   "line": 121,
+   "line": 110,
    "constant": "EVENT_TYPE_ALARM_STARTED",
    "path": "homeassistant/components/netatmo/const.py"
   },
@@ -3992,7 +3991,7 @@
    "domain": "netatmo",
    "integration": "Netatmo",
    "module": "homeassistant.components.netatmo.const",
-   "line": 107,
+   "line": 96,
    "constant": "EVENT_TYPE_CANCEL_SET_POINT",
    "path": "homeassistant/components/netatmo/const.py"
   },
@@ -4004,7 +4003,7 @@
    "domain": "hdmi_cec",
    "integration": "HDMI-CEC",
    "module": "homeassistant.components.hdmi_cec",
-   "line": 52,
+   "line": 36,
    "constant": "EVENT_CEC_COMMAND_RECEIVED",
    "path": "homeassistant/components/hdmi_cec/__init__.py"
   },
@@ -4016,7 +4015,7 @@
    "domain": "hdmi_cec",
    "integration": "HDMI-CEC",
    "module": "homeassistant.components.hdmi_cec",
-   "line": 53,
+   "line": 37,
    "constant": "EVENT_CEC_KEYPRESS_RECEIVED",
    "path": "homeassistant/components/hdmi_cec/__init__.py"
   },
@@ -4153,18 +4152,6 @@
    "path": "homeassistant/components/calendar/const.py"
   },
   {
-   "event_type": "end_date",
-   "kind": "unknown",
-   "certain": false,
-   "evidence": [],
-   "domain": "google",
-   "integration": "Google Calendar",
-   "module": "homeassistant.components.google.const",
-   "line": 40,
-   "constant": "EVENT_END_DATE",
-   "path": "homeassistant/components/google/const.py"
-  },
-  {
    "event_type": "end_date_time",
    "kind": "unknown",
    "certain": false,
@@ -4175,18 +4162,6 @@
    "line": 73,
    "constant": "EVENT_END_DATETIME",
    "path": "homeassistant/components/calendar/const.py"
-  },
-  {
-   "event_type": "end_date_time",
-   "kind": "unknown",
-   "certain": false,
-   "evidence": [],
-   "domain": "google",
-   "integration": "Google Calendar",
-   "module": "homeassistant.components.google.const",
-   "line": 41,
-   "constant": "EVENT_END_DATETIME",
-   "path": "homeassistant/components/google/const.py"
   },
   {
    "event_type": "event_class",
@@ -4268,7 +4243,7 @@
    "domain": "google",
    "integration": "Google Calendar",
    "module": "homeassistant.components.google.const",
-   "line": 49,
+   "line": 41,
    "constant": "EVENT_TYPES_CONF",
    "path": "homeassistant/components/google/const.py"
   },
@@ -4328,7 +4303,7 @@
    "domain": "hassio",
    "integration": "Home Assistant Supervisor",
    "module": "homeassistant.components.hassio.const",
-   "line": 91,
+   "line": 87,
    "constant": "EVENT_HEALTH_CHANGED",
    "path": "homeassistant/components/hassio/const.py"
   },
@@ -4364,7 +4339,7 @@
    "domain": "hassio",
    "integration": "Home Assistant Supervisor",
    "module": "homeassistant.components.hassio.const",
-   "line": 93,
+   "line": 89,
    "constant": "EVENT_ISSUE_CHANGED",
    "path": "homeassistant/components/hassio/const.py"
   },
@@ -4376,7 +4351,7 @@
    "domain": "hassio",
    "integration": "Home Assistant Supervisor",
    "module": "homeassistant.components.hassio.const",
-   "line": 94,
+   "line": 90,
    "constant": "EVENT_ISSUE_REMOVED",
    "path": "homeassistant/components/hassio/const.py"
   },
@@ -4388,7 +4363,7 @@
    "domain": "netatmo",
    "integration": "Netatmo",
    "module": "homeassistant.components.netatmo.const",
-   "line": 119,
+   "line": 108,
    "constant": "EVENT_TYPE_LIGHT_MODE",
    "path": "homeassistant/components/netatmo/const.py"
   },
@@ -4423,7 +4398,7 @@
    "domain": "netatmo",
    "integration": "Netatmo",
    "module": "homeassistant.components.netatmo.const",
-   "line": 128,
+   "line": 117,
    "constant": "EVENT_TYPE_MODULE_CONNECT",
    "path": "homeassistant/components/netatmo/const.py"
   },
@@ -4435,7 +4410,7 @@
    "domain": "netatmo",
    "integration": "Netatmo",
    "module": "homeassistant.components.netatmo.const",
-   "line": 129,
+   "line": 118,
    "constant": "EVENT_TYPE_MODULE_DISCONNECT",
    "path": "homeassistant/components/netatmo/const.py"
   },
@@ -4471,7 +4446,7 @@
    "domain": "netatmo",
    "integration": "Netatmo",
    "module": "homeassistant.components.netatmo.const",
-   "line": 117,
+   "line": 106,
    "constant": "EVENT_TYPE_PERSON_AWAY",
    "path": "homeassistant/components/netatmo/const.py"
   },
@@ -4507,7 +4482,7 @@
    "domain": "netatmo",
    "integration": "Netatmo",
    "module": "homeassistant.components.netatmo.const",
-   "line": 109,
+   "line": 98,
    "constant": "EVENT_TYPE_SET_POINT",
    "path": "homeassistant/components/netatmo/const.py"
   },
@@ -4524,18 +4499,6 @@
    "path": "homeassistant/components/calendar/const.py"
   },
   {
-   "event_type": "start_date",
-   "kind": "unknown",
-   "certain": false,
-   "evidence": [],
-   "domain": "google",
-   "integration": "Google Calendar",
-   "module": "homeassistant.components.google.const",
-   "line": 46,
-   "constant": "EVENT_START_DATE",
-   "path": "homeassistant/components/google/const.py"
-  },
-  {
    "event_type": "start_date_time",
    "kind": "unknown",
    "certain": false,
@@ -4548,18 +4511,6 @@
    "path": "homeassistant/components/calendar/const.py"
   },
   {
-   "event_type": "start_date_time",
-   "kind": "unknown",
-   "certain": false,
-   "evidence": [],
-   "domain": "google",
-   "integration": "Google Calendar",
-   "module": "homeassistant.components.google.const",
-   "line": 47,
-   "constant": "EVENT_START_DATETIME",
-   "path": "homeassistant/components/google/const.py"
-  },
-  {
    "event_type": "store_reloaded",
    "kind": "unknown",
    "certain": false,
@@ -4567,7 +4518,7 @@
    "domain": "hassio",
    "integration": "Home Assistant Supervisor",
    "module": "homeassistant.components.hassio.const",
-   "line": 96,
+   "line": 92,
    "constant": "EVENT_STORE_RELOADED",
    "path": "homeassistant/components/hassio/const.py"
   },
@@ -4579,7 +4530,7 @@
    "domain": "hassio",
    "integration": "Home Assistant Supervisor",
    "module": "homeassistant.components.hassio.const",
-   "line": 89,
+   "line": 85,
    "constant": "EVENT_SUPERVISOR_EVENT",
    "path": "homeassistant/components/hassio/const.py"
   },
@@ -4591,7 +4542,7 @@
    "domain": "hassio",
    "integration": "Home Assistant Supervisor",
    "module": "homeassistant.components.hassio.const",
-   "line": 90,
+   "line": 86,
    "constant": "EVENT_SUPERVISOR_UPDATE",
    "path": "homeassistant/components/hassio/const.py"
   },
@@ -4603,7 +4554,7 @@
    "domain": "hassio",
    "integration": "Home Assistant Supervisor",
    "module": "homeassistant.components.hassio.const",
-   "line": 92,
+   "line": 88,
    "constant": "EVENT_SUPPORTED_CHANGED",
    "path": "homeassistant/components/hassio/const.py"
   },
@@ -4615,7 +4566,7 @@
    "domain": "netatmo",
    "integration": "Netatmo",
    "module": "homeassistant.components.netatmo.const",
-   "line": 122,
+   "line": 111,
    "constant": "EVENT_TYPE_TAG_BIG_MOVE",
    "path": "homeassistant/components/netatmo/const.py"
   },
@@ -4627,7 +4578,7 @@
    "domain": "netatmo",
    "integration": "Netatmo",
    "module": "homeassistant.components.netatmo.const",
-   "line": 123,
+   "line": 112,
    "constant": "EVENT_TYPE_TAG_OPEN",
    "path": "homeassistant/components/netatmo/const.py"
   },
@@ -4639,7 +4590,7 @@
    "domain": "netatmo",
    "integration": "Netatmo",
    "module": "homeassistant.components.netatmo.const",
-   "line": 124,
+   "line": 113,
    "constant": "EVENT_TYPE_TAG_SMALL_MOVE",
    "path": "homeassistant/components/netatmo/const.py"
   },
@@ -4663,7 +4614,7 @@
    "domain": "netatmo",
    "integration": "Netatmo",
    "module": "homeassistant.components.netatmo.const",
-   "line": 110,
+   "line": 99,
    "constant": "EVENT_TYPE_THERM_MODE",
    "path": "homeassistant/components/netatmo/const.py"
   }
