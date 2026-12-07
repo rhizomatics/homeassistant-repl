@@ -5,6 +5,7 @@ Deliberately free of Home Assistant imports so it can be tested standalone.
 
 from __future__ import annotations
 
+import annotationlib
 import ast
 import asyncio
 import builtins
@@ -836,16 +837,63 @@ def _class_summary(thing: Any, *, color: bool, width: int) -> str:
             sig = _format_signature(getattr(cls, name), drop_self=True)
             parts.append(_signature_line(f"  {name}{sig}", color=color, width=width))
     property_names = sorted(
-        name for name in dir(cls) if not name.startswith("_") and isinstance(getattr(cls, name, None), property)
+        name for name in dir(cls) if not name.startswith("_") and _is_property(inspect.getattr_static(cls, name, None))
     )
     if property_names:
         parts += ["", _styled("Properties:", "1;4", color=color)]
         for name in property_names:
-            doc = inspect.getdoc(getattr(cls, name))
+            doc = inspect.getdoc(inspect.getattr_static(cls, name))
             summary = doc.strip().splitlines()[0] if doc else ""
             line = f"  {name}" + (f" - {summary}" if summary else "")
             parts.append(textwrap.fill(line, width=max(width, 20), subsequent_indent="      "))
+    attributes = _attribute_types(thing, cls, skip={*method_names, *property_names})
+    if attributes:
+        parts += ["", _styled("Attributes:", "1;4", color=color)]
+        for name in sorted(attributes):
+            parts.append(_signature_line(f"  {name}: {attributes[name]}", color=color, width=width))
     return "\n".join(parts)
+
+
+def _is_property(obj: Any) -> bool:
+    # cached_property - functools's, and propcache's that Home Assistant uses
+    # for the likes of hass.is_running and Entity.unique_id - reads like a
+    # property, but isn't one.
+    if isinstance(obj, property):
+        return True
+    return type(obj).__name__ == "cached_property" and inspect.isfunction(getattr(obj, "func", None))
+
+
+def _attribute_types(thing: Any, cls: type, *, skip: set[str]) -> dict[str, str]:
+    """Public attributes, by name, with their type. Most of an object's useful
+    state - hass.states, hass.services, hass.config, hass.bus - is set in
+    __init__ and so isn't on the class for dir(cls) to find: these come from
+    the class's annotations, and for an instance its __dict__ and __slots__ too.
+    An annotation is preferred, being what the attribute is declared to hold;
+    otherwise the type of what it holds now.
+    """
+    found: dict[str, str] = {}
+    for klass in reversed(cls.__mro__):
+        try:
+            annotations = annotationlib.get_annotations(klass, format=annotationlib.Format.STRING)
+        except Exception:  # noqa: BLE001 - a class's __annotate__ can raise anything
+            annotations = {}
+        for name, annotation in annotations.items():
+            if not name.startswith("_") and name not in skip:
+                found[name] = _DOTTED_NAME.sub(r"\1", str(annotation))
+    if inspect.isclass(thing):
+        return found
+    instance_dict = getattr(thing, "__dict__", None)
+    values = dict(instance_dict) if isinstance(instance_dict, dict) else {}
+    for name in dir(cls):
+        if inspect.ismemberdescriptor(inspect.getattr_static(cls, name, None)):
+            try:
+                values[name] = getattr(thing, name)  # a slot: reading one runs no code
+            except AttributeError:
+                pass  # an empty slot
+    for name, value in values.items():
+        if isinstance(name, str) and not name.startswith("_") and name not in skip and name not in found:
+            found[name] = type(value).__qualname__
+    return found
 
 
 def _is_plain_method(obj: Any) -> bool:
