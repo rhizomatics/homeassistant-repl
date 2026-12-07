@@ -14,7 +14,7 @@
   - See [Watching Who Uses It](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/#watching-who-uses-it)
 
 ## 🐛 Fixes
-- *Last command*'s `command` attribute is now `command_type`, since it holds the type of command (`exec`, `sql`, `cancel`, `reset` or `stop`) rather than the code run. An automation reading `command` needs changing. The last command kept from 1.2.0 still carries over a restart. Diagnostics say `command_type` too, in place of `kind`
+- *Last command*'s `command` attribute is now `command_type`, since it holds the type of command (`exec`, `sql`, `cancel`, `reset` or `stop`) rather than the code run. 
 
 # 1.2.0
 
