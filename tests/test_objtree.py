@@ -80,7 +80,10 @@ async def test_mode_api_returns_dict_shaped_entity(obj: ObjTree):
 async def test_mode_api_gives_no_name_for_an_undefined_one(obj: ObjTree, monkeypatch: pytest.MonkeyPatch):
     # An entity named by its device or translation, rather than its own name,
     # has Home Assistant's Undefined sentinel there - /api/states has none.
-    undefined = vars(ha_typing)["Undefined"]  # not UNDEFINED, which warns
+    # Undefined from 2026.12, UNDEFINED before - read from vars() so the
+    # deprecated alias, which warns from 2026.12, isn't touched there.
+    names = vars(ha_typing)
+    undefined = names["Undefined"] if "Undefined" in names else names["UNDEFINED"]
     monkeypatch.setattr(MockEntity, "name", property(lambda self: undefined))
     obj.mode("api")
     entity = obj["sensor.test_one"]
