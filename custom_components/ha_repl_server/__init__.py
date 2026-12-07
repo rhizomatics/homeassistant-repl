@@ -16,6 +16,8 @@ from homeassistant.config_entries import SOURCE_IMPORT, ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.helpers.typing import ConfigType
@@ -100,6 +102,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: HaReplConfigEntry) -> bo
     bindings: dict[str, Any] = {"obj": ObjTree(hass)}
     if entry.options.get("expose_hass", True):
         bindings["hass"] = hass
+        # The registries most code starts from, without the import and
+        # async_get() each time. With `hass`, since they can change what's
+        # registered as freely as it can.
+        bindings["ent_reg"] = er.async_get(hass)
+        bindings["dev_reg"] = dr.async_get(hass)
     # sql isn't a session binding: the client's own `sql` object fetches
     # Arrow data through ha_repl_server/sql, which checks this feature.
     features: set[str] = set()

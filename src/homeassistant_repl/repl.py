@@ -49,7 +49,9 @@ from .sql import SqlResult, SqlRow, SqlTool
 HISTORY = Path.home() / ".ha_repl_history"
 
 # Names that only ever exist on the Home Assistant side.
-REMOTE_ONLY = frozenset({"hass", "obj"})
+# What Home Assistant binds in its sessions: the entity and device registries
+# with `hass`.
+REMOTE_ONLY = frozenset({"hass", "obj", "ent_reg", "dev_reg"})
 
 # Local values bigger than this (as source text) aren't copied to the server.
 _MAX_SHIPPED_CHARS = 100_000

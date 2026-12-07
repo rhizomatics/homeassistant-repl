@@ -35,8 +35,9 @@ The live shell is an ordinary Python session on your own machine. Import whateve
 | `sql` | Local. Sends the query to Home Assistant, downloads the result as Arrow data, and gives you a local result object - see [SQL Access](../sql.md) |
 | `hass_api` | Local. A REST API client |
 | `hass`, `obj` | Inside Home Assistant |
+| `ent_reg`, `dev_reg` | Inside Home Assistant: the entity and device registries, without `er.async_get(hass)` each time. There when `hass` is |
 
-Since `hass` and `obj` only exist inside Home Assistant, any statement that uses one of them is sent there and run there, with its result sent back to be displayed. A variable assigned by such a statement stays there too, and later statements that use it follow it:
+Since `hass`, `obj`, `ent_reg` and `dev_reg` only exist inside Home Assistant, any statement that uses one of them is sent there and run there, with its result sent back to be displayed. A variable assigned by such a statement stays there too, and later statements that use it follow it:
 
 ```python
 >>> import polars as pl                      # local
@@ -95,7 +96,7 @@ It works on local objects as well, such as a `sql` result or something of your o
 
 ## Getting The Shell's Names Back
 
-`hass`, `obj`, `sql`, `hass_api`, `show`, `help`, `MODE` and `SERVER` are ordinary names, so assigning to one replaces it for the rest of the session - `obj = 5`, or a `for sql in queries:` loop. `rebind()` puts them all back, and runs the [plugins](../configuration/plugins.md) again.
+`hass`, `obj`, `ent_reg`, `dev_reg`, `sql`, `hass_api`, `show`, `help`, `MODE` and `SERVER` are ordinary names, so assigning to one replaces it for the rest of the session - `obj = 5`, or a `for sql in queries:` loop. `rebind()` puts them all back, and runs the [plugins](../configuration/plugins.md) again.
 
 ```python
 >>> obj = hass.states.get("sun.sun")    # `obj` is now a local variable
