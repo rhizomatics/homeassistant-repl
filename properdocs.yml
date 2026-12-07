@@ -78,6 +78,23 @@ plugins:
   - pagetree
   - meta-descriptions
   - tags
+  # Moved pages keep their old addresses, linked from earlier releases' READMEs and changelogs
+  - redirects:
+      redirect_maps:
+        alternative_integration.md: configuration/alternative_integration.md
+        debug_console.md: usage/debug_console.md
+        developer/design/debug_console.md: usage/debug_console.md
+        developer/design/design_principles.md: developer/design_principles.md
+        developer/design/index.md: developer/index.md
+        developer/design/roadmap.md: help/roadmap.md
+        developer/design/rfcs/index.md: developer/rfcs/index.md
+        developer/design/rfcs/0001-persistent-config.md: developer/rfcs/0001-persistent-config.md
+        developer/design/rfcs/0002-auto-completed.md: developer/rfcs/0002-auto-completed.md
+        developer/design/rfcs/0003-event-assistance.md: developer/rfcs/0003-event-assistance.md
+        exec_mode.md: modes/exec_mode.md
+        live_mode.md: modes/live_mode.md
+        obj_tree.md: usage/obj_tree.md
+        privacy.md: help/privacy.md
   - htmlproofer:
       skip_downloads: True
       validate_external_urls: !ENV [HTMLPROOFER_EXT_URLS, False]

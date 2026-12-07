@@ -83,6 +83,7 @@ docs=[
     "mkdocs-git-revision-date-localized-plugin",
     "mkdocs-htmlproofer-plugin",
     "mkdocs-llmstxt>=0.5.0,<0.6.0",
+    "mkdocs-redirects>=1.2.3,<2.0.0",
 ]
 
 [build-system]
