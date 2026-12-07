@@ -4,7 +4,7 @@
     For live mode, generally the client and server component have to be on the same version. Different versions *might* work
     with each other for point releases
 
-# 1.0.4
+# 1.1.0
 
 ## ✨ Enhancements
 - `ent_reg` and `dev_reg`, the entity and device registries, are there in live and exec sessions alongside `hass`, without `er.async_get(hass)` each time. Like `hass`, they're there only while the integration's "Expose `hass`" option is on, and a statement using them runs inside Home Assistant
