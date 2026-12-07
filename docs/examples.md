@@ -69,7 +69,7 @@ hass_api.get_domain("switch").services.keys()
 ## Live Mode
 
 !!! note
-    These examples need the [Live Server](modes/live_mode.md#install-local-home-assistant-with-the-live-server) Marketplace component installed on a Home Assistant server.
+    These examples need the [Live Server](usage/modes/live_mode.md#install-local-home-assistant-with-the-live-server) Marketplace component installed on a Home Assistant server.
 
 ### `hass` object
 
@@ -121,7 +121,7 @@ sql("select count(*) from statistics").show()
 
 #### Joins
 
-Get the event data when dumping events. The [`event_history` virtual table](./sql.md#virtual-tables) already has the textual event type, and is joined here like any table.
+Get the event data when dumping events. The [`event_history` virtual table](./usage/sql.md#virtual-tables) already has the textual event type, and is joined here like any table.
 
 ```python
 sql("select * from event_history e inner join event_data d on d.data_id=e.data_id").show()
@@ -129,7 +129,7 @@ sql("select * from event_history e inner join event_data d on d.data_id=e.data_i
 
 #### Long term statistics for an entity
 
-The [`statistics_history` virtual table](./sql.md#virtual-tables) has an hourly row for each statistic, kept after state history has been purged.
+The [`statistics_history` virtual table](./usage/sql.md#virtual-tables) has an hourly row for each statistic, kept after state history has been purged.
 
 ```python
 sql("""
@@ -142,8 +142,8 @@ sql("""
 
 #### State history for an entity
 
-- `states` has no entity id of its own, so this uses the [`state_history` virtual table](./sql.md#virtual-tables), which adds it
-- Times are seconds since the epoch, in the `_ts` columns, so the cutoff is worked out in Python. In the result they are [datetimes](./sql.md#column-values)
+- `states` has no entity id of its own, so this uses the [`state_history` virtual table](./usage/sql.md#virtual-tables), which adds it
+- Times are seconds since the epoch, in the `_ts` columns, so the cutoff is worked out in Python. In the result they are [datetimes](./usage/sql.md#column-values)
 
 ```python
 import time
@@ -161,7 +161,7 @@ sql(f"""
 
 This uses a `HAVING` query to filter the aggregate values.
 
-It also writes out the join of `states` to `states_meta` that gets each state's entity id, to show what the [`state_history` virtual table](./sql.md#virtual-tables) stands for. The other examples here use a virtual table instead.
+It also writes out the join of `states` to `states_meta` that gets each state's entity id, to show what the [`state_history` virtual table](./usage/sql.md#virtual-tables) stands for. The other examples here use a virtual table instead.
 
 ```python
 sql("""

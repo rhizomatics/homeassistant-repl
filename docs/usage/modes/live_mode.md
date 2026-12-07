@@ -9,11 +9,11 @@ Live mode is the most powerful, flexible and dangerous way to play around with H
 
 ## Pre-requisites
 
-See [Live Mode Server Install](../configuration/server_install.md)
+See [Live Mode Server Install](../../configuration/server_install.md)
 
 ## Using the Live REPL
 
-![Marketplace Component Direct Access](../assets/screenshots/hacs_comp_live.png)
+![Marketplace Component Direct Access](../../assets/screenshots/hacs_comp_live.png)
 
 Run `ha-repl` with the `live` argument
 
@@ -101,7 +101,7 @@ It works on local objects as well, such as a `sql` result or something of your o
 
 ## Getting The Shell's Names Back
 
-`hass`, `obj`, `ent_reg`, `dev_reg`, `sql`, `hass_api`, `show`, `help`, `MODE` and `SERVER` are ordinary names, so assigning to one replaces it for the rest of the session - `obj = 5`, or a `for sql in queries:` loop. `rebind()` puts them all back, and runs the [plugins](../configuration/plugins.md) again.
+`hass`, `obj`, `ent_reg`, `dev_reg`, `sql`, `hass_api`, `show`, `help`, `MODE` and `SERVER` are ordinary names, so assigning to one replaces it for the rest of the session - `obj = 5`, or a `for sql in queries:` loop. `rebind()` puts them all back, and runs the [plugins](../../configuration/plugins.md) again.
 
 ```python
 >>> obj = hass.states.get("sun.sun")    # `obj` is now a local variable
@@ -176,7 +176,7 @@ Ctrl-C while something runs stops it, and leaves the shell and everything in it 
 - Local code is stopped straight away if it's waiting on something. Code stuck in a blocking call, such as `time.sleep()`, needs a second Ctrl-C
 - Code inside Home Assistant blocking its event loop can't be stopped by anything, Ctrl-C included - `await` asynchronous calls, and run blocking ones with `await hass.async_add_executor_job(...)`
 
-Home Assistant itself has a [Stop button](../configuration/server_install.md#stopping-code-and-the-log) too, for when the shell that started something has gone.
+Home Assistant itself has a [Stop button](../../configuration/server_install.md#stopping-code-and-the-log) too, for when the shell that started something has gone.
 
 ## Lost Connections
 

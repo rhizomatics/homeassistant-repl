@@ -39,7 +39,7 @@ Editor style completion would close that loop, but an editor's language server c
 
 ### Two namespaces, one routing rule
 
-Live mode runs each statement on one side or the other ([What Runs Where](../../modes/live_mode.md#what-runs-where)): a statement that reads `hass`, `obj`, or a variable an earlier server-side statement left behind is sent to Home Assistant, and everything else runs locally (`LiveSession._next_chunk` in `repl.py`).
+Live mode runs each statement on one side or the other ([What Runs Where](../../usage/modes/live_mode.md#what-runs-where)): a statement that reads `hass`, `obj`, or a variable an earlier server-side statement left behind is sent to Home Assistant, and everything else runs locally (`LiveSession._next_chunk` in `repl.py`).
 
 Completion follows exactly the same rule, applied to the statement the cursor is in:
 

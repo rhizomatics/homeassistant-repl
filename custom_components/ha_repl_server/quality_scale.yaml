@@ -162,7 +162,7 @@ rules:
     comment: No devices.
   docs-supported-functions:
     status: done
-    comment: docs/modes/ and docs/obj_tree.md, docs/sql.md.
+    comment: docs/usage/modes/ and docs/usage/obj_tree.md, docs/usage/sql.md.
   docs-troubleshooting:
     status: done
     comment: |

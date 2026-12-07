@@ -63,7 +63,7 @@ The Live Server now reaches **Platinum**, the top level of Home Assistant's [Int
 # 0.16.0
 
 ## ✨ Enhancements
-- A lost connection to Home Assistant is made again automatically, in live and API modes - after the shell was left idle behind a proxy, or Home Assistant restarted. See [Lost Connections](https://homeassistant-repl.rhizomatics.org.uk/modes/live_mode/#lost-connections)
+- A lost connection to Home Assistant is made again automatically, in live and API modes - after the shell was left idle behind a proxy, or Home Assistant restarted. See [Lost Connections](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/#lost-connections)
     - Commands that only read, such as `sql(...)`, are asked again on the new connection, so they just work
     - Code for inside Home Assistant is never sent twice: after a quiet spell the connection is checked before the code goes. If it's lost while the code runs, the shell says it may or may not have finished
     - Live mode says which session variables have gone, if Home Assistant restarted meanwhile

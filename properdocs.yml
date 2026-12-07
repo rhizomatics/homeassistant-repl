@@ -55,8 +55,6 @@ hooks:
   - docs_hooks/blended_examples.py
   # the event catalogue page and its downloads, from dev/events/events.json
   - docs_hooks/event_catalogue.py
-  # groups some top-level pages under one tab, keeping their URLs
-  - docs_hooks/nav_groups.py
   # shared by every docs site, from hq (policies/docs_toolchain.md): child pills, external link icons
   - docs_hooks/child_pills.py
   - docs_hooks/external_links.py
@@ -91,10 +89,15 @@ plugins:
         developer/design/rfcs/0001-persistent-config.md: developer/rfcs/0001-persistent-config.md
         developer/design/rfcs/0002-auto-completed.md: developer/rfcs/0002-auto-completed.md
         developer/design/rfcs/0003-event-assistance.md: developer/rfcs/0003-event-assistance.md
-        exec_mode.md: modes/exec_mode.md
-        live_mode.md: modes/live_mode.md
+        exec_mode.md: usage/modes/exec_mode.md
+        live_mode.md: usage/modes/live_mode.md
+        modes/api_mode.md: usage/modes/api_mode.md
+        modes/exec_mode.md: usage/modes/exec_mode.md
+        modes/index.md: usage/modes/index.md
+        modes/live_mode.md: usage/modes/live_mode.md
         obj_tree.md: usage/obj_tree.md
         privacy.md: help/privacy.md
+        sql.md: usage/sql.md
   - htmlproofer:
       skip_downloads: True
       validate_external_urls: !ENV [HTMLPROOFER_EXT_URLS, False]
@@ -114,11 +117,12 @@ plugins:
       sections:
         Start here:
           - index.md: Overview of what Home Assistant REPL does, api vs live mode, and getting started
-          - modes/exec_mode.md: Running one-shot snippets with `ha-repl exec` - options, JSON output, exit codes, sessions and tips for coding agents
+          - usage/modes/exec_mode.md: Running one-shot snippets with `ha-repl exec` - options, JSON output, exit codes, sessions and tips for coding agents
+          - usage/agents.md: Giving a coding agent `ha-repl` - developing a Marketplace integration against a development instance, debugging your own Home Assistant, and keeping a production token on a lease with fnox and mise
         Reference:
-          - modes/live_mode.md: Installing the server component, the live shell, and which statements run locally or inside Home Assistant
+          - usage/modes/live_mode.md: Installing the server component, the live shell, and which statements run locally or inside Home Assistant
           - usage/obj_tree.md: The `obj` object tree - path and entity id lookup, `find()` filters and `show()`
-          - sql.md: The `sql` object for querying the Recorder database, and its result and table objects
+          - usage/sql.md: The `sql` object for querying the Recorder database, and its result and table objects
           - usage/debug_console.md: How `ha-repl` compares with Home Assistant 2026.11's own browser Debug console, which suits what, and using `obj`, the registries, help and source links inside it
           - configuration/fnox.md: Keeping the Home Assistant token and URL in fnox, for people and for coding agents with no terminal
           - configuration/alternative_integration.md: Using `homeassistant_repl.connect()` from plain Python, ipython or Marimo instead of the shell

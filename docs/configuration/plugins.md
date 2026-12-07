@@ -36,7 +36,7 @@ The interactive banner lists the files that were loaded. `--no-plugins` skips th
 
 A file is run as though its contents had been typed at the prompt, one statement at a time:
 
-- In live mode the usual [What Runs Where](../modes/live_mode.md#what-runs-where) rules apply to each statement. `stale` above uses `hass`, so it is defined inside Home Assistant. The `import` is local, and is repeated there because `stale` needs it.
+- In live mode the usual [What Runs Where](../usage/modes/live_mode.md#what-runs-where) rules apply to each statement. `stale` above uses `hass`, so it is defined inside Home Assistant. The `import` is local, and is repeated there because `stale` needs it.
 - In `api` mode there is no `hass`. Defining `stale` works, since the name is only looked up when it is called, but the `sensors` line fails.
 - A statement that fails is reported as a warning, naming the file and line. The rest of the file and the remaining files still run, so a session always starts.
 - Nothing is echoed. The value of a bare expression is discarded, and anything a file prints goes to standard error.
@@ -104,7 +104,7 @@ The checker needs to find the package, so add `homeassistant-repl` to the develo
 
 ## In Exec Mode
 
-Plugins are also run by [`ha-repl exec`](../modes/exec_mode.md), so a snippet and an agent see the same names as the interactive shell. Warnings go to standard error, so standard output, and the JSON object from `--json`, hold only the snippet's own result. Each statement that uses `hass` is a round trip to Home Assistant on every call, so keep those few, put them under `if MODE != "exec":`, or use `--no-plugins` where speed matters.
+Plugins are also run by [`ha-repl exec`](../usage/modes/exec_mode.md), so a snippet and an agent see the same names as the interactive shell. Warnings go to standard error, so standard output, and the JSON object from `--json`, hold only the snippet's own result. Each statement that uses `hass` is a round trip to Home Assistant on every call, so keep those few, put them under `if MODE != "exec":`, or use `--no-plugins` where speed matters.
 
 ## Examples
 
