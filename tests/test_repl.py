@@ -97,6 +97,16 @@ async def test_command_using_hass_or_obj_runs_on_the_server():
     assert client.executed == ['hass.states.get("sun.sun")', 'obj["/sun"]']
 
 
+async def test_command_using_the_registries_runs_on_the_server():
+    client = FakeClient()
+    live = _live(client)
+
+    await live.run('ent_reg.async_get("sun.sun")')
+    await live.run("len(dev_reg.devices)")
+
+    assert client.executed == ['ent_reg.async_get("sun.sun")', "len(dev_reg.devices)"]
+
+
 async def test_variable_left_on_the_server_routes_later_commands_there():
     client = FakeClient()
     live = _live(client)

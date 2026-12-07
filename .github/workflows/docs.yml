@@ -1,5 +1,5 @@
 # Publishes the coverage and test badges, and the documentation site, from main. Kept apart from
-# python-package.yml, so CI, and release.yml which runs it on a tag, have a read-only token. Runs the tests once
+# ci.yml, so CI, and release.yml which runs it on a tag, have a read-only token. Runs the tests once
 # more for the badge figures and the HTML coverage report, so docs are only published from code that passes.
 # The token is given to just the two steps that push, never left in the checkout.
 

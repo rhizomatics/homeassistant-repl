@@ -4,14 +4,18 @@
     For live mode, generally the client and server component have to be on the same version. Different versions *might* work
     with each other for point releases
 
-# 1.0.4
+# 1.1.0
 
 ## ✨ Enhancements
+- `ent_reg` and `dev_reg`, the entity and device registries, are there in live and exec sessions alongside `hass`, without `er.async_get(hass)` each time. Like `hass`, they're there only while the integration's "Expose `hass`" option is on, and a statement using them runs inside Home Assistant
 - `help(hass)` and `hass?` list attributes as well as methods: `hass.states`, `hass.services`, `hass.config`, `hass.bus` and the rest of what an object is given in `__init__` or declares, each with its type. Cached properties, such as `hass.is_running` or an entity's `unique_id`, are listed under Properties
 - `obj.find()` takes an entity id or action name: `obj.find("todo.shopping_list")`, `obj.find("sensor.barn")` for every sensor starting with `barn`, `obj.find("mqtt.publish")`. Any pattern without a `/` is matched against entity ids and action names as well as paths. Before, the `.` made it a regular expression matched only against paths, which start with `/`, so it found nothing
 - Completion reads a cached property's value once it has one, both functools's and propcache's (`cached_property`, and `under_cached_property` used all over Home Assistant), so it completes from the value's real class. Before it's worked out, it's followed by its return annotation, like a property. Nothing is run either way ([#50](https://github.com/rhizomatics/homeassistant-repl/issues/50))
 - In live mode, a string in a statement that runs locally, such as a `hass_api` call, completes entity ids, domains, actions and config entry ids from Home Assistant ([#50](https://github.com/rhizomatics/homeassistant-repl/issues/50))
 - Client and server both change: update both
+
+## 📝 Other changes
+- No more deprecation warning about `UNDEFINED` from Home Assistant 2026.12 on, when the integration loads. Home Assistant removes that alias in 2027.12. Earlier versions still work
 
 # 1.0.3
 

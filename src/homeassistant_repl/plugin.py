@@ -19,17 +19,23 @@ from typing import TYPE_CHECKING, Any, Literal
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
+    from homeassistant.helpers.device_registry import DeviceRegistry
+    from homeassistant.helpers.entity_registry import EntityRegistry
     from homeassistant_api import AsyncClient
 
     from .sql import SqlTool
 
-__all__ = ["MODE", "SERVER", "hass", "hass_api", "obj", "rebind", "show", "sql"]
+__all__ = ["MODE", "SERVER", "dev_reg", "ent_reg", "hass", "hass_api", "obj", "rebind", "show", "sql"]
 
 MODE: Literal["live", "exec", "api"]
 SERVER: str | None  # the configured server's name, None if connected by URL
 
 # live and exec only - a statement using it runs inside Home Assistant
 hass: HomeAssistant
+
+# live and exec only, alongside `hass`: er.async_get(hass) and dr.async_get(hass)
+ent_reg: EntityRegistry
+dev_reg: DeviceRegistry
 
 # The server's own tree in live and exec, ApiObjTree in api - alike, not identical.
 obj: Any

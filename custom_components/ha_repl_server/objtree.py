@@ -90,7 +90,6 @@ from homeassistant.helpers.translation import (
     async_get_cached_translations,
     async_get_translations,
 )
-from homeassistant.helpers.typing import UNDEFINED
 from homeassistant.util import dt as dt_util
 
 from .paths import parse_path
@@ -719,9 +718,11 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
             object_id=object_id,
             # Mirrors what /api/states actually publishes: both come back as
             # plain strings there, not the live property's broader type
-            # (state: StateType, name: str | UndefinedType | None).
+            # (state: StateType, name: str | Undefined | None) - Undefined
+            # told apart as not a str, so neither the sentinel nor its
+            # deprecated alias UNDEFINED, renamed in 2026.12, is imported.
             state=None if entity.state is None else str(entity.state),
-            name=None if name is UNDEFINED else name,
+            name=name if isinstance(name, str) else None,
             state_attributes=dict(entity.state_attributes or {}),
             area_id=_entity_area_id(entry, devices),
             labels=frozenset(entry.labels),

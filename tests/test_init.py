@@ -19,6 +19,8 @@ from unittest.mock import patch
 
 import pytest
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.requirements import RequirementsNotFound
 
@@ -47,6 +49,8 @@ async def test_setup_and_unload_entry(recorder_mock, hass: HomeAssistant, enable
     manager = _loaded(hass)
     session = manager.get("default")
     assert session.globals_["hass"] is hass
+    assert session.globals_["ent_reg"] is er.async_get(hass)
+    assert session.globals_["dev_reg"] is dr.async_get(hass)
     assert isinstance(session.globals_["obj"], ObjTree)
     # sql is served by its own websocket command, never bound into sessions.
     assert "sql" not in session.globals_
@@ -69,7 +73,7 @@ async def test_setup_entry_respects_expose_hass_and_expose_sql_false(
     await hass.async_block_till_done()
 
     session = _loaded(hass).get("default")
-    assert "hass" not in session.globals_
+    assert not {"hass", "ent_reg", "dev_reg"} & set(session.globals_)
     assert not _loaded(hass).has_feature("sql")
     assert isinstance(session.globals_["obj"], ObjTree)
 

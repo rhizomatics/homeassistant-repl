@@ -22,6 +22,7 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import label_registry as lr
+from homeassistant.helpers import typing as ha_typing
 from homeassistant.helpers.service import async_set_service_schema
 from homeassistant.setup import async_setup_component
 
@@ -74,6 +75,17 @@ async def test_mode_api_returns_dict_shaped_entity(obj: ObjTree):
     assert entity.object_id == "test_one"
     assert entity.state == "42"
     assert entity.name == "Test One"
+
+
+async def test_mode_api_gives_no_name_for_an_undefined_one(obj: ObjTree, monkeypatch: pytest.MonkeyPatch):
+    # An entity named by its device or translation, rather than its own name,
+    # has Home Assistant's Undefined sentinel there - /api/states has none.
+    undefined = vars(ha_typing)["Undefined"]  # not UNDEFINED, which warns
+    monkeypatch.setattr(MockEntity, "name", property(lambda self: undefined))
+    obj.mode("api")
+    entity = obj["sensor.test_one"]
+    assert isinstance(entity, ApiEntity)
+    assert entity.name is None
 
 
 async def test_mode_persists_on_derived_subtree(obj: ObjTree):
