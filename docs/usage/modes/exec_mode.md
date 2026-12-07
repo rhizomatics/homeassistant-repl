@@ -1,6 +1,6 @@
 ---
 icon: material/robot-outline
-description: "Run one snippet of Python against Home Assistant and exit: for scripts, and for coding agents checking their ideas against a real instance."
+description: Mode for scripted access, ideal for use with Claude Code or other AI agents checking their ideas against a real instance."
 ---
 
 # Exec Mode
@@ -18,19 +18,19 @@ export HASS_SERVER=http://homeassistant.local:8123
 export HASS_TOKEN=<long lived access token>
 ```
 
-Both can also go in a `.env` file in the directory the agent runs from, or the server can be one named in a [`config.toml`](../configuration/client_configuration.md), where a repo's `.ha-repl/config.toml` can set the default for everything run in that repo. [Plugins](../configuration/plugins.md) are run before the snippet, so helpers defined there are available to the agent; `--no-plugins` skips them. Then tell the agent the command exists, for example in its project instructions:
+Both can also go in a `.env` file in the directory the agent runs from, or the server can be one named in a [`config.toml`](../../configuration/client_configuration.md), where a repo's `.ha-repl/config.toml` can set the default for everything run in that repo. [Plugins](../../configuration/plugins.md) are run before the snippet, so helpers defined there are available to the agent; `--no-plugins` skips them. Then tell the agent the command exists, for example in its project instructions:
 
 ```markdown
 Use `ha-repl --json exec '<python>'` to run Python against the development
 Home Assistant. `hass` is the live HomeAssistant object, `obj` the object tree,
-`sql("select ...")` queries the recorder. See [Exec Mode](https://homeassistant-repl.rhizomatics.org.uk/exec_mode/) documentation.
+`sql("select ...")` queries the recorder. See [Exec Mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/) documentation.
 ```
 
 ### Agent Skill
 
 The repo also ships an [Agent Skill](https://agentskills.io), [`plugin/skills/ha-repl`](https://github.com/rhizomatics/homeassistant-repl/tree/main/plugin/skills/ha-repl), which teaches an agent the command, its JSON output and the rules on this page, so you don't have to write the instructions yourself. Install it in the project where you develop your component.
 
-Everything an agent reads through `ha-repl`, personal data included, goes to its model provider: read [Privacy](../help/privacy.md) first.
+Everything an agent reads through `ha-repl`, personal data included, goes to its model provider: read [Privacy](../../help/privacy.md) first.
 
 For Claude Code, as a plugin:
 

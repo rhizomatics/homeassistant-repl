@@ -13,7 +13,7 @@ Its aimed to be as code compatible with `live`, so you can use `obj` code in eit
 
 The two special variables in `api` mode are:
 
-* `obj` - the [Object Tree](../usage/obj_tree.md) exposed as a dictionary object and common methods, with the source being the Home Assistant API. It has each integration's [actions](../usage/obj_tree.md#actions) as well as the entities, to look at or call
+* `obj` - the [Object Tree](../obj_tree.md) exposed as a dictionary object and common methods, with the source being the Home Assistant API. It has each integration's [actions](../obj_tree.md#actions) as well as the entities, to look at or call
 * `hass_api` - the Home Assistant web socket / REST API exposed using the [homeassistant-api](https://pypi.org/project/HomeAssistant-API/) library
 
 The objects returned by `obj` are of class `ApiEntity`, and combines the `Entity` class from Home Assistant, with `RegistryEntity` since things of common use are split across both.
@@ -119,7 +119,7 @@ for e in obj.find_names(".*light.*", domain="switch"):
 ```
 ### Getting The Built-ins Back
 
-`obj` and `hass_api` are ordinary names, as are `show`, `help`, `MODE` and `SERVER`, so assigning to one replaces it for the rest of the session - `obj = 5`, or a `for obj in things:` loop. `rebind()` puts them all back, and runs the [plugins](../configuration/plugins.md) again.
+`obj` and `hass_api` are ordinary names, as are `show`, `help`, `MODE` and `SERVER`, so assigning to one replaces it for the rest of the session - `obj = 5`, or a `for obj in things:` loop. `rebind()` puts them all back, and runs the [plugins](../../configuration/plugins.md) again.
 
 ```python
 >>> obj = obj["sensor.sun_next_rising"]    # `obj` is now that one entity

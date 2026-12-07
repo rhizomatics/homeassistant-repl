@@ -361,10 +361,10 @@ Each documentation page is available as Markdown:
 
 - Index of pages: <https://homeassistant-repl.rhizomatics.org.uk/llms.txt>
 - All pages in one file: <https://homeassistant-repl.rhizomatics.org.uk/llms-full.txt>
-- Exec mode: <https://homeassistant-repl.rhizomatics.org.uk/modes/exec_mode/index.md>
+- Exec mode: <https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/index.md>
 - What runs where, with worked examples of mixing local and Home Assistant code, and those that
-  are refused: <https://homeassistant-repl.rhizomatics.org.uk/modes/live_mode/index.md>
+  are refused: <https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/index.md>
 - Object tree: <https://homeassistant-repl.rhizomatics.org.uk/usage/obj_tree/index.md>
-- SQL access: <https://homeassistant-repl.rhizomatics.org.uk/sql/index.md>
+- SQL access: <https://homeassistant-repl.rhizomatics.org.uk/usage/sql/index.md>
 - Using the library from plain Python, ipython or Marimo:
   <https://homeassistant-repl.rhizomatics.org.uk/configuration/alternative_integration.md>

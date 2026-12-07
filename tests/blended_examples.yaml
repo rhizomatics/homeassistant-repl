@@ -2,7 +2,7 @@
 # in the live shell and `ha-repl exec`.
 #
 # Each one is run by tests/test_blended_examples.py, and shown in the docs
-# (docs/live_mode.md, by docs_hooks/blended_examples.py) - so adding an entry
+# (docs/usage/modes/live_mode.md, by docs_hooks/blended_examples.py) - so adding an entry
 # here adds both a test and a docs example.
 #
 #   title    heading in the docs
