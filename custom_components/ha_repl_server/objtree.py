@@ -122,6 +122,12 @@ def _as_set(value: str | list[str] | None) -> set[str]:
 _REGEX_METACHARS = frozenset(".^$*+?{}[]|()\\")
 
 
+def _matched(pattern: re.Pattern[str], path: str, name: str | None) -> bool:
+    """A find() pattern matches the path from its start or, given a `name`
+    (an entity id or action name, for a pattern with no "/"), that."""
+    return bool(pattern.match(path) or (name is not None and pattern.match(name)))
+
+
 def _require_str(value: Any, what: str = "path") -> str:
     """A clear TypeError at the boundary beats a confusing one from deep
     inside parse_path (e.g. passing an Entity instead of its path - an easy
@@ -804,7 +810,10 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
         against each candidate's full path instead, anchored at the start
         (so it behaves like a prefix match unless you anchor the end
         yourself with `$`). That trades the usual early narrowing for a scan
-        of this view's whole subtree, filtered by the pattern.
+        of this view's whole subtree, filtered by the pattern. A pattern with
+        no "/" in it can match an entity id or action name ("domain.service")
+        as well, the same way - so "sun.sun" finds that entity, and
+        "sensor.barn" every sensor whose id starts with it.
 
         `platform` matches the registry entry's platform (owning integration)
         directly; `domain` matches the HA domain (e.g. "light"), letting you
@@ -824,6 +833,7 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
         _require_str(path)
         scope = tuple(p for p in (self.integration, self.domain) if p is not None)
         pattern = None
+        by_id = "/" not in path  # a pattern for an entity id, not a path
         if path not in ("", "/") and _REGEX_METACHARS.intersection(path):
             pattern = re.compile(path)
             prefix = scope
@@ -865,7 +875,7 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
                 if entity is None:
                     continue
                 full_path = "/" + "/".join((entry.platform, dom, object_id)[len(scope) :])
-                if pattern is not None and not pattern.match(full_path):
+                if pattern is not None and not _matched(pattern, full_path, entry.entity_id if by_id else None):
                     continue
                 found_entity = self._to_api_entity(entry, dom, object_id, entity) if self._mode.api else entity
                 yield _Found(full_path, found_entity)
@@ -877,7 +887,8 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
                 if domains and ACTION not in domains:
                     continue
                 full_path = "/" + "/".join((action.domain, ACTION, action.service)[len(scope) :])
-                if pattern is not None and not pattern.match(full_path):
+                name = f"{action.domain}.{action.service}"
+                if pattern is not None and not _matched(pattern, full_path, name if by_id else None):
                     continue
                 yield _Found(full_path, action)
 

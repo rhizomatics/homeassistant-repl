@@ -65,7 +65,9 @@ In the example tree below, the objects and subtrees of objects can be accessed l
 
 Where the dictionary access gives a nested directory view of the object tree, `find` provides a flat iteration with no order guarantees, so its fast and simple and can be sorted the usual Python way if needed.
 
-`find` functions can accept a full or partial path, or a regular expression.
+`find` functions can accept a full or partial path, an entity id, or a regular expression.
+
+A path starts with `/`, and a regular expression is matched from the start of the path. One without a `/`, such as an entity id, is matched against entity ids and action names too. So `obj.find("todo.shopping_list")` finds that entity, `obj.find("sensor.barn")` finds every sensor whose id starts with `barn`, and `obj.find("mqtt.publish")` finds that action. A plain word without a `/`, such as `obj.find("mqtt")`, is still an integration.
 
 `find` also has built in filters, to narrow the big list of objects by one or more `platform`,`domain`,`area`,`label`,`object_type` - each of these will take a single string or list of strings, and they can be combined to narrow down the list. `object_type` is `"entity"`, `"action"` or `"device"` - see [Finding Actions](#finding-actions).
 
