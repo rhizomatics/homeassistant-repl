@@ -2067,7 +2067,14 @@
 
 
 <h1 id="agents">Agents<a class="headerlink" href="#agents" title="Permanent link">&para;</a></h1>
-<p>A coding agent that can run Python against a running Home Assistant checks its ideas instead of guessing them from source: what a service's schema really is, what an entity's attributes hold, what's in the registries, why an automation didn't fire. <code>ha-repl</code> gives it that through <a href="../modes/exec_mode/">Exec Mode</a>, which covers the command, its JSON output and what runs where. This page is about setting an agent up for the two jobs it's most used for, and keeping its access under control.</p>
+<p>With <code>ha-repl</code>, a coding agent that can run Python against a running Home Assistant can now check its ideas instead of guessing them from source</p>
+<ul>
+<li>What a service's schema really is</li>
+<li>What an entity's attributes hold</li>
+<li>What's in the registries</li>
+<li>Why an automation didn't fire. </li>
+</ul>
+<p><code>ha-repl</code> gives it that through <a href="../modes/exec_mode/">Exec Mode</a>, which covers the command, its JSON output and what runs where. This page is about setting an agent up for the two jobs it's most used for, and keeping its access under control.</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>Whatever an agent runs through <code>ha-repl exec</code> runs inside Home Assistant, with everything <code>hass</code> can reach, and whatever it reads goes to its model provider. Read <a href="../../help/privacy/">Privacy</a> before pointing an agent at an instance with real people's data in it.</p>
@@ -2129,6 +2136,10 @@
 <li><strong>Give <code>ha-repl</code> its own Home Assistant user and token</strong>, so it can be revoked without disturbing anything else.</li>
 <li><strong>Keep the token where the agent can't read it.</strong> A <code>.env</code> file, or a <code>token</code> in <code>config.toml</code>, is readable by the agent too, and it can be copied into a prompt or a log. A lease, below, keeps it out of the agent's reach altogether.</li>
 </ul>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>To really supercharge debugging, use a log aggregation service, and feed all the Home Assistant, Frigate, docker, firewall etc logs in there, then give the agent query access to that as well. See <a href="https://remote-logger.rhizomatics.org.uk" class="external">Remote Logger</a> for how to get high quality event logging at any level down to DEBUG out of Home Assistant, and guidance on setting up home log aggregation, with a <a href="https://remote-logger.rhizomatics.org.uk/usage/frigate/" class="external">Frigate example</a>.</p>
+</div>
 <h2 id="keeping-access-on-a-lease">Keeping Access on a Lease<a class="headerlink" href="#keeping-access-on-a-lease" title="Permanent link">&para;</a></h2>
 <p>This is how the <code>ha-repl</code> maintainer gives agents access to a production Home Assistant, with <a href="https://fnox.jdx.dev" class="external">fnox</a> and <a href="https://mise.jdx.dev" class="external">mise</a>. <a href="../../configuration/fnox/">Secrets with fnox</a> covers the basics, and this builds on its <a href="../../configuration/fnox/#agents-and-other-unattended-use">Agents and Other Unattended Use</a>.</p>
 <p>The idea:</p>
@@ -2351,6 +2362,10 @@
 </span><span id="__span-7-62"><a id="__codelineno-7-62" name="__codelineno-7-62" href="#__codelineno-7-62"></a><span class="s1">'''</span>
 </span></code></pre></div>
 </details>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>For Home Assistant developers, managing these environments, <code>mise</code> tooling and agents can be much easier with a product management tool like <a href="https://hq.rhizomatics.org.uk" class="external">HQ</a>, which gathers stats, sets policies, and uses a team of agents with different personae to manage one or more open source products.</p>
+</div>
 <h3 id="telling-the-agent">Telling the Agent<a class="headerlink" href="#telling-the-agent" title="Permanent link">&para;</a></h3>
 <p>The agent needs to know the rules as well as the commands. In its global instructions, such as <code>~/.claude/CLAUDE.md</code>:</p>
 <div class="language-markdown highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="gu">## Production Home Assistant</span>
