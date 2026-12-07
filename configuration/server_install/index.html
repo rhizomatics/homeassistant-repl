@@ -2079,7 +2079,7 @@
 <tbody>
 <tr>
 <td><strong>Connected clients</strong></td>
-<td>How many shells, <code>ha-repl exec</code> calls and editors are connected now. <code>users</code> lists who, and <code>clients</code> gives each one's user, address, when it connected, how many commands it has run and in which sessions</td>
+<td>How many shells, <code>ha-repl exec</code> calls and editors are connected now. <code>users</code> lists who, and <code>clients</code> gives each one's user, address, when it connected, how many commands it has run and in which sessions, and its <code>bytes_in</code> and <code>bytes_out</code></td>
 </tr>
 <tr>
 <td><strong>Connected since</strong></td>
@@ -2091,7 +2091,19 @@
 </tr>
 <tr>
 <td><strong>Last command</strong></td>
-<td>When code, a query, a stop or a reset last came, with the <code>user</code>, the <code>command</code> (<code>exec</code>, <code>sql</code>, <code>cancel</code>, <code>reset</code> or <code>stop</code>) and the <code>session</code></td>
+<td>When code, a query, a stop or a reset last came, with the <code>user</code>, the <code>command_type</code> (<code>exec</code>, <code>sql</code>, <code>cancel</code>, <code>reset</code> or <code>stop</code>) and the <code>session</code></td>
+</tr>
+<tr>
+<td><strong>Commands</strong></td>
+<td>How many commands have come since Home Assistant started, from every client</td>
+</tr>
+<tr>
+<td><strong>Data received</strong></td>
+<td>How much has come from clients since Home Assistant started, in KiB unless changed: every message, completions included</td>
+</tr>
+<tr>
+<td><strong>Data sent</strong></td>
+<td>How much has gone back to clients since Home Assistant started</td>
 </tr>
 <tr>
 <td><strong>Running code</strong></td>
@@ -2103,7 +2115,8 @@
 </tr>
 </tbody>
 </table>
-<p>A client is counted from its first command until its connection closes. Completing as you type counts as connecting, but isn't a command. <strong>Last command</strong> and <strong>Last disconnected</strong> carry on through a restart.</p>
+<p>A client is counted from its first command until its connection closes. Completing as you type counts as connecting, but isn't a command. <strong>Last command</strong> and <strong>Last disconnected</strong> carry on through a restart. <strong>Commands</strong>, <strong>Data received</strong> and <strong>Data sent</strong> start again from nothing at a restart, but not at a reload, such as saving <strong>Configure</strong>; Home Assistant keeps their long-term statistics across restarts.</p>
+<p>Data sent is exact. Data received is close, a little over what came, as the server counts each message encoded again with its defaults filled in, rather than as it arrived. A change in data alone shows in these sensors and in <code>clients</code> at most every 10 seconds, so a burst of completions as you type doesn't write a state for each; a command, a connection or a disconnection shows at once.</p>
 <h3 id="stopping-code-and-the-log">Stopping Code and the Log<a class="headerlink" href="#stopping-code-and-the-log" title="Permanent link">&para;</a></h3>
 <p>The integration's device has a <strong>Stop running code</strong> button. Pressing it stops whatever is running in every live session - for when the shell that started it has gone, or from a dashboard or automation. Ctrl-C in the shell does the same for its own session.</p>
 <p>Every command a shell sends is written to the Home Assistant log, with the user who sent it: the code run and how it went (its value or error, and how long it took), each SQL query and how many rows it returned, and each stop and reset, as is each client connecting and disconnecting. <strong>Configure</strong> sets the level they're logged at, <code>info</code> unless changed, or <code>debug</code> or <code>warning</code>. Something that went wrong - code that raised an error or was stopped, a query that failed, a run cut off by its connection closing - is logged a level higher: at <code>warning</code>, or at <code>error</code> if the level chosen is <code>warning</code>.</p>
