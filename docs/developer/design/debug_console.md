@@ -12,6 +12,8 @@ Use the **Debug console** to poke around a running instance from a browser - on 
 
 Use **`ha-repl`** to work from a terminal or a coding agent, to work on data with your own local Python libraries, to query the Recorder database, or against a Home Assistant older than 2026.11 - or with nothing installed on Home Assistant at all, in [API mode](../../modes/api_mode.md).
 
+Or both: `ha-repl`'s object tree, the registries, its help summaries and source links can be imported into the Debug console - see [In the Debug Console](../../usage/debug_console.md).
+
 ## Side by Side
 
 | | Debug console | `ha-repl` |
@@ -33,7 +35,7 @@ Use **`ha-repl`** to work from a terminal or a coding agent, to work on data wit
 | Sessions | One per browser tab. Deleted 30 minutes after the tab disconnects, or on restart | Named, and kept until Home Assistant restarts, so `ha-repl exec` calls can share one |
 | Audit trail | Each run is logged with the user who ran it | Each command is logged with the user who sent it, its outcome and timing, at `warning` so it shows by default - see [the log](../../configuration/server_install.md#stopping-code-and-the-log) |
 | Paste protection | Pasting blocked until you type `allow pasting` | None - the terminal's own paste is used |
-| Extending | No | [Plugins](../../configuration/plugins.md), which a component can ship for its developers |
+| Extending | No hook for integrations, though anything installed can be imported - such as [`ha-repl`'s own names](../../usage/debug_console.md) | [Plugins](../../configuration/plugins.md), which a component can ship for its developers |
 
 ## Things in Common
 

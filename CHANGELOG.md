@@ -7,6 +7,7 @@
 # 1.1.0
 
 ## ✨ Enhancements
+- In Home Assistant's own Debug console, `from custom_components.ha_repl_server.console import *` brings in `obj`, `ent_reg`, `dev_reg`, a `help()` that shows its summary in the console rather than the log, and `source()` for a GitHub link to an object's source. See [In the Debug Console](https://homeassistant-repl.rhizomatics.org.uk/usage/debug_console/)
 - `ent_reg` and `dev_reg`, the entity and device registries, are there in live and exec sessions alongside `hass`, without `er.async_get(hass)` each time. Like `hass`, they're there only while the integration's "Expose `hass`" option is on, and a statement using them runs inside Home Assistant
 - `help(hass)` and `hass?` list attributes as well as methods: `hass.states`, `hass.services`, `hass.config`, `hass.bus` and the rest of what an object is given in `__init__` or declares, each with its type. Cached properties, such as `hass.is_running` or an entity's `unique_id`, are listed under Properties
 - `obj.find()` takes an entity id or action name: `obj.find("todo.shopping_list")`, `obj.find("sensor.barn")` for every sensor starting with `barn`, `obj.find("mqtt.publish")`. Any pattern without a `/` is matched against entity ids and action names as well as paths. Before, the `.` made it a regular expression matched only against paths, which start with `/`, so it found nothing
