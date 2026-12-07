@@ -49,11 +49,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     # they report an error while no config entry is loaded.
     websocket_api.async_register(hass)
     if DOMAIN in config:
-        hass.async_create_task(
-            hass.config_entries.flow.async_init(
-                DOMAIN, context={"source": SOURCE_IMPORT}, data={}
-            )
-        )
+        hass.async_create_task(hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_IMPORT}, data={}))
     return True
 
 
@@ -76,11 +72,7 @@ def _apply_time_limits(hass: HomeAssistant, entry: ConfigEntry) -> None:
         name: until
         for name in CAPABILITIES
         if entry.options.get(f"expose_{name}", True)
-        and (
-            until := dt_util.parse_datetime(
-                entry.options.get(f"expose_{name}_until") or ""
-            )
-        )
+        and (until := dt_util.parse_datetime(entry.options.get(f"expose_{name}_until") or ""))
     }
     if expired := [name for name, until in limits.items() if until <= now]:
         _switch_off(hass, entry, expired)
@@ -96,9 +88,7 @@ def _apply_time_limits(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
     for name, until in limits.items():
         if name not in expired:
-            entry.async_on_unload(
-                async_track_point_in_utc_time(hass, _expire(name), until)
-            )
+            entry.async_on_unload(async_track_point_in_utc_time(hass, _expire(name), until))
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: HaReplConfigEntry) -> bool:
@@ -129,16 +119,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: HaReplConfigEntry) -> bo
         bindings,
         frozenset(features),
         complete_limit=entry.options.get("complete_limit", DEFAULT_COMPLETE_LIMIT),
-        complete_budget=entry.options.get(
-            "complete_budget_ms", DEFAULT_COMPLETE_BUDGET_MS
-        )
-        / 1000,
+        complete_budget=entry.options.get("complete_budget_ms", DEFAULT_COMPLETE_BUDGET_MS) / 1000,
         unavailable=unavailable,
     )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
-    _LOGGER.warning(
-        "Home Assistant REPL is enabled: admin users can execute arbitrary Python in this instance"
-    )
+    _LOGGER.warning("Home Assistant REPL is enabled: admin users can execute arbitrary Python in this instance")
     return True
 
 
@@ -165,9 +150,7 @@ async def _load_sql(hass: HomeAssistant) -> str | None:
     """Install and import what `sql` needs. None if that worked, otherwise
     why not - for `sql` alone to be switched off."""
     try:
-        await async_process_requirements(
-            hass, DOMAIN, SQL_REQUIREMENTS, is_built_in=False
-        )
+        await async_process_requirements(hass, DOMAIN, SQL_REQUIREMENTS, is_built_in=False)
         # In the executor: an import reads files, which the loop mustn't.
         await hass.async_add_executor_job(import_module, f"{__package__}.sql")
     except (RequirementsNotFound, ImportError) as err:

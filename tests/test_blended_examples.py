@@ -27,9 +27,7 @@ from homeassistant_repl.sql import SqlResult
 EXAMPLES = yaml.safe_load((Path(__file__).parent / "blended_examples.yaml").read_text())
 
 # Load session.py directly: importing the package would pull in Home Assistant.
-_path = (
-    Path(__file__).parent.parent / "custom_components" / "ha_repl_server" / "session.py"
-)
+_path = Path(__file__).parent.parent / "custom_components" / "ha_repl_server" / "session.py"
 _spec = importlib.util.spec_from_file_location("ha_repl_session_blended", _path)
 assert _spec is not None and _spec.loader is not None
 session_mod = importlib.util.module_from_spec(_spec)
@@ -58,18 +56,13 @@ class FakeObj:
         return [
             (found, entity_id)
             for found, (entity_id, _) in WORLD.items()
-            if found.startswith(path)
-            and (domain is None or entity_id.startswith(domain + "."))
+            if found.startswith(path) and (domain is None or entity_id.startswith(domain + "."))
         ]
 
-    def find_paths(
-        self, path: str = "/", *, domain: str | None = None
-    ) -> Iterator[str]:
+    def find_paths(self, path: str = "/", *, domain: str | None = None) -> Iterator[str]:
         return iter([found for found, _ in self._find(path, domain)])
 
-    def find_names(
-        self, path: str = "/", *, domain: str | None = None
-    ) -> Iterator[str]:
+    def find_names(self, path: str = "/", *, domain: str | None = None) -> Iterator[str]:
         return iter([entity_id for _, entity_id in self._find(path, domain)])
 
 

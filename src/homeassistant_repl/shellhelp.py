@@ -98,8 +98,7 @@ async def answer(
         return
     if any(isinstance(n, ast.Call) for n in ast.walk(node)):
         console.print(
-            f"`{expr}{kind}` would call something to get there - "
-            "ask about what's called instead, without the brackets",
+            f"`{expr}{kind}` would call something to get there - ask about what's called instead, without the brackets",
             style="red",
         )
         return
@@ -117,9 +116,7 @@ async def answer(
         return
     where = await locate(expr)
     if where is None:
-        console.print(
-            f"Can't tell where `{expr}` comes from without running it", style="red"
-        )
+        console.print(f"Can't tell where `{expr}` comes from without running it", style="red")
     elif not where.file:
         console.print(f"{where.name} is built in: it has no Python source")
     else:
@@ -141,9 +138,7 @@ def _unbound(node: ast.Expression, names: Collection[str]) -> str | None:
 
 
 def _not_here(name: str, mode: str) -> str:
-    live_only = {name for name, _ in _NAMES["live"]} - {
-        name for name, _ in _NAMES["api"]
-    }
+    live_only = {name for name, _ in _NAMES["live"]} - {name for name, _ in _NAMES["api"]}
     if mode == "api" and name in live_only:
         return f"`{name}` is only in live mode (ha-repl live) - ? for what's here"
     return f"`{name}` isn't defined - ? for what's here"

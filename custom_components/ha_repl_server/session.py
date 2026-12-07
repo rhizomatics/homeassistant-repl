@@ -55,9 +55,7 @@ _cell_counter = itertools.count(1)
 # fully-qualified class name so it applies no matter what name the object is bound to.
 # This list only grows, and is useful independently of the code around it, hence the
 # data file rather than a dict literal here.
-_DOC_URLS: dict[str, str] = yaml.safe_load(
-    (Path(__file__).parent / "doc_urls.yaml").read_text()
-)
+_DOC_URLS: dict[str, str] = yaml.safe_load((Path(__file__).parent / "doc_urls.yaml").read_text())
 
 
 @dataclass
@@ -160,9 +158,7 @@ class Session:
             result = ExecResult()
             start = time.perf_counter()
             # Its own task, so cancel() can stop it without cancelling the caller.
-            self._running = asyncio.ensure_future(
-                _outcome(self._execute(source, auto_await=auto_await))
-            )
+            self._running = asyncio.ensure_future(_outcome(self._execute(source, auto_await=auto_await)))
             try:
                 async with asyncio.timeout(timeout):
                     value, raised = await self._running
@@ -205,9 +201,7 @@ class Session:
         linecache.cache[filename] = (
             len(source),
             None,
-            (source if source.endswith("\n") else source + "\n").splitlines(
-                keepends=True
-            ),
+            (source if source.endswith("\n") else source + "\n").splitlines(keepends=True),
             filename,
         )
         tree = ast.parse(source, filename, "exec")
@@ -327,10 +321,7 @@ def _encode(value: Any, budget: list[int], ancestors: set[int]) -> Any:
     ancestors.add(id(value))
     try:
         if tag == "dict":
-            encoded: Any = [
-                [_encode(k, budget, ancestors), _encode(v, budget, ancestors)]
-                for k, v in items
-            ]
+            encoded: Any = [[_encode(k, budget, ancestors), _encode(v, budget, ancestors)] for k, v in items]
         elif tag == "obj":
             encoded = [[k, _encode(v, budget, ancestors)] for k, v in items]
         else:
@@ -395,11 +386,7 @@ def _parts(value: Any, kind: type) -> tuple[str, str, Any] | None:
         return (
             "obj",
             kind.__name__,
-            [
-                (f.name, getattr(value, f.name))
-                for f in dataclasses.fields(value)
-                if f.repr
-            ],
+            [(f.name, getattr(value, f.name)) for f in dataclasses.fields(value) if f.repr],
         )
     attributes = getattr(kind, "__attrs_attrs__", None)
     if attributes is not None and made_by.startswith("<attrs generated"):
@@ -409,9 +396,7 @@ def _parts(value: Any, kind: type) -> tuple[str, str, Any] | None:
             [
                 (
                     a.name,
-                    _Shown(a.repr(getattr(value, a.name)))
-                    if callable(a.repr)
-                    else getattr(value, a.name),
+                    _Shown(a.repr(getattr(value, a.name))) if callable(a.repr) else getattr(value, a.name),
                 )
                 for a in attributes
                 if a.repr
@@ -474,9 +459,7 @@ def show(
 
 
 class _Look:
-    def __init__(
-        self, private: bool, methods: bool, depth: int, max_items: int, max_string: int
-    ) -> None:
+    def __init__(self, private: bool, methods: bool, depth: int, max_items: int, max_string: int) -> None:
         self.private = private
         self.methods = methods
         self.depth = depth
@@ -530,9 +513,7 @@ class _Look:
         self.ancestors.add(id(value))
         try:
             if tag == "dict":
-                encoded: Any = [
-                    [self.at(k, level + 1), self.at(v, level + 1)] for k, v in items
-                ]
+                encoded: Any = [[self.at(k, level + 1), self.at(v, level + 1)] for k, v in items]
                 if more > 0:
                     encoded.append([_cut("..."), _cut(f"+{more}")])
             elif tag == "obj":
@@ -619,9 +600,7 @@ def _tree_text(tree: Any, indent: str) -> str:
         lines = [f"{k}={_tree_text(v, inner)}" for k, v in tree["f"]]
     elif tree["t"] == "dict":
         opening, closing = _BRACKETS["dict"]
-        lines = [
-            f"{_tree_text(k, inner)}: {_tree_text(v, inner)}" for k, v in tree["v"]
-        ]
+        lines = [f"{_tree_text(k, inner)}: {_tree_text(v, inner)}" for k, v in tree["v"]]
     else:
         opening, closing = _BRACKETS[tree["t"]]
         lines = [_tree_text(i, inner) for i in tree["v"]]
@@ -694,17 +673,10 @@ class _AutoAwait(ast.NodeTransformer):
         return node
 
     def visit_Call(self, node: ast.Call) -> ast.AST:
-        if (
-            isinstance(node.func, ast.Name)
-            and node.func.id == "unawait"
-            and len(node.args) == 1
-            and not node.keywords
-        ):
+        if isinstance(node.func, ast.Name) and node.func.id == "unawait" and len(node.args) == 1 and not node.keywords:
             return node.args[0]
         self.generic_visit(node)
-        wrapped = ast.Call(
-            func=ast.Name(id="_maybe_await", ctx=ast.Load()), args=[node], keywords=[]
-        )
+        wrapped = ast.Call(func=ast.Name(id="_maybe_await", ctx=ast.Load()), args=[node], keywords=[])
         return ast.Await(value=wrapped)
 
 
@@ -741,9 +713,7 @@ def _capturing_print(out: io.StringIO) -> Callable[..., None]:
     return shell_print
 
 
-def _capturing_help(
-    out: io.StringIO, *, color: bool, width: int
-) -> Callable[..., None]:
+def _capturing_help(out: io.StringIO, *, color: bool, width: int) -> Callable[..., None]:
     # A fresh Helper per call, output redirected into the same buffer as print().
     helper = pydoc.Helper(input=io.StringIO(), output=out)
 
@@ -755,9 +725,7 @@ def _capturing_help(
             # live stdin to browse with anyway over this request/response API. Show
             # the same intro banner and stop there instead of entering interact().
             helper.intro()
-            out.write(
-                "\nGet help on any object, with links for known Home Assistant classes\n"
-            )
+            out.write("\nGet help on any object, with links for known Home Assistant classes\n")
             out.write("\ne.g. help(hass) or help(obj['/sun/sun']).\n")
             out.write(
                 "\nhelp(thing, full=True) is Python's own full help page: every "
@@ -860,9 +828,7 @@ def _class_summary(thing: Any, *, color: bool, width: int) -> str:
     ctor_sig = f"{cls.__qualname__}{_format_signature(cls, drop_return=(typing.Self,))}"
     parts.append(_signature_line(ctor_sig, color=color, width=width))
     method_names = sorted(
-        name
-        for name in dir(cls)
-        if not name.startswith("_") and _is_plain_method(getattr(cls, name, None))
+        name for name in dir(cls) if not name.startswith("_") and _is_plain_method(getattr(cls, name, None))
     )
     if method_names:
         parts += ["", _styled("Methods:", "1;4", color=color)]
@@ -870,9 +836,7 @@ def _class_summary(thing: Any, *, color: bool, width: int) -> str:
             sig = _format_signature(getattr(cls, name), drop_self=True)
             parts.append(_signature_line(f"  {name}{sig}", color=color, width=width))
     property_names = sorted(
-        name
-        for name in dir(cls)
-        if not name.startswith("_") and isinstance(getattr(cls, name, None), property)
+        name for name in dir(cls) if not name.startswith("_") and isinstance(getattr(cls, name, None), property)
     )
     if property_names:
         parts += ["", _styled("Properties:", "1;4", color=color)]
@@ -880,9 +844,7 @@ def _class_summary(thing: Any, *, color: bool, width: int) -> str:
             doc = inspect.getdoc(getattr(cls, name))
             summary = doc.strip().splitlines()[0] if doc else ""
             line = f"  {name}" + (f" - {summary}" if summary else "")
-            parts.append(
-                textwrap.fill(line, width=max(width, 20), subsequent_indent="      ")
-            )
+            parts.append(textwrap.fill(line, width=max(width, 20), subsequent_indent="      "))
     return "\n".join(parts)
 
 
@@ -908,9 +870,7 @@ _DOTTED_NAME = re.compile(r"\b(?:[A-Za-z_]\w*\.)+([A-Za-z_]\w*)\b")
 _FORWARDREF_FORMAT = getattr(getattr(inspect, "Format", None), "FORWARDREF", None)
 
 
-def _format_signature(
-    target: Any, *, drop_self: bool = False, drop_return: tuple[Any, ...] = ()
-) -> str:
+def _format_signature(target: Any, *, drop_self: bool = False, drop_return: tuple[Any, ...] = ()) -> str:
     """Render target's signature, trimmed down for a quick overview:
     self dropped (when `drop_self`), a void or otherwise uninformative return
     annotation dropped (`drop_return`), type annotations shortened to their bare
@@ -936,9 +896,7 @@ def _format_signature(
     if drop_self and params and params[0].name == "self":
         sig = sig.replace(parameters=params[1:])
     ret = sig.return_annotation
-    if ret is not sig.empty and (
-        ret is None or ret is type(None) or any(ret is d for d in drop_return)
-    ):
+    if ret is not sig.empty and (ret is None or ret is type(None) or any(ret is d for d in drop_return)):
         sig = sig.replace(return_annotation=sig.empty)
     # Annotations are plain strings in a module using `from __future__ import
     # annotations` - shown as written, not as quoted strings.
@@ -1025,9 +983,7 @@ def _frame(tb: Any) -> dict[str, Any]:
         (None, None, None, None),
     )
     position = (
-        None
-        if None in (start_line, end_line, start_col, end_col)
-        else [start_line, start_col, end_line, end_col]
+        None if None in (start_line, end_line, start_col, end_col) else [start_line, start_col, end_line, end_col]
     )
     first = max(lineno - _CONTEXT_LINES, 1)
     last = max(lineno, min(end_line or lineno, lineno + 10)) + _CONTEXT_LINES
@@ -1069,9 +1025,7 @@ class SessionManager:
                 "__builtins__": builtins,
                 **self._bindings,
             }
-            session = self._sessions[name] = Session(
-                name, globals_, dict(self._bindings)
-            )
+            session = self._sessions[name] = Session(name, globals_, dict(self._bindings))
         return session
 
     def namespace(self, name: str) -> dict[str, Any]:
@@ -1109,8 +1063,7 @@ class SessionManager:
                 "variables": sorted(
                     k
                     for k in s.globals_
-                    if not k.startswith("__")
-                    and k not in ("print", "help", "show", "_maybe_await", "unawait")
+                    if not k.startswith("__") and k not in ("print", "help", "show", "_maybe_await", "unawait")
                 ),
             }
             for s in self._sessions.values()

@@ -200,9 +200,7 @@ PY
 `event_history` has one row per recorded event, with the time in `time_fired_ts`.
 
 ```python
-sql(
-    "select event_type, count(*) from event_history group by event_type order by 2 desc"
-)
+sql("select event_type, count(*) from event_history group by event_type order by 2 desc")
 ```
 
 The event's data is JSON in `event_data.shared_data`, joined on `data_id`, to decode locally:

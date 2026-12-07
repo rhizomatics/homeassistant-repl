@@ -71,9 +71,7 @@ class FakeClient:
         if payload["source"].startswith("nothing"):
             return {"items": [], "replace": 0, "incomplete": False, "resolved": False}
         return {
-            "items": [
-                {"label": m, "kind": "function", "detail": ""} for m in self.members
-            ],
+            "items": [{"label": m, "kind": "function", "detail": ""} for m in self.members],
             "replace": 0,
             "incomplete": False,
             "resolved": True,
@@ -87,9 +85,7 @@ def _live(client: FakeClient, **local: Any) -> LiveSession:
 
 
 async def texts(completer: HaCompleter, text: str, event=TAB) -> list[str]:
-    return [
-        c.text async for c in completer.get_completions_async(Document(text), event)
-    ]
+    return [c.text async for c in completer.get_completions_async(Document(text), event)]
 
 
 def test_names_read_copes_with_unfinished_code():
@@ -152,9 +148,7 @@ async def test_what_home_assistant_cannot_follow_is_tried_locally():
     live = _live(client, nothing_here="x")
     completer = HaCompleter(live.local.globals_, live)
     # Reads `states`, so asked remotely first; unresolved there.
-    assert "upper" in await texts(
-        completer, "nothing_here.up if states else 1;nothing_here.up"
-    )
+    assert "upper" in await texts(completer, "nothing_here.up if states else 1;nothing_here.up")
 
 
 async def test_bare_names_come_from_both_sides():
@@ -192,9 +186,7 @@ async def test_tab_completes_and_enter_takes_the_completion_without_running(tmp_
 
 def _shown(parts) -> tuple[str, str]:
     """The toolbar as text, and the part in bold."""
-    return "".join(t for _, t in parts), "".join(
-        t for style, t in parts if style.endswith("active")
-    )
+    return "".join(t for _, t in parts), "".join(t for style, t in parts if style.endswith("active"))
 
 
 async def test_signature_of_a_local_call_shows_the_argument_being_typed():
@@ -205,9 +197,7 @@ async def test_signature_of_a_local_call_shows_the_argument_being_typed():
     help_ = HaCompleter({"greet": greet}).signatures
     assert help_.render("greet") == []
     text, active = _shown(help_.render("greet('x', "))
-    assert text == (
-        "greet(name: str, times: int = 1, *, loud: bool = False) -> str  Say hello."
-    )
+    assert text == ("greet(name: str, times: int = 1, *, loud: bool = False) -> str  Say hello.")
     assert active == "times: int = 1"
     assert _shown(help_.render("greet('x', loud="))[1] == "loud: bool = False"
     assert help_.render("greet('x') ") == []
@@ -339,15 +329,14 @@ async def test_sql_completes_tables_after_from_and_join():
 
 async def test_sql_completes_the_columns_of_the_tables_named():
     completer = HaCompleter({"sql": _sql_tool()})
-    assert await texts(completer, 'sql("select * from states where me') == [
-        "metadata_id"
-    ]
+    assert await texts(completer, 'sql("select * from states where me') == ["metadata_id"]
     # Nothing named yet: the columns of every real table.
     assert await texts(completer, "sql('select ent") == ["entity_id"]
     # A table's own, by name or alias, over several lines.
-    assert await texts(
-        completer, 'sql("""select s.\nfrom states s join states_meta m on m.'
-    ) == ["metadata_id", "entity_id"]
+    assert await texts(completer, 'sql("""select s.\nfrom states s join states_meta m on m.') == [
+        "metadata_id",
+        "entity_id",
+    ]
     assert await texts(completer, 'sql(query="select states.st') == [
         "state",
         "state_id",
@@ -389,9 +378,7 @@ async def test_the_toolbar_says_where_live_input_will_run():
     # The signature after the marker, which says it's Home Assistant's.
     _toolbar(completer, "hass.states.async_set(")
     await asyncio.sleep(0.01)
-    assert _toolbar(completer, "hass.states.async_set(").startswith(
-        " HA  async_set(entity_id"
-    )
+    assert _toolbar(completer, "hass.states.async_set(").startswith(" HA  async_set(entity_id")
 
 
 async def test_the_toolbar_warns_of_what_enter_would_refuse():
@@ -406,9 +393,7 @@ async def test_a_syntax_error_shows_once_the_cursor_leaves_its_line():
     completer = HaCompleter({})
     # On the line being typed, it's only unfinished.
     assert _toolbar(completer, "x = ") == ""
-    assert _toolbar(completer, "x = 1 2\ny = 3") == (
-        "syntax error on line 1: invalid syntax"
-    )
+    assert _toolbar(completer, "x = 1 2\ny = 3") == ("syntax error on line 1: invalid syntax")
     assert _toolbar(completer, "x = 1 2\ny = 3", cursor=3) == ""
     assert _toolbar(completer, "x = 1\ny = 2") == ""
 
@@ -419,9 +404,7 @@ async def test_the_toolbar_shows_whenever_live_input_is_there(tmp_path):
         create_app_session(input=pipe, output=DummyOutput()),
     ):
         live = _live(FakeClient())
-        prompt = python_prompt(
-            tmp_path / "history", HaCompleter(live.local.globals_, live)
-        )
+        prompt = python_prompt(tmp_path / "history", HaCompleter(live.local.globals_, live))
         seen = []
 
         def look(_):

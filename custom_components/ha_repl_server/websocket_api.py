@@ -71,9 +71,7 @@ def _manager(
     # single_config_entry, so there's at most one
     loaded = hass.config_entries.async_loaded_entries(DOMAIN)
     if (manager := loaded[0].runtime_data if loaded else None) is None:
-        connection.send_error(
-            msg["id"], "not_loaded", "Home Assistant REPL integration is not loaded"
-        )
+        connection.send_error(msg["id"], "not_loaded", "Home Assistant REPL integration is not loaded")
     return manager
 
 
@@ -107,9 +105,7 @@ def _who(connection: websocket_api.ActiveConnection) -> str:
     )
 )
 @websocket_api.async_response
-async def ws_exec(
-    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
-) -> None:
+async def ws_exec(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     if (manager := _manager(hass, connection, msg)) is None:
         return
     # So an action in `obj` has its description, which is read where nothing
@@ -128,9 +124,7 @@ async def ws_exec(
             fetch=msg["fetch"],
         )
     except asyncio.CancelledError:
-        COMMAND_LOG.warning(
-            "%s's run in session %r stopped: connection closed", who, session
-        )
+        COMMAND_LOG.warning("%s's run in session %r stopped: connection closed", who, session)
         raise
     COMMAND_LOG.warning("%s's run in session %r %s", who, session, result.summary())
     connection.send_result(msg["id"], result.as_dict())
@@ -147,9 +141,7 @@ async def ws_exec(
     )
 )
 @callback
-def ws_cancel(
-    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
-) -> None:
+def ws_cancel(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Stop the code running in a session, or in every session if none is
     given - what the shell sends on Ctrl-C. The stopped run still answers its
     own exec, with a CancelledError."""
@@ -184,9 +176,7 @@ def ws_cancel(
     )
 )
 @websocket_api.async_response
-async def ws_complete(
-    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
-) -> None:
+async def ws_complete(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """What can go at the cursor, from the session's own namespace - see
     complete.py. Runs nothing, so it takes no lock and answers while an
     exec is running, and on the event loop, where the registries the
@@ -205,21 +195,15 @@ async def ws_complete(
         integration = await async_get_integration(hass, DOMAIN)
         versions = {"custom_components.ha_repl_server": str(integration.version)}
         found_source = source(msg["source"], namespace, versions)
-        connection.send_result(
-            msg["id"], {"source": found_source.as_dict() if found_source else None}
-        )
+        connection.send_result(msg["id"], {"source": found_source.as_dict() if found_source else None})
         return
     if msg["kind"] == "doc":
         found_doc = describe(msg["source"], namespace)
-        connection.send_result(
-            msg["id"], {"doc": found_doc.as_dict() if found_doc else None}
-        )
+        connection.send_result(msg["id"], {"doc": found_doc.as_dict() if found_doc else None})
         return
     if msg["kind"] == "signature":
         found = signature(msg["source"], msg["cursor"], namespace)
-        connection.send_result(
-            msg["id"], {"signature": found.as_dict() if found else None}
-        )
+        connection.send_result(msg["id"], {"signature": found.as_dict() if found else None})
         return
     result = complete(
         msg["source"],
@@ -231,9 +215,7 @@ async def ws_complete(
     )
     _LOGGER.debug("%s completes %r", _who(connection), msg["source"][: msg["cursor"]])
     if result is None:
-        connection.send_result(
-            msg["id"], {"items": [], "replace": 0, "resolved": False}
-        )
+        connection.send_result(msg["id"], {"items": [], "replace": 0, "resolved": False})
         return
     connection.send_result(msg["id"], {**result.as_dict(), "resolved": True})
 
@@ -249,9 +231,7 @@ async def ws_complete(
     )
 )
 @callback
-def ws_reset(
-    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
-) -> None:
+def ws_reset(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     if (manager := _manager(hass, connection, msg)) is None:
         return
     reset = manager.reset(msg["session"])
@@ -260,34 +240,24 @@ def ws_reset(
 
 
 @websocket_api.require_admin
-@websocket_api.websocket_command(
-    cast(Any, {vol.Required("type"): "ha_repl_server/sessions"})
-)
+@websocket_api.websocket_command(cast(Any, {vol.Required("type"): "ha_repl_server/sessions"}))
 @callback
-def ws_sessions(
-    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
-) -> None:
+def ws_sessions(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     if (manager := _manager(hass, connection, msg)) is None:
         return
     connection.send_result(msg["id"], {"sessions": manager.describe()})
 
 
 @websocket_api.require_admin
-@websocket_api.websocket_command(
-    cast(Any, {vol.Required("type"): "ha_repl_server/info"})
-)
+@websocket_api.websocket_command(cast(Any, {vol.Required("type"): "ha_repl_server/info"}))
 @websocket_api.async_response
-async def ws_info(
-    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
-) -> None:
+async def ws_info(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """The server-side component's own version - compared against the
     client's own package version in the live-mode shell's startup banner,
     since the two are versioned and deployed independently (PyPI package vs
     Marketplace component) and can drift out of sync."""
     integration = await async_get_integration(hass, DOMAIN)
-    connection.send_result(
-        msg["id"], {"version": integration.version, "commands": sorted(COMMANDS)}
-    )
+    connection.send_result(msg["id"], {"version": integration.version, "commands": sorted(COMMANDS)})
 
 
 def _sql_manager(
@@ -298,9 +268,7 @@ def _sql_manager(
         return None
     if not manager.has_feature("sql"):
         if reason := manager.unavailable.get("sql"):
-            connection.send_error(
-                msg["id"], "sql_unavailable", f"sql couldn't be loaded: {reason}"
-            )
+            connection.send_error(msg["id"], "sql_unavailable", f"sql couldn't be loaded: {reason}")
         else:
             connection.send_error(
                 msg["id"],
@@ -318,17 +286,13 @@ def _sql_manager(
         {
             vol.Required("type"): "ha_repl_server/sql",
             vol.Required("query"): str,
-            vol.Optional("max_rows", default=DEFAULT_MAX_ROWS): vol.Any(
-                None, vol.Coerce(int)
-            ),
+            vol.Optional("max_rows", default=DEFAULT_MAX_ROWS): vol.Any(None, vol.Coerce(int)),
             vol.Optional("raw", default=False): bool,
         },
     )
 )
 @websocket_api.async_response
-async def ws_sql(
-    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
-) -> None:
+async def ws_sql(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """Run one query and send the result back as Arrow IPC bytes (base64,
     since the websocket API is JSON) - the client's own `sql` is a local
     object calling this, not code exec'd here, so everything past the
@@ -344,12 +308,8 @@ async def ws_sql(
     try:
         result = await sql(hass, msg["query"], max_rows=msg["max_rows"], raw=msg["raw"])
     except Exception as err:  # noqa: BLE001 - a bad query is the caller's to see, whatever the driver raised
-        message = (
-            str(err) if isinstance(err, SqlError) else f"{type(err).__name__}: {err}"
-        )
-        COMMAND_LOG.warning(
-            "%s's query failed in %.3fs: %s", who, time.perf_counter() - start, message
-        )
+        message = str(err) if isinstance(err, SqlError) else f"{type(err).__name__}: {err}"
+        COMMAND_LOG.warning("%s's query failed in %.3fs: %s", who, time.perf_counter() - start, message)
         connection.send_error(msg["id"], "sql_error", message)
         return
     COMMAND_LOG.warning(
@@ -369,13 +329,9 @@ async def ws_sql(
 
 
 @websocket_api.require_admin
-@websocket_api.websocket_command(
-    cast(Any, {vol.Required("type"): "ha_repl_server/sql_tables"})
-)
+@websocket_api.websocket_command(cast(Any, {vol.Required("type"): "ha_repl_server/sql_tables"}))
 @callback
-def ws_sql_tables(
-    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
-) -> None:
+def ws_sql_tables(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     """The recorder's tables and their columns, as plain data for the
     client's own `sql.tables`."""
     if _sql_manager(hass, connection, msg) is None:

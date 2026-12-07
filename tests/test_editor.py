@@ -68,9 +68,7 @@ async def test_a_block_is_read_and_recalled_whole(keys, tmp_path):
     # Up brings back the whole loop as one entry; Alt-Enter runs it as is.
     assert await keys(UP + "\x1b\r") == block
     # One history entry for the whole block, not repeated when rerun unchanged.
-    assert (tmp_path / "history").read_text().count(
-        "+for x in range(3):\n+    print(x)"
-    ) == 1
+    assert (tmp_path / "history").read_text().count("+for x in range(3):\n+    print(x)") == 1
 
 
 async def test_enter_mid_block_adds_a_line_instead_of_running(keys):

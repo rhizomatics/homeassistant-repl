@@ -13,9 +13,7 @@ from .rest import hass_api
 __all__ = ["ApiObjTree", "Cache", "Client", "HaReplError", "connect", "hass_api"]
 
 
-async def connect(
-    url: str | None = None, token: str | None = None, *, ttl: float | None = None
-) -> ApiObjTree:
+async def connect(url: str | None = None, token: str | None = None, *, ttl: float | None = None) -> ApiObjTree:
     """Connect to Home Assistant's websocket API and return a ready-to-use
     `obj` tree - the one-liner version of API client mode (see
     apirepl.py/api_objtree.py for the pieces this wires together), for

@@ -26,11 +26,7 @@ Get an iterable of entity objects by reg exp on object tree and do something wit
 Add a filter, and return a tuple of values, in this case listing all the entities that seem to be in the greenhouse that don't have the right area assigned
 
 ```python
-[
-    (o.entity_id, o.area_id)
-    for o in obj.find(".*greenhouse.*")
-    if o.area_id != "greenhouse"
-]
+[(o.entity_id, o.area_id) for o in obj.find(".*greenhouse.*") if o.area_id != "greenhouse"]
 ```
 
 #### Find object names
@@ -128,9 +124,7 @@ sql("select count(*) from statistics").show()
 Get the event data when dumping events. The [`event_history` virtual table](./sql.md#virtual-tables) already has the textual event type, and is joined here like any table.
 
 ```python
-sql(
-    "select * from event_history e inner join event_data d on d.data_id=e.data_id"
-).show()
+sql("select * from event_history e inner join event_data d on d.data_id=e.data_id").show()
 ```
 
 #### Long term statistics for an entity

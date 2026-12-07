@@ -75,8 +75,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--server",
         default=None,
-        help="a server named in config.toml, or a URL; defaults to $HASS_SERVER, "
-        "then config.toml's `default`",
+        help="a server named in config.toml, or a URL; defaults to $HASS_SERVER, then config.toml's `default`",
     )
     parser.add_argument(
         "--token",
@@ -103,29 +102,21 @@ def _parser() -> argparse.ArgumentParser:
         help="--no-auto-await: don't automatically await a call you forgot to "
         "`await` - report it as an unawaited coroutine instead, as plain Python would",
     )
-    parser.add_argument(
-        "--no-plugins", action="store_true", help="don't run the plugins"
-    )
+    parser.add_argument("--no-plugins", action="store_true", help="don't run the plugins")
     sub = parser.add_subparsers(dest="command")
 
-    exec_ = sub.add_parser(
-        "exec", help="run code and print output and result (live mode only)"
-    )
+    exec_ = sub.add_parser("exec", help="run code and print output and result (live mode only)")
     exec_.add_argument("code", nargs="?", help="code to run, or - for stdin")
     exec_.add_argument("-f", "--file", help="run the contents of a file")
     exec_.add_argument("-t", "--timeout", type=float, help="cancel after N seconds")
-    exec_.add_argument(
-        "--reset", action="store_true", help="reset the session before running"
-    )
+    exec_.add_argument("--reset", action="store_true", help="reset the session before running")
 
     inspect_ = sub.add_parser(
         "inspect",
         help="what an expression names - its type, signature and docstring - found "
         "without running it, and decided where as exec would (live mode only)",
     )
-    inspect_.add_argument(
-        "expression", help="a name or attribute chain, e.g. hass.states"
-    )
+    inspect_.add_argument("expression", help="a name or attribute chain, e.g. hass.states")
     inspect_.add_argument(
         "--source",
         action="store_true",
@@ -144,9 +135,7 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_parser("reset", help="discard the live-mode session's variables")
     sub.add_parser("sessions", help="list live-mode sessions on the server")
     sub.add_parser("servers", help="list the servers named in config.toml")
-    sub.add_parser(
-        "trust", help=f"allow this repo's {REPO_DIR} directory, as it stands now"
-    )
+    sub.add_parser("trust", help=f"allow this repo's {REPO_DIR} directory, as it stands now")
     return parser
 
 
@@ -336,9 +325,7 @@ async def _inspect(client: Client, args: argparse.Namespace) -> int:
     completer = HaCompleter(live.local.globals_, live)
     completer.remote = "complete" in info.get("commands", ())
     found = await completer.describe(args.expression)
-    where = (
-        await completer.locate(args.expression) if args.source or args.json else None
-    )
+    where = await completer.locate(args.expression) if args.source or args.json else None
     if args.json:
         print(
             json.dumps(
@@ -404,7 +391,4 @@ def _emit(args: argparse.Namespace, result: Any, text: str) -> None:
 def _format_sessions(sessions: list[dict[str, Any]]) -> str:
     if not sessions:
         return "no sessions"
-    return "\n".join(
-        f"{s['name']}: {s['executions']} runs, vars: {', '.join(s['variables'])}"
-        for s in sessions
-    )
+    return "\n".join(f"{s['name']}: {s['executions']} runs, vars: {', '.join(s['variables'])}" for s in sessions)

@@ -35,9 +35,7 @@ def test_decoded_stand_ins_read_like_the_originals():
 
 
 def test_no_traceback_without_frames():
-    assert (
-        remote_traceback({"type": "E", "message": "m", "traceback": "E: m\n"}) is None
-    )
+    assert remote_traceback({"type": "E", "message": "m", "traceback": "E: m\n"}) is None
 
 
 def test_decode_rebuilds_an_iterator():

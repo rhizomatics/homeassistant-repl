@@ -6,9 +6,7 @@ from pathlib import Path
 
 import pytest
 
-_path = (
-    Path(__file__).parent.parent / "custom_components" / "ha_repl_server" / "paths.py"
-)
+_path = Path(__file__).parent.parent / "custom_components" / "ha_repl_server" / "paths.py"
 _spec = importlib.util.spec_from_file_location("ha_repl_paths", _path)
 assert _spec is not None and _spec.loader is not None
 paths_mod = importlib.util.module_from_spec(_spec)

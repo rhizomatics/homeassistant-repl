@@ -77,11 +77,7 @@ An `ApiEntity` uses the real `Entity` names wherever it has the data, so the sam
 | `available` | False when the state is `unavailable`, or there is none |
 
 ```python
-{
-    e.entity_id: e.registry_entry.unique_id
-    for e in obj.find(platform="mqtt", object_type="entity")
-    if e.available
-}
+{e.entity_id: e.registry_entry.unique_id for e in obj.find(platform="mqtt", object_type="entity") if e.available}
 ```
 
 `domain`, `object_id`, `area_id` and `labels` are extras that a real `Entity` doesn't have. The spelling that works on both is `platform.domain`, `registry_entry.area_id` and `registry_entry.labels`.

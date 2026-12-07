@@ -48,6 +48,5 @@ class StopButton(ButtonEntity):
         COMMAND_LOG.warning(
             "%s stopped %s from the Stop button",
             who,
-            ", ".join(f"session {name!r}" for name in stopped)
-            or "nothing (none running)",
+            ", ".join(f"session {name!r}" for name in stopped) or "nothing (none running)",
         )

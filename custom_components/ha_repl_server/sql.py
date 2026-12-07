@@ -111,9 +111,7 @@ def _datetime_micros(value: Any) -> int:
 _TIMESTAMP = _ColumnKind(_UTC_MICROS, _timestamp_micros)
 _DATETIME = _ColumnKind(_UTC_MICROS, _datetime_micros)
 _CONTEXT_ULID = _ColumnKind(na.string(), lambda v: bytes_to_ulid_or_none(bytes(v)))
-_CONTEXT_UUID_HEX = _ColumnKind(
-    na.string(), lambda v: bytes_to_uuid_hex_or_none(bytes(v))
-)
+_CONTEXT_UUID_HEX = _ColumnKind(na.string(), lambda v: bytes_to_uuid_hex_or_none(bytes(v)))
 
 
 def _column_kind(column: Any, raw: bool) -> _ColumnKind | None:
@@ -142,11 +140,7 @@ def _column_kind(column: Any, raw: bool) -> _ColumnKind | None:
     elif isinstance(column.type, sa.Boolean):
         return None
     return next(
-        (
-            kind
-            for sqla_type, kind in _STORAGE_KINDS
-            if isinstance(column.type, sqla_type)
-        ),
+        (kind for sqla_type, kind in _STORAGE_KINDS if isinstance(column.type, sqla_type)),
         None,
     )
 
@@ -242,19 +236,13 @@ def _build_column(name: str, values: list[Any], raw: bool = False) -> Any:
         # The declared/inferred type didn't actually fit this query's
         # values (e.g. a cast, or a dialect quirk) - a plain string column
         # always works, and a confusing value beats a failed query.
-        return na.array(
-            [None if v is None else str(v) for v in converted], schema=na.string()
-        )
+        return na.array([None if v is None else str(v) for v in converted], schema=na.string())
 
 
 def _is_legacy(column: Any) -> bool:
     """Declared in db_schema with one of its UNUSED_LEGACY_* types: still
     in the table, no longer written to."""
-    return any(
-        column.type is v
-        for k, v in vars(db_schema).items()
-        if k.startswith("UNUSED_LEGACY")
-    )
+    return any(column.type is v for k, v in vars(db_schema).items() if k.startswith("UNUSED_LEGACY"))
 
 
 @dataclass(frozen=True)
@@ -268,9 +256,7 @@ class _VirtualTable:
     select: str
 
 
-def _named_rows(
-    name: str, doc: str, rows: Any, key: str, names: Any, named: str, name_key: str
-) -> _VirtualTable:
+def _named_rows(name: str, doc: str, rows: Any, key: str, names: Any, named: str, name_key: str) -> _VirtualTable:
     """The virtual table of the `rows` table with `named`, from the `names` table
     its `key` column points at, as the first column - then every column
     of `rows` still in use, apart from `key` itself. Built from db_schema
@@ -357,11 +343,7 @@ def _add_virtual_tables(query: str, dialect: str | None) -> str:
     hint = " not materialized" if dialect in _NOT_MATERIALIZED_DIALECTS else ""
     definitions = ", ".join(f"{v.name} as{hint} ({v.select})" for v in virtual)
     tokens = [t for s in sqlparse.parse(query) for t in s.flatten()]
-    real = [
-        i
-        for i, t in enumerate(tokens)
-        if not t.is_whitespace and t.ttype not in sqlparse.tokens.Comment
-    ]
+    real = [i for i, t in enumerate(tokens) if not t.is_whitespace and t.ttype not in sqlparse.tokens.Comment]
     values = [t.value for t in tokens]
     first = real[0]
     if tokens[first].ttype is sqlparse.tokens.Keyword.CTE:
@@ -382,19 +364,13 @@ def _check_select_only(query: str) -> None:
         raise SqlError("only SELECT queries are allowed")
 
 
-def _fetch_rows(
-    hass: HomeAssistant, query: str, max_rows: int | None
-) -> tuple[list[str], list[tuple[Any, ...]], bool]:
+def _fetch_rows(hass: HomeAssistant, query: str, max_rows: int | None) -> tuple[list[str], list[tuple[Any, ...]], bool]:
     """Runs on the recorder's own executor thread - see sql() below for why
     (SQLite, and the recorder's pooled connections generally, are
     thread-affine, so this can't run on the event loop or hass's own
     generic executor).
     """
-    chunk_size = (
-        _FETCH_CHUNK_SIZE
-        if max_rows is None
-        else max(1, min(max_rows, _FETCH_CHUNK_SIZE))
-    )
+    chunk_size = _FETCH_CHUNK_SIZE if max_rows is None else max(1, min(max_rows, _FETCH_CHUNK_SIZE))
     with session_scope(hass=hass, read_only=True) as session:
         result = session.execute(sa.text(query))
         columns = list(result.keys())
@@ -458,14 +434,9 @@ async def sql(
         _fetch_rows, hass, _add_virtual_tables(query, instance.dialect_name), max_rows
     )
     column_values = list(zip(*rows, strict=True)) if rows else [() for _ in columns]
-    arrays = {
-        name: _build_column(name, list(values), raw)
-        for name, values in zip(columns, column_values, strict=True)
-    }
+    arrays = {name: _build_column(name, list(values), raw) for name, values in zip(columns, column_values, strict=True)}
     schema = na.struct({name: arr.schema for name, arr in arrays.items()})
-    batch = na.c_array_from_buffers(
-        schema, length=len(rows), buffers=[], children=list(arrays.values())
-    )
+    batch = na.c_array_from_buffers(schema, length=len(rows), buffers=[], children=list(arrays.values()))
     buf = io.BytesIO()
     with StreamWriter.from_writable(buf) as writer:
         writer.write_stream(batch)
@@ -519,10 +490,7 @@ def table_schemas() -> list[dict[str, Any]]:
             "doc": table.doc,
             "virtual": True,
             "definition": table.select,
-            "columns": [
-                {"name": column.name, "type": str(column.type), "legacy": False}
-                for column in table.columns
-            ],
+            "columns": [{"name": column.name, "type": str(column.type), "legacy": False} for column in table.columns],
         }
         for table in _virtual_tables()
     ]

@@ -154,9 +154,7 @@ class LiveSession:
     async def after_reconnect(self) -> None:
         """Once the connection has been made again: say so, and what the
         server session no longer has, if Home Assistant restarted meanwhile."""
-        print(
-            "ha-repl: the connection to Home Assistant was made again", file=sys.stderr
-        )
+        print("ha-repl: the connection to Home Assistant was made again", file=sys.stderr)
         before = self.remote_names - {"_"}
         try:
             await self.refresh_remote_names()
@@ -165,8 +163,7 @@ class LiveSession:
             return
         if gone := sorted(before - self.remote_names):
             print(
-                "ha-repl: Home Assistant restarted? Its session no longer has "
-                + ", ".join(gone),
+                "ha-repl: Home Assistant restarted? Its session no longer has " + ", ".join(gone),
                 file=sys.stderr,
             )
 
@@ -191,11 +188,7 @@ class LiveSession:
             body = body[chunk.count :]
             # Untouched if it's all there is, so comments and layout survive
             # into tracebacks.
-            text = (
-                source
-                if whole and not body
-                else "\n".join(lines[chunk.start - 1 : chunk.end])
-            )
+            text = source if whole and not body else "\n".join(lines[chunk.start - 1 : chunk.end])
             whole = False
             if chunk.remote:
                 ok = await self._run_remote(text, chunk.names, echo=echo and not body)
@@ -258,9 +251,7 @@ class LiveSession:
         it can't: it also uses something that only works locally, or a
         local value that can't be copied over."""
         local_names = self._local_names()
-        via = ", ".join(
-            f"`{n}`" for n in sorted(names.loaded & (REMOTE_ONLY | self.remote_names))
-        )
+        via = ", ".join(f"`{n}`" for n in sorted(names.loaded & (REMOTE_ONLY | self.remote_names)))
         local_only = sorted(names.loaded & self.shared & local_names)
         if local_only:
             return (
@@ -304,9 +295,7 @@ class LiveSession:
         `remote` are the names living on each side, if not as they are
         now."""
         local = set(self._local_names() if local is None else local)
-        remote = set(
-            (REMOTE_ONLY | self.remote_names) - local if remote is None else remote
-        )
+        remote = set((REMOTE_ONLY | self.remote_names) - local if remote is None else remote)
         chunk: _Chunk | None = None
         for stmt in body:
             names = _Names()
@@ -375,9 +364,7 @@ class LiveSession:
                 return False
         # What it assigns lives on the server afterwards - except plain data,
         # which the server hands back and is local from here on.
-        returned = await self._exec_remote(
-            source, echo=echo, fetch=sorted(names.assigned)
-        )
+        returned = await self._exec_remote(source, echo=echo, fetch=sorted(names.assigned))
         ok = returned is not None
         for name in names.assigned:
             self.local.globals_.pop(name, None)
@@ -391,9 +378,7 @@ class LiveSession:
             self.remote_names.add("_")
         return ok
 
-    async def _exec_remote(
-        self, source: str, *, echo: bool, fetch: list[str] | None = None
-    ) -> dict[str, Any] | None:
+    async def _exec_remote(self, source: str, *, echo: bool, fetch: list[str] | None = None) -> dict[str, Any] | None:
         """Run source in the server-side session. None if it raised;
         otherwise those of the `fetch` variables that came back as data."""
         payload: dict[str, Any] = {
@@ -430,13 +415,9 @@ class LiveSession:
             tree = result.get("value_tree")
             # What show() made is already text laid out to be read.
             as_text = tree is None or result.get("shown")
-            self.capture.value = (
-                result["value"] if as_text else _jsonable(decode_value(tree))
-            )
+            self.capture.value = result["value"] if as_text else _jsonable(decode_value(tree))
             # The frames are for drawing a traceback, not for a JSON consumer.
-            self.capture.error = result["error"] and {
-                k: v for k, v in result["error"].items() if k != "stacks"
-            }
+            self.capture.error = result["error"] and {k: v for k, v in result["error"].items() if k != "stacks"}
             self.capture.truncated |= bool(result.get("truncated"))
         return None if result["error"] else result.get("names") or {}
 
@@ -446,9 +427,7 @@ class LiveSession:
         usual, with where it stopped."""
         if not self._remote_busy:
             return False
-        send = asyncio.ensure_future(
-            self.client.send("ha_repl_server/cancel", session=self.session_name)
-        )
+        send = asyncio.ensure_future(self.client.send("ha_repl_server/cancel", session=self.session_name))
         self._sends.add(send)
         send.add_done_callback(self._sends.discard)
         return True
@@ -559,9 +538,7 @@ def _jsonable(value: Any) -> Any:
         return value.json_data()
     if isinstance(value, SqlRow):
         return value.json_data()
-    if not isinstance(value, type) and (
-        hasattr(value, "__rich__") or hasattr(value, "__rich_console__")
-    ):
+    if not isinstance(value, type) and (hasattr(value, "__rich__") or hasattr(value, "__rich_console__")):
         out = io.StringIO()
         Console(file=out, color_system=None, width=120).print(value)
         return out.getvalue()
@@ -671,11 +648,7 @@ async def run_repl(
         "Ctrl-D to exit.\n"
         "Python runs locally; anything using `hass` or `obj` runs inside Home Assistant."
         f"{banner_plugins(loaded)}"
-        + (
-            ""
-            if completer.remote
-            else "\nCompletion inside Home Assistant needs Live Server v0.14.0 or later."
-        )
+        + ("" if completer.remote else "\nCompletion inside Home Assistant needs Live Server v0.14.0 or later.")
     )
     reconnects = client.reconnects
     while True:

@@ -141,9 +141,7 @@ class SqlRow:
             try:
                 return self.values[self.column_names.index(key)]
             except ValueError:
-                raise KeyError(
-                    f"no column {key!r} - columns are: {', '.join(self.column_names)}"
-                ) from None
+                raise KeyError(f"no column {key!r} - columns are: {', '.join(self.column_names)}") from None
         return self.values[key]
 
     def __iter__(self) -> Iterator[Any]:
@@ -214,14 +212,10 @@ class SqlResult:
         return cls(batch, truncated, table, legacy, hidden, query)
 
     @classmethod
-    def _from_columns(
-        cls, columns: dict[str, Any], rowcount: int, like: SqlResult
-    ) -> SqlResult:
+    def _from_columns(cls, columns: dict[str, Any], rowcount: int, like: SqlResult) -> SqlResult:
         """A result over these per-column arrays, sharing their buffers."""
         schema = na.struct({name: arr.schema for name, arr in columns.items()})
-        batch = na.c_array_from_buffers(
-            schema, length=rowcount, buffers=[], children=list(columns.values())
-        )
+        batch = na.c_array_from_buffers(schema, length=rowcount, buffers=[], children=list(columns.values()))
         return dataclasses.replace(like, _data=na.Array(batch))
 
     def _shown(self) -> SqlResult:
@@ -263,11 +257,7 @@ class SqlResult:
 
     @property
     def column_names(self) -> list[str]:
-        return [
-            field.name
-            for field in self._data.schema.fields
-            if self.legacy or field.name not in self._hidden
-        ]
+        return [field.name for field in self._data.schema.fields if self.legacy or field.name not in self._hidden]
 
     def to_dicts(self) -> list[dict[str, Any]]:
         return self._shown()._data.to_pylist()
@@ -298,9 +288,7 @@ class SqlResult:
     def to_pandas(self) -> Any:
         import pandas as pd  # type: ignore[import-untyped]
 
-        return pd.DataFrame({
-            name: column.to_pylist() for name, column in self._column_arrays().items()
-        })
+        return pd.DataFrame({name: column.to_pylist() for name, column in self._column_arrays().items()})
 
     def __iter__(self) -> Iterator[list[Any]]:
         """Rows as plain lists, in column order - so a `for` loop or
@@ -358,9 +346,7 @@ class SqlResult:
         here is in view in the new result.
         """
         arrays = self._all_arrays()
-        projected = self._from_columns(
-            {name: arrays[name] for name in columns}, self.rowcount, self
-        )
+        projected = self._from_columns({name: arrays[name] for name in columns}, self.rowcount, self)
         projected._hidden = self._hidden - set(columns)
         return projected
 
@@ -375,8 +361,7 @@ class SqlResult:
             index = key + self.rowcount if key < 0 else key
             if not 0 <= index < self.rowcount:
                 raise IndexError(
-                    f"row {key} out of range - result has {self.rowcount} "
-                    f"row{'' if self.rowcount == 1 else 's'}"
+                    f"row {key} out of range - result has {self.rowcount} row{'' if self.rowcount == 1 else 's'}"
                 )
             arrays = self._column_arrays()
             return SqlRow(
@@ -385,10 +370,7 @@ class SqlResult:
                 self.table,
             )
         if not isinstance(key, slice):
-            raise TypeError(
-                "SqlResult takes a row number (result[0]) or a slice "
-                f"(result[:10]), not {key!r}"
-            )
+            raise TypeError(f"SqlResult takes a row number (result[0]) or a slice (result[:10]), not {key!r}")
         start, stop, step = key.indices(self.rowcount)
         if step != 1:
             raise ValueError(
@@ -408,9 +390,7 @@ class SqlResult:
         replacement (capped at the rows actually here). Rows keep their
         original relative order, only which ones are picked is random.
         """
-        return self._take(
-            sorted(random.sample(range(self.rowcount), min(count, self.rowcount)))
-        )
+        return self._take(sorted(random.sample(range(self.rowcount), min(count, self.rowcount))))
 
     def _take(self, indices: Any) -> SqlResult:
         """A new SqlResult holding copies of just these rows, in this order
@@ -448,9 +428,7 @@ class SqlResult:
     def _all_arrays(self) -> dict[str, Any]:
         """As _column_arrays(), whether or not the column is in view."""
         children = list(self._data.iter_children())
-        if self._data.n_chunks == 1 and (
-            self._data.offset or any(len(c) != self.rowcount for c in children)
-        ):
+        if self._data.n_chunks == 1 and (self._data.offset or any(len(c) != self.rowcount for c in children)):
             # A sliced struct keeps its offset/length on itself; its child
             # arrays still span the original rows, so narrow them to match.
             start, stop = self._data.offset, self._data.offset + self.rowcount
@@ -467,10 +445,7 @@ class SqlResult:
     def __repr__(self) -> str:
         suffix = " (truncated)" if self.truncated else ""
         names = self.column_names
-        return (
-            f"<SqlResult {self.rowcount} rows x {len(names)} cols "
-            f"[{', '.join(names)}]{suffix}>"
-        )
+        return f"<SqlResult {self.rowcount} rows x {len(names)} cols [{', '.join(names)}]{suffix}>"
 
 
 _EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
@@ -534,16 +509,11 @@ class SqlTool:
         reply = await client.call("ha_repl_server/sql_tables")
         tables: list[SqlTable] = []
         for t in reply["tables"]:
-            columns = tuple(
-                SqlColumn(c["name"], c["type"], c.get("legacy", False))
-                for c in t["columns"]
-            )
+            columns = tuple(SqlColumn(c["name"], c["type"], c.get("legacy", False)) for c in t["columns"])
             # class and doc are absent from a server older than this client
             described = (t["name"], columns, t.get("class", ""), t.get("doc", ""))
             if t.get("virtual"):
-                tables.append(
-                    SqlVirtualTable(*described, definition=t.get("definition", ""))
-                )
+                tables.append(SqlVirtualTable(*described, definition=t.get("definition", "")))
             else:
                 tables.append(SqlTable(*described))
         return cls(client, tables=tables)
@@ -639,9 +609,7 @@ _ALIASED = re.compile(r"\b(?:from|join)\s+(\w+)(?:\s+(?:as\s+)?(\w+))?", re.IGNO
 _LITERAL = re.compile(r"'[^']*'?")
 
 
-def complete_query(
-    text: str, tables: list[SqlTable], *, tables_only: bool = False
-) -> Completions:
+def complete_query(text: str, tables: list[SqlTable], *, tables_only: bool = False) -> Completions:
     """What can go at the end of `text`, the start of a query: a table's
     name after `from` or `join` (or anywhere, if `tables_only`), a table's
     own columns after its name or alias and a `.`, and elsewhere the
@@ -688,7 +656,4 @@ def _column_items(tables: list[SqlTable]) -> list[Item]:
         for column in table.columns:
             found.setdefault(column.name, []).append(table.name)
             types.setdefault(column.name, column.type)
-    return [
-        Item(name, "column", f"{types[name]} in {', '.join(names)}")
-        for name, names in found.items()
-    ]
+    return [Item(name, "column", f"{types[name]} in {', '.join(names)}") for name, names in found.items()]

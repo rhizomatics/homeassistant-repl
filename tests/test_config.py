@@ -211,9 +211,7 @@ def test_a_trusted_repo_dir_is_merged_over_home(home, tmp_path):
         token="dev-token",
     )
     # a token given another way replaces the one beneath, not joins it
-    assert config.servers["house"] == Server(
-        "house", "https://ha.example.org", token_env="HOUSE_TOKEN"
-    )
+    assert config.servers["house"] == Server("house", "https://ha.example.org", token_env="HOUSE_TOKEN")
 
 
 def test_changing_a_trusted_repo_dir_needs_it_trusted_again(tmp_path):
@@ -317,9 +315,7 @@ def test_environment_and_dotenv_come_before_the_default(tmp_path, monkeypatch):
     assert connection.token == "dotenv-token"
 
     monkeypatch.setenv("HASS_SERVER", "http://env.example:8123")
-    assert resolve_connection(None, None, config).url == (
-        "ws://env.example:8123/api/websocket"
-    )
+    assert resolve_connection(None, None, config).url == ("ws://env.example:8123/api/websocket")
 
 
 def test_a_default_naming_no_server_is_an_error():
@@ -393,9 +389,7 @@ def _main(monkeypatch, *argv: str) -> object:
     return exit_.value.code
 
 
-def test_servers_lists_names_and_marks_the_default_without_tokens(
-    home, monkeypatch, capsys
-):
+def test_servers_lists_names_and_marks_the_default_without_tokens(home, monkeypatch, capsys):
     _write(
         home,
         """

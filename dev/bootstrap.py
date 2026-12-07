@@ -102,9 +102,7 @@ async def long_lived_token(access_token):
         if ws is None:
             raise OSError("Unable to use websockets")
         await ws.next_payload()
-        await ws.send_payload(
-            json.dumps({"type": "auth", "access_token": access_token})
-        )
+        await ws.send_payload(json.dumps({"type": "auth", "access_token": access_token}))
         await ws.next_payload()
         await ws.send_payload(
             json.dumps({

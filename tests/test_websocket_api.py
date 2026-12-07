@@ -182,9 +182,7 @@ async def test_ws_cancel_stops_a_running_exec_and_both_are_logged(
     assert error["message"].startswith("Stopped by ")
 
     logged = caplog.text
-    assert (
-        "runs in session 'default':\nimport asyncio\nawait asyncio.sleep(30)" in logged
-    )
+    assert "runs in session 'default':\nimport asyncio\nawait asyncio.sleep(30)" in logged
     assert "run in session 'default' raised CancelledError: Stopped by" in logged
     assert "stopped session 'default'" in logged
 
@@ -200,9 +198,7 @@ async def test_ws_exec_logs_the_outcome_with_its_timing(
     client = await hass_ws_client(hass)
     await client.send_json({"id": 1, "type": "ha_repl_server/exec", "code": "6 * 7"})
     assert (await client.receive_json())["success"]
-    assert re.search(
-        r"run in session 'default' returned 42 in \d+\.\d{3}s", caplog.text
-    )
+    assert re.search(r"run in session 'default' returned 42 in \d+\.\d{3}s", caplog.text)
 
 
 async def test_ws_sql_logs_the_query_and_its_rows(
@@ -236,9 +232,7 @@ async def test_stop_button_stops_every_session(
     })
     await asyncio.sleep(0.05)
     (entity_id,) = hass.states.async_entity_ids("button")
-    await hass.services.async_call(
-        "button", "press", {"entity_id": entity_id}, blocking=True
-    )
+    await hass.services.async_call("button", "press", {"entity_id": entity_id}, blocking=True)
     error = (await client.receive_json())["result"]["error"]
     assert error["type"] == "CancelledError"
     assert error["message"].endswith("from the Stop button")
@@ -266,9 +260,7 @@ async def test_ws_complete_follows_real_home_assistant_objects(
     assert {"states", "services", "bus", "config"} <= set(await labels("hass."))
     assert "async_set" in await labels("hass.states.async_s")
     # Through get()'s return annotation, State | None, without calling it.
-    assert {"entity_id", "attributes", "domain"} <= set(
-        await labels('hass.states.get("sensor.test").')
-    )
+    assert {"entity_id", "attributes", "domain"} <= set(await labels('hass.states.get("sensor.test").'))
     assert await labels('obj["/dem') == ["/demo", "/demo/action", "/demo/action/ping"]
     assert await labels('obj.find("/demo/a') == ["/demo/action", "/demo/action/ping"]
     assert await labels('obj["/nothing') == []
@@ -302,9 +294,7 @@ async def test_ws_complete_offers_what_home_assistant_has_inside_strings(
         "pong": "demo",
     }
     # By keyword and by dict key, whatever the call.
-    assert "sensor.test" in await items(
-        'hass.services.async_call("demo", "ping", target={"entity_id": "'
-    )
+    assert "sensor.test" in await items('hass.services.async_call("demo", "ping", target={"entity_id": "')
     assert "sensor.test" in await items('anything(entity_id="sens')
     # Config entries, with their integration and title.
     entries = await items('hass.config_entries.async_get_entry("')
@@ -347,9 +337,7 @@ async def test_commands_are_logged_at_warning_on_their_own_logger(
     await client.send_json({"id": 1, "type": "ha_repl_server/exec", "code": "1"})
     assert (await client.receive_json())["success"]
     records = [r for r in caplog.records if "runs in session" in r.getMessage()]
-    assert [(r.name, r.levelno) for r in records] == [
-        ("custom_components.ha_repl_server.commands", logging.WARNING)
-    ]
+    assert [(r.name, r.levelno) for r in records] == [("custom_components.ha_repl_server.commands", logging.WARNING)]
 
 
 async def test_ws_complete_gives_the_signature_of_the_call_being_typed(

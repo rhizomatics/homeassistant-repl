@@ -293,8 +293,7 @@ def _describe_action(
     add(described.get("fields"))
     result: dict[str, Any] = {
         "name": described.get("name") or translations.get(f"{base}.name"),
-        "description": described.get("description")
-        or translations.get(f"{base}.description"),
+        "description": described.get("description") or translations.get(f"{base}.description"),
         "fields": fields,
     }
     if "target" in described:
@@ -348,9 +347,7 @@ class Action:
     @property
     def schema(self) -> Any:
         """The schema the action's data is checked against, if it has one."""
-        return self.hass.services.async_services_internal()[self.domain][
-            self.service
-        ].schema
+        return self.hass.services.async_services_internal()[self.domain][self.service].schema
 
     @property
     def _described(self) -> dict[str, Any]:
@@ -359,11 +356,8 @@ class Action:
         return _describe_action(
             self.domain,
             self.service,
-            async_get_cached_service_description(self.hass, self.domain, self.service)
-            or {},
-            async_get_cached_translations(
-                self.hass, self.hass.config.language, "services", self.domain
-            ),
+            async_get_cached_service_description(self.hass, self.domain, self.service) or {},
+            async_get_cached_translations(self.hass, self.hass.config.language, "services", self.domain),
         )
 
     @property
@@ -399,10 +393,7 @@ class Action:
         answers - `return_response` says whether to ask, for one where
         that is optional."""
         if return_response is None:
-            return_response = (
-                self.hass.services.supports_response(self.domain, self.service)
-                is SupportsResponse.ONLY
-            )
+            return_response = self.hass.services.supports_response(self.domain, self.service) is SupportsResponse.ONLY
         return await self.hass.services.async_call(
             self.domain,
             self.service,
@@ -431,10 +422,7 @@ def _object_types(value: str | list[str] | None) -> set[str]:
     """The kinds of object a find is for - all of them if none is named."""
     types = _as_set(value)
     if unknown := types - set(OBJECT_TYPES):
-        raise ValueError(
-            f"object_type must be one of {', '.join(OBJECT_TYPES)}, "
-            f"not {', '.join(sorted(unknown))}"
-        )
+        raise ValueError(f"object_type must be one of {', '.join(OBJECT_TYPES)}, not {', '.join(sorted(unknown))}")
     return types or set(OBJECT_TYPES)
 
 
@@ -500,11 +488,7 @@ def _public_attrs(obj: Any) -> dict[str, Any]:
     """Every attrs-declared field on `obj`, minus _cache and anything else
     marked private by the leading-underscore convention attrs itself uses for
     fields like RegistryEntry._cache."""
-    return {
-        a.name: getattr(obj, a.name)
-        for a in getattr(obj, "__attrs_attrs__", ())
-        if not a.name.startswith("_")
-    }
+    return {a.name: getattr(obj, a.name) for a in getattr(obj, "__attrs_attrs__", ()) if not a.name.startswith("_")}
 
 
 def _normalize(value: Any) -> Any:
@@ -643,12 +627,7 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
 
     def __getitem__(self, key: str) -> Entity | ApiEntity | Action | ObjTree:
         _require_str(key, "key")
-        if (
-            "/" not in key
-            and "." in key
-            and self.integration is not None
-            and self.domain is None
-        ):
+        if "/" not in key and "." in key and self.integration is not None and self.domain is None:
             # Courtesy: a full entity_id ("domain.object_id") also works
             # scoped to just an integration, not only at the root - translate
             # to the equivalent "/"-path so the logic below (which already
@@ -707,18 +686,14 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
             raise KeyError(key)
         return entity
 
-    def _entity_at(
-        self, integration: str, domain: str, object_id: str
-    ) -> Entity | None:
+    def _entity_at(self, integration: str, domain: str, object_id: str) -> Entity | None:
         entity_id = f"{domain}.{object_id}"
         entry = er.async_get(self.hass).async_get(entity_id)
         if entry is None or entry.platform != integration:
             return None
         return _get_entity(self.hass, entity_id)
 
-    def _api_entity_at(
-        self, integration: str, domain: str, object_id: str
-    ) -> ApiEntity | None:
+    def _api_entity_at(self, integration: str, domain: str, object_id: str) -> ApiEntity | None:
         entity_id = f"{domain}.{object_id}"
         entry = er.async_get(self.hass).async_get(entity_id)
         if entry is None or entry.platform != integration:
@@ -728,9 +703,7 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
             return None
         return self._to_api_entity(entry, domain, object_id, entity)
 
-    def _to_api_entity(
-        self, entry: er.RegistryEntry, domain: str, object_id: str, entity: Entity
-    ) -> ApiEntity:
+    def _to_api_entity(self, entry: er.RegistryEntry, domain: str, object_id: str, entity: Entity) -> ApiEntity:
         devices = dr.async_get(self.hass)
         name = entity.name
         return ApiEntity(
@@ -749,9 +722,7 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
             registry_entry=ApiRegistryEntry(_public_attrs(entry)),
         )
 
-    def _entries(
-        self, prefix: tuple[str, ...]
-    ) -> Iterator[tuple[er.RegistryEntry, str, str]]:
+    def _entries(self, prefix: tuple[str, ...]) -> Iterator[tuple[er.RegistryEntry, str, str]]:
         """Every (registry entry, domain, object_id) whose (platform, domain,
         object_id) matches `prefix` position by position - `prefix` may have
         0-3 elements, a narrower prefix just matching fewer positions. The
@@ -793,13 +764,9 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
         (that's find(), a different, explicitly flat view, not this one)."""
         scope = tuple(p for p in (self.integration, self.domain) if p is not None)
         children = {
-            (entry.platform, domain, object_id)[len(scope)]
-            for entry, domain, object_id in self._entries(scope)
+            (entry.platform, domain, object_id)[len(scope)] for entry, domain, object_id in self._entries(scope)
         }
-        children |= {
-            (action.domain, ACTION, action.service)[len(scope)]
-            for action in self._actions(scope)
-        }
+        children |= {(action.domain, ACTION, action.service)[len(scope)] for action in self._actions(scope)}
         yield from sorted(children)
 
     def _ipython_key_completions_(self) -> list[str]:
@@ -807,18 +774,10 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
         path below this level, and at the root every entity id as well."""
         scope = tuple(p for p in (self.integration, self.domain) if p is not None)
         entries = list(self._entries(scope))
-        below = [
-            (entry.platform, domain, object_id)[len(scope) :]
-            for entry, domain, object_id in entries
-        ] + [
-            (action.domain, ACTION, action.service)[len(scope) :]
-            for action in self._actions(scope)
+        below = [(entry.platform, domain, object_id)[len(scope) :] for entry, domain, object_id in entries] + [
+            (action.domain, ACTION, action.service)[len(scope) :] for action in self._actions(scope)
         ]
-        paths = {
-            "/" + "/".join(parts[:n])
-            for parts in below
-            for n in range(1, len(parts) + 1)
-        }
+        paths = {"/" + "/".join(parts[:n]) for parts in below for n in range(1, len(parts) + 1)}
         if self.integration is None:
             paths |= {f"{domain}.{object_id}" for _, domain, object_id in entries}
         return sorted(paths)
@@ -881,9 +840,7 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
         types = _object_types(object_type)
         areas = ar.async_get(self.hass)
         labels = lr.async_get(self.hass)
-        area_ids = _resolve_ids(
-            area, "area", areas.async_get_area, areas.async_get_area_by_name, "id"
-        )
+        area_ids = _resolve_ids(area, "area", areas.async_get_area, areas.async_get_area_by_name, "id")
         label_ids = _resolve_ids(
             label,
             "label",
@@ -907,16 +864,10 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
                 entity = _get_entity(self.hass, entry.entity_id)
                 if entity is None:
                     continue
-                full_path = "/" + "/".join(
-                    (entry.platform, dom, object_id)[len(scope) :]
-                )
+                full_path = "/" + "/".join((entry.platform, dom, object_id)[len(scope) :])
                 if pattern is not None and not pattern.match(full_path):
                     continue
-                found_entity = (
-                    self._to_api_entity(entry, dom, object_id, entity)
-                    if self._mode.api
-                    else entity
-                )
+                found_entity = self._to_api_entity(entry, dom, object_id, entity) if self._mode.api else entity
                 yield _Found(full_path, found_entity)
             if area_ids or label_ids or "action" not in types:
                 return
@@ -925,9 +876,7 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
                     continue
                 if domains and ACTION not in domains:
                     continue
-                full_path = "/" + "/".join(
-                    (action.domain, ACTION, action.service)[len(scope) :]
-                )
+                full_path = "/" + "/".join((action.domain, ACTION, action.service)[len(scope) :])
                 if pattern is not None and not pattern.match(full_path):
                     continue
                 yield _Found(full_path, action)

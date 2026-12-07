@@ -59,17 +59,11 @@ class Server:
         if self.token_env:
             token = os.environ.get(self.token_env)
             if not token:
-                raise HaReplError(
-                    f"Server {self.name!r}: environment variable "
-                    f"{self.token_env} is not set"
-                )
+                raise HaReplError(f"Server {self.name!r}: environment variable {self.token_env} is not set")
             return token
         if self.token_command:
             return self._run_token_command(self.token_command)
-        raise HaReplError(
-            f"Server {self.name!r} has no token: "
-            f"give it one of {', '.join(_TOKEN_KEYS)}"
-        )
+        raise HaReplError(f"Server {self.name!r} has no token: give it one of {', '.join(_TOKEN_KEYS)}")
 
     def _run_token_command(self, command: str) -> str:
         # No shell, and stderr left attached to the terminal: a secrets
@@ -80,15 +74,10 @@ class Server:
                 shlex.split(command), stdout=subprocess.PIPE, text=True, check=False
             )
         except (OSError, ValueError) as err:
-            raise HaReplError(
-                f"Server {self.name!r}: token_command could not be run: {err}"
-            ) from err
+            raise HaReplError(f"Server {self.name!r}: token_command could not be run: {err}") from err
         token = result.stdout.strip()
         if result.returncode != 0 or not token:
-            raise HaReplError(
-                f"Server {self.name!r}: token_command gave no token "
-                f"(exit status {result.returncode})"
-            )
+            raise HaReplError(f"Server {self.name!r}: token_command gave no token (exit status {result.returncode})")
         return token
 
 
@@ -208,10 +197,7 @@ def _read(path: Path, warnings: list[str]) -> dict[str, Any]:
 
     for key, kind in _SETTINGS.items():
         # bool is an int as far as isinstance() goes, but not as a ttl
-        if key in data and (
-            not isinstance(data[key], kind)
-            or (kind is not bool and isinstance(data[key], bool))
-        ):
+        if key in data and (not isinstance(data[key], kind) or (kind is not bool and isinstance(data[key], bool))):
             raise HaReplError(f"{display_path(path)}: `{key}` has the wrong type")
     servers = data.get("servers", {})
     if not isinstance(servers, dict):
@@ -230,10 +216,7 @@ def _read(path: Path, warnings: list[str]) -> dict[str, Any]:
             raise HaReplError(f"{where}: give only one of {', '.join(_TOKEN_KEYS)}")
         holds_token = holds_token or "token" in entry
     if holds_token and os.name != "nt" and path.stat().st_mode & 0o077:
-        warnings.append(
-            f"{display_path(path)} holds a token and is readable by other "
-            f"users - `chmod 600` it"
-        )
+        warnings.append(f"{display_path(path)} holds a token and is readable by other users - `chmod 600` it")
     return data
 
 
@@ -265,9 +248,7 @@ def load_config(cwd: Path | None = None) -> Config:
         if reason is None:
             directories.append(repo)
         else:
-            config.warnings.append(
-                f"{reason} {display_path(repo)} - run `ha-repl trust` to allow it"
-            )
+            config.warnings.append(f"{reason} {display_path(repo)} - run `ha-repl trust` to allow it")
 
     data: dict[str, Any] = {}
     for directory in directories:
@@ -281,15 +262,11 @@ def load_config(cwd: Path | None = None) -> Config:
     for name, entry in data["servers"].items():
         if "url" not in entry:
             raise HaReplError(f"Server {name!r} has no `url`")
-        config.servers[name] = Server(
-            name, entry["url"], *(entry.get(key) for key in _TOKEN_KEYS)
-        )
+        config.servers[name] = Server(name, entry["url"], *(entry.get(key) for key in _TOKEN_KEYS))
     return config
 
 
-def resolve_connection(
-    server: str | None, token: str | None, config: Config
-) -> Connection:
+def resolve_connection(server: str | None, token: str | None, config: Config) -> Connection:
     """Decide where to connect. `server` is a configured name or a URL; left
     out, it's $HASS_SERVER, then a `.env` file's, then the configured
     `default`, then http://homeassistant.local:8123.
@@ -306,8 +283,7 @@ def resolve_connection(
     if not target and config.default:
         if config.default not in config.servers:
             raise HaReplError(
-                f"`default = {config.default!r}` in config.toml names no "
-                f"configured server{_known(config)}"
+                f"`default = {config.default!r}` in config.toml names no configured server{_known(config)}"
             )
         target = config.default
     if not target or "://" in target:

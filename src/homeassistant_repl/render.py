@@ -144,9 +144,7 @@ def _mark(syntax: Syntax, frame: _RemoteFrame) -> None:
         left = start_col if line == start_line else len(text) - len(text.lstrip())
         right = end_col if line == end_line else len(text)
         # Positions are relative to the text given to Syntax, not `first`.
-        syntax.stylize_range(
-            "traceback.error_range", (index + 1, left), (index + 1, right)
-        )
+        syntax.stylize_range("traceback.error_range", (index + 1, left), (index + 1, right))
 
 
 def remote_traceback(error: dict[str, Any]) -> Traceback | None:
@@ -169,14 +167,9 @@ def remote_traceback(error: dict[str, Any]) -> Traceback | None:
                     lineno=f["line"],
                     name=f["name"],
                     last_instruction=(
-                        ((f["position"][0], f["position"][1]), tuple(f["position"][2:]))
-                        if f["position"]
-                        else None
+                        ((f["position"][0], f["position"][1]), tuple(f["position"][2:])) if f["position"] else None
                     ),
-                    source=[
-                        line if line.endswith("\n") else line + "\n"
-                        for line in f["source"]
-                    ],
+                    source=[line if line.endswith("\n") else line + "\n" for line in f["source"]],
                     first=f["first"],
                 )
                 for f in sent["frames"]

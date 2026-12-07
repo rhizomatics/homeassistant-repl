@@ -28,8 +28,7 @@ GROUPS = {
 def _is(item: Any, member: str) -> bool:
     if member.endswith("/"):
         return bool(item.is_section) and any(
-            page.file.src_uri.startswith(member)
-            for page in _get_by_type(item.children, Page)
+            page.file.src_uri.startswith(member) for page in _get_by_type(item.children, Page)
         )
     return bool(item.is_page) and item.file.src_uri == member
 

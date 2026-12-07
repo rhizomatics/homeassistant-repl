@@ -37,9 +37,7 @@ def _loaded(hass: HomeAssistant) -> SessionManager:
     return entry.runtime_data
 
 
-async def test_setup_and_unload_entry(
-    recorder_mock, hass: HomeAssistant, enable_custom_integrations: None
-) -> None:
+async def test_setup_and_unload_entry(recorder_mock, hass: HomeAssistant, enable_custom_integrations: None) -> None:
     entry = MockConfigEntry(domain=DOMAIN, data={})
     entry.add_to_hass(hass)
 
@@ -64,9 +62,7 @@ async def test_setup_and_unload_entry(
 async def test_setup_entry_respects_expose_hass_and_expose_sql_false(
     recorder_mock, hass: HomeAssistant, enable_custom_integrations: None
 ) -> None:
-    entry = MockConfigEntry(
-        domain=DOMAIN, data={}, options={"expose_hass": False, "expose_sql": False}
-    )
+    entry = MockConfigEntry(domain=DOMAIN, data={}, options={"expose_hass": False, "expose_sql": False})
     entry.add_to_hass(hass)
 
     assert await hass.config_entries.async_setup(entry.entry_id)
@@ -124,9 +120,7 @@ async def test_sql_that_cannot_load_switches_off_only_sql(
     # A repair issue says so, with the reason, until a reload loads it
     issue = ir.async_get(hass).async_get_issue(DOMAIN, "sql_unavailable")
     assert issue is not None
-    assert issue.translation_placeholders == {
-        "reason": f"{type(error).__name__}: {error}"
-    }
+    assert issue.translation_placeholders == {"reason": f"{type(error).__name__}: {error}"}
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     assert _loaded(hass).has_feature("sql")
@@ -136,9 +130,7 @@ async def test_sql_that_cannot_load_switches_off_only_sql(
 async def test_diagnostics_say_how_it_is_set_up_and_never_a_value(
     recorder_mock, hass: HomeAssistant, enable_custom_integrations: None
 ) -> None:
-    entry = MockConfigEntry(
-        domain=DOMAIN, data={}, options={"expose_hass": True, "complete_limit": 200}
-    )
+    entry = MockConfigEntry(domain=DOMAIN, data={}, options={"expose_hass": True, "complete_limit": 200})
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
@@ -156,9 +148,7 @@ async def test_diagnostics_say_how_it_is_set_up_and_never_a_value(
     assert found["version"]
 
 
-async def test_yaml_imports_an_entry(
-    recorder_mock, hass: HomeAssistant, enable_custom_integrations: None
-) -> None:
+async def test_yaml_imports_an_entry(recorder_mock, hass: HomeAssistant, enable_custom_integrations: None) -> None:
     from homeassistant.setup import async_setup_component
 
     assert await async_setup_component(hass, DOMAIN, {DOMAIN: {}})
@@ -174,7 +164,5 @@ async def test_unload_stops_nothing_if_its_platforms_wont_unload(
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    with patch.object(
-        hass.config_entries, "async_unload_platforms", return_value=False
-    ):
+    with patch.object(hass.config_entries, "async_unload_platforms", return_value=False):
         assert not await hass.config_entries.async_unload(entry.entry_id)

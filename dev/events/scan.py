@@ -179,9 +179,7 @@ class Scan:
             return "".join(parts)
         if (where := self.resolve_node(module, node)) is not None:
             target, name = where
-            return self.string(
-                target, self.modules[target].assigned[name][0], depth + 1
-            )
+            return self.string(target, self.modules[target].assigned[name][0], depth + 1)
         return None
 
     # -- how constants are used -------------------------------------------
@@ -202,9 +200,7 @@ class Scan:
                 if method in FIRE and first is not None:
                     self._mark(name, first, "fired")
                     literal = self.string(name, first)
-                    if literal is not None and isinstance(
-                        first, (ast.Constant, ast.JoinedStr)
-                    ):
+                    if literal is not None and isinstance(first, (ast.Constant, ast.JoinedStr)):
                         self.fired_literals.setdefault(literal, (name, node.lineno))
                     if len(node.args) > 1 and isinstance(node.args[1], ast.Dict):
                         for key in node.args[1].keys:
@@ -229,9 +225,7 @@ class Scan:
         # A scope that fires a variable: any EVENT_ constant it names is
         # probably what's fired - timer's `self.hass.bus.async_fire(event, ...)`
         scopes = [
-            n
-            for n in ast.walk(module.tree)
-            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            n for n in ast.walk(module.tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
         ]
         for scope in [*scopes, module.tree]:
             if any(_fires_variable(n) for n in ast.walk(scope)):
@@ -252,12 +246,8 @@ class Scan:
                 if isinstance(node, ast.Call) and _called(node) == "EventType":
                     roles = roles | {"typed EventType"}
                 value = self.string(module.name, node)
-                kind, certain, evidence = _verdict(
-                    value, roles, self.names[module.name][0]
-                )
-                found.append(
-                    self._entry(module, value, kind, certain, evidence, line, constant)
-                )
+                kind, certain, evidence = _verdict(value, roles, self.names[module.name][0])
+                found.append(self._entry(module, value, kind, certain, evidence, line, constant))
                 if kind == EVENT and value is not None:
                     declared.add(value)
         for value, (module_name, line) in sorted(self.fired_literals.items()):
@@ -301,14 +291,10 @@ class Scan:
         )
 
 
-def _verdict(
-    value: str | None, roles: set[str], domain: str | None
-) -> tuple[str, bool, list[str]]:
+def _verdict(value: str | None, roles: set[str], domain: str | None) -> tuple[str, bool, list[str]]:
     if value is None:
         return NOT_EVENT, True, ["not a string"]
-    used_as_event = sorted(
-        roles & {"fired", "listened for", "typed EventType", "event_type in a trigger"}
-    )
+    used_as_event = sorted(roles & {"fired", "listened for", "typed EventType", "event_type in a trigger"})
     if used_as_event:
         return EVENT, True, used_as_event
     if "event entity type" in roles:
@@ -337,15 +323,10 @@ def apply_overrides(entries: list[Entry], overrides: dict[str, Any]) -> list[str
             e
             for e in entries
             if e.module == fix["module"]
-            and (
-                e.constant == fix.get("constant")
-                or e.event_type == fix.get("event_type")
-            )
+            and (e.constant == fix.get("constant") or e.event_type == fix.get("event_type"))
         ]
         if not matched:
-            unused.append(
-                f"{fix['module']} {fix.get('constant') or fix.get('event_type')}"
-            )
+            unused.append(f"{fix['module']} {fix.get('constant') or fix.get('event_type')}")
         for entry in matched:
             for key in ("kind", "event_type", "note"):
                 if key in fix:
@@ -384,18 +365,10 @@ def compare_dev(release: list[Entry], dev: list[Entry]) -> list[Entry]:
 
     released, on_dev = event_types(release), event_types(dev)
     for entry in release:
-        if (
-            entry.kind in WATCHED
-            and entry.event_type
-            and entry.event_type not in on_dev
-        ):
+        if entry.kind in WATCHED and entry.event_type and entry.event_type not in on_dev:
             entry.going = True
     upcoming = [
-        entry
-        for entry in dev
-        if entry.kind in WATCHED
-        and entry.event_type
-        and entry.event_type not in released
+        entry for entry in dev if entry.kind in WATCHED and entry.event_type and entry.event_type not in released
     ]
     for entry in upcoming:
         entry.upcoming = True
@@ -439,9 +412,7 @@ def catalogue(
             "upcoming": sum(bool(e.upcoming) for e in entries),
             "going": sum(bool(e.going) for e in entries),
         }
-    result["events"] = [
-        {k: v for k, v in asdict(e).items() if v is not None} for e in entries
-    ]
+    result["events"] = [{k: v for k, v in asdict(e).items() if v is not None} for e in entries]
     return result
 
 
@@ -452,10 +423,7 @@ def same(old: dict[str, Any], new: dict[str, Any]) -> bool:
     def kept(catalogue: dict[str, Any]) -> Any:
         # Not the dev commit either: the dev branch moves every day
         return (
-            [
-                {k: v for k, v in entry.items() if k != "line"}
-                for entry in catalogue.get("events", [])
-            ],
+            [{k: v for k, v in entry.items() if k != "line"} for entry in catalogue.get("events", [])],
             catalogue.get("counts"),
             catalogue.get("dev_counts"),
         )
@@ -472,9 +440,7 @@ def _integration_names(module: _Module) -> tuple[str | None, str | None]:
     while manifest.name != parts[2]:
         manifest = manifest.parent
     try:
-        name = json.loads((manifest / "manifest.json").read_text(encoding="utf-8"))[
-            "name"
-        ]
+        name = json.loads((manifest / "manifest.json").read_text(encoding="utf-8"))["name"]
     except OSError, ValueError, KeyError:
         name = parts[2]
     return parts[2], name
@@ -506,25 +472,19 @@ def _is_event_type_key(node: ast.expr) -> bool:
 
 def _fires_variable(node: ast.AST) -> bool:
     if not (
-        isinstance(node, ast.Call)
-        and isinstance(node.func, ast.Attribute)
-        and node.func.attr in FIRE
-        and node.args
+        isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in FIRE and node.args
     ):
         return False
     first = node.args[0]
     return not isinstance(first, (ast.Constant, ast.JoinedStr)) and not (
-        isinstance(first, (ast.Name, ast.Attribute))
-        and _target_name(first).startswith("EVENT_")
+        isinstance(first, (ast.Name, ast.Attribute)) and _target_name(first).startswith("EVENT_")
     )
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("source", type=Path, help="the homeassistant package directory")
-    parser.add_argument(
-        "--version", required=True, help="the Home Assistant release, e.g. 2026.11.0"
-    )
+    parser.add_argument("--version", required=True, help="the Home Assistant release, e.g. 2026.11.0")
     parser.add_argument(
         "--dev",
         type=Path,
@@ -539,11 +499,7 @@ def main(argv: list[str] | None = None) -> int:
         help="leave --out as it is if only the release and line numbers changed",
     )
     args = parser.parse_args(argv)
-    overrides = (
-        tomllib.loads(args.overrides.read_text(encoding="utf-8"))
-        if args.overrides.exists()
-        else {}
-    )
+    overrides = tomllib.loads(args.overrides.read_text(encoding="utf-8")) if args.overrides.exists() else {}
     result = catalogue(args.source, args.version, overrides, args.dev, args.dev_ref)
     if args.keep_if_same and args.out.exists():
         before = json.loads(args.out.read_text(encoding="utf-8"))
@@ -553,9 +509,7 @@ def main(argv: list[str] | None = None) -> int:
                 f" - only the release and line numbers differ in {args.version}"
             )
             return 0
-    args.out.write_text(
-        json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
+    args.out.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     counts = {**result["counts"], **result.get("dev_counts", {})}
     print(f"{args.out}: " + ", ".join(f"{n} {k}" for k, n in counts.items()))
     return 0

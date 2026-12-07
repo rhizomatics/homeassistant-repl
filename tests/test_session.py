@@ -9,9 +9,7 @@ from pathlib import Path
 import pytest
 
 # Load session.py directly: importing the package would pull in Home Assistant.
-_path = (
-    Path(__file__).parent.parent / "custom_components" / "ha_repl_server" / "session.py"
-)
+_path = Path(__file__).parent.parent / "custom_components" / "ha_repl_server" / "session.py"
 _spec = importlib.util.spec_from_file_location("ha_repl_session", _path)
 assert _spec is not None and _spec.loader is not None
 session_mod = importlib.util.module_from_spec(_spec)
@@ -57,9 +55,7 @@ async def test_sessions_are_isolated(manager):
 
 
 async def test_print_and_stderr_captured(manager):
-    result = await run(
-        manager, "import sys\nprint('hi')\nprint('err', file=sys.stderr)"
-    )
+    result = await run(manager, "import sys\nprint('hi')\nprint('err', file=sys.stderr)")
     assert result.stdout == "hi\nerr\n"
 
 
@@ -76,13 +72,7 @@ async def test_unawaited_coroutine_is_awaited_automatically(manager):
 
 
 async def test_unawaited_coroutine_in_attribute_chain_is_awaited(manager):
-    code = (
-        "class Thing:\n"
-        "    domain = 'light'\n"
-        "async def get_thing():\n"
-        "    return Thing()\n"
-        "get_thing().domain"
-    )
+    code = "class Thing:\n    domain = 'light'\nasync def get_thing():\n    return Thing()\nget_thing().domain"
     assert (await run(manager, code)).value == "'light'"
 
 
@@ -94,9 +84,7 @@ async def test_unawaited_coroutine_in_comprehension_is_awaited(manager):
 async def test_auto_await_false_restores_strict_mode(manager):
     # Opt-out (ha-repl --no-auto-await): forgetting await behaves exactly as
     # it would in component code.
-    result = await run(
-        manager, "import asyncio\nc = asyncio.sleep(0, result=9)\nc", auto_await=False
-    )
+    result = await run(manager, "import asyncio\nc = asyncio.sleep(0, result=9)\nc", auto_await=False)
     assert result.value.startswith("<coroutine object sleep")
     await run(manager, "c.close()", auto_await=False)
 
@@ -106,13 +94,7 @@ async def test_auto_await_does_not_rewrite_nested_function_bodies(manager):
     # def's body, wrapping the inner call in `await` would be a SyntaxError
     # ("await outside async function") - it must stay a plain, unawaited
     # call there, auto-awaited only once it surfaces from `wrapper()` itself.
-    code = (
-        "async def helper():\n"
-        "    return 1\n"
-        "def wrapper():\n"
-        "    return helper()\n"
-        "wrapper()"
-    )
+    code = "async def helper():\n    return 1\ndef wrapper():\n    return helper()\nwrapper()"
     result = await run(manager, code)
     assert result.error is None
     assert result.value == "1"
@@ -254,10 +236,7 @@ async def test_help_shows_preloaded_doc_url_for_known_types(manager):
 
     FakeHass.__module__ = "homeassistant.core"
     FakeHass.__qualname__ = "HomeAssistant"
-    assert (
-        session_mod._doc_url(FakeHass())
-        == "https://developers.home-assistant.io/docs/dev_101_hass"
-    )
+    assert session_mod._doc_url(FakeHass()) == "https://developers.home-assistant.io/docs/dev_101_hass"
 
 
 async def test_help_on_instance_is_condensed(manager):
@@ -347,11 +326,7 @@ async def test_help_survives_unresolvable_forward_ref_annotation(manager):
     # resolution raises NameError (not TypeError/ValueError) deep inside inspect.
     # help() must fall back to the raw annotation rather than crash the session.
     code = (
-        "class Widget:\n"
-        "    def attach(self, platform: 'EntityPlatform') -> None:\n"
-        "        pass\n"
-        "w = Widget()\n"
-        "help(w)"
+        "class Widget:\n    def attach(self, platform: 'EntityPlatform') -> None:\n        pass\nw = Widget()\nhelp(w)"
     )
     result = await run(manager, code)
     assert result.error is None
@@ -382,12 +357,7 @@ async def test_help_full_is_pythons_own_page(manager):
 
 
 async def test_help_shows_string_annotations_unquoted(manager):
-    code = (
-        "class Box:\n"
-        "    def put(self, thing: 'str | None' = None) -> 'Box':\n"
-        "        return self\n"
-        "help(Box())"
-    )
+    code = "class Box:\n    def put(self, thing: 'str | None' = None) -> 'Box':\n        return self\nhelp(Box())"
     assert "put(thing: str | None=None) -> Box" in (await run(manager, code)).stdout
 
 
@@ -478,12 +448,8 @@ async def test_value_tree_honours_a_custom_repr_on_a_container_or_dataclass(mana
 
 
 async def test_value_tree_survives_cycles_and_broken_reprs(manager):
-    assert (await run(manager, "l = []\nl.append(l)\nl")).value_tree == [
-        {"t": "repr", "r": "..."}
-    ]
-    code = (
-        "class Bad:\n    def __repr__(self):\n        raise RuntimeError('no')\nBad()"
-    )
+    assert (await run(manager, "l = []\nl.append(l)\nl")).value_tree == [{"t": "repr", "r": "..."}]
+    code = "class Bad:\n    def __repr__(self):\n        raise RuntimeError('no')\nBad()"
     result = await run(manager, code)
     assert result.error is None
     assert result.value_tree == {"t": "repr", "r": "<repr-error 'no'>"}
@@ -590,12 +556,7 @@ def test_server_side_code_does_not_import_rich():
             for line in source.read_text().splitlines()
             if line.lstrip().startswith(("import ", "from "))
         }, source.name
-    assert not any(
-        "rich" in r
-        for r in json.loads((_path.parent / "manifest.json").read_text())[
-            "requirements"
-        ]
-    )
+    assert not any("rich" in r for r in json.loads((_path.parent / "manifest.json").read_text())["requirements"])
 
 
 _THING = """
@@ -729,10 +690,7 @@ async def test_show_as_text_is_an_attribute_to_a_line(manager):
     assert result.shown
     assert not (await run(manager, "thing.part")).shown
     result = await run(manager, "show({'a': [1, (2,)], 'b': set()}, depth=3)")
-    assert result.value == (
-        "{\n    'a': [\n        1,\n        (\n            2,\n        ),\n    ],\n"
-        "    'b': {},\n}"
-    )
+    assert result.value == ("{\n    'a': [\n        1,\n        (\n            2,\n        ),\n    ],\n    'b': {},\n}")
 
 
 async def test_cancel_stops_running_code_and_reports_where(manager):
@@ -751,12 +709,7 @@ async def test_cancel_stops_running_code_and_reports_where(manager):
 
 
 async def test_cancel_with_no_session_named_stops_every_session(manager):
-    runs = [
-        asyncio.ensure_future(
-            run(manager, "import asyncio\nawait asyncio.sleep(10)", name)
-        )
-        for name in ("a", "b")
-    ]
+    runs = [asyncio.ensure_future(run(manager, "import asyncio\nawait asyncio.sleep(10)", name)) for name in ("a", "b")]
     manager.get("idle")
     await asyncio.sleep(0.01)
     assert sorted(manager.cancel(None, "all")) == ["a", "b"]
@@ -770,9 +723,7 @@ async def test_cancel_with_nothing_running_stops_nothing(manager):
 
 
 async def test_cancelling_the_caller_still_propagates(manager):
-    run_ = asyncio.ensure_future(
-        run(manager, "import asyncio\nawait asyncio.sleep(10)")
-    )
+    run_ = asyncio.ensure_future(run(manager, "import asyncio\nawait asyncio.sleep(10)"))
     await asyncio.sleep(0.01)
     run_.cancel()
     with pytest.raises(asyncio.CancelledError):
@@ -796,15 +747,7 @@ async def test_summary_says_how_a_run_went(manager):
 
 
 async def test_value_tree_falls_back_to_repr_where_fields_cant_be_read(manager):
-    code = (
-        "import dataclasses\n"
-        "@dataclasses.dataclass\n"
-        "class D:\n"
-        "    x: int\n"
-        "d = D(1)\n"
-        "del d.x\n"
-        "[d]"
-    )
+    code = "import dataclasses\n@dataclasses.dataclass\nclass D:\n    x: int\nd = D(1)\ndel d.x\n[d]"
     result = await run(manager, code)
     assert result.error is None
     (tree,) = result.value_tree
@@ -821,12 +764,7 @@ async def test_value_tree_of_an_attrs_class_is_its_fields(manager):
 
 
 async def test_a_value_too_big_for_its_tree_is_sent_as_text(manager):
-    code = (
-        "class Long:\n"
-        "    def __repr__(self):\n"
-        "        return 'x' * 600_000\n"
-        "[Long(), Long()]"
-    )
+    code = "class Long:\n    def __repr__(self):\n        return 'x' * 600_000\n[Long(), Long()]"
     result = await run(manager, code)
     assert result.value_tree is None
     assert result.truncated
@@ -907,11 +845,6 @@ async def test_errors_that_hide_their_cause_or_their_message(manager):
     code = "try:\n    1 / 0\nexcept ZeroDivisionError:\n    raise ValueError('v') from None"
     (only,) = (await run(manager, code)).error["stacks"]
     assert only["type"] == "ValueError"
-    code = (
-        "class Quiet(Exception):\n"
-        "    def __str__(self):\n"
-        "        raise RuntimeError('no')\n"
-        "raise Quiet()"
-    )
+    code = "class Quiet(Exception):\n    def __str__(self):\n        raise RuntimeError('no')\nraise Quiet()"
     (stack,) = (await run(manager, code)).error["stacks"]
     assert stack["message"] == "<exception str() failed>"

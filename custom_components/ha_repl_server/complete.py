@@ -68,10 +68,7 @@ class Completions:
 
     def as_dict(self) -> dict[str, Any]:
         return {
-            "items": [
-                {"label": i.label, "kind": i.kind, "detail": i.detail}
-                for i in self.items
-            ],
+            "items": [{"label": i.label, "kind": i.kind, "detail": i.detail} for i in self.items],
             "replace": self.replace,
             "incomplete": self.incomplete,
         }
@@ -118,11 +115,7 @@ class Signature:
                 if param.name == keyword and param.kind != "POSITIONAL_ONLY":
                     return i
             return kinds.index("VAR_KEYWORD") if "VAR_KEYWORD" in kinds else None
-        positional = [
-            i
-            for i, kind in enumerate(kinds)
-            if kind in ("POSITIONAL_ONLY", "POSITIONAL_OR_KEYWORD")
-        ]
+        positional = [i for i, kind in enumerate(kinds) if kind in ("POSITIONAL_ONLY", "POSITIONAL_OR_KEYWORD")]
         if position < len(positional):
             return positional[position]
         return kinds.index("VAR_POSITIONAL") if "VAR_POSITIONAL" in kinds else None
@@ -200,11 +193,7 @@ class _Budget:
 
     def take[T](self, items: Iterable[T]) -> Iterator[T]:
         for n, item in enumerate(items):
-            if (
-                self.deadline is not None
-                and n % 64 == 0
-                and time.monotonic() > self.deadline
-            ):
+            if self.deadline is not None and n % 64 == 0 and time.monotonic() > self.deadline:
                 self.ran_out = True
                 return
             yield item
@@ -291,9 +280,7 @@ def _scan(text: str) -> tuple[list[list[Any]], int | None]:
     return stack, opened if quote else None
 
 
-def signature(
-    source: str, cursor: int, namespace: Mapping[str, Any]
-) -> Signature | None:
+def signature(source: str, cursor: int, namespace: Mapping[str, Any]) -> Signature | None:
     """The signature of the call `cursor` is inside, if it can be found
     without running anything."""
     text = source[:cursor]
@@ -320,9 +307,7 @@ def signature(
         name,
         [_param(p) for p in inspected.parameters.values()],
         "" if returns is inspect.Signature.empty else str(returns),
-        next((line.strip() for line in doc.splitlines() if line.strip()), "")[:120]
-        if isinstance(doc, str)
-        else "",
+        next((line.strip() for line in doc.splitlines() if line.strip()), "")[:120] if isinstance(doc, str) else "",
     )
 
 
@@ -330,9 +315,7 @@ def _doc(obj: Any) -> str | None:
     """A docstring, read only where reading it can't run anything."""
     if isinstance(obj, type):
         doc = vars(obj).get("__doc__")
-    elif isinstance(
-        obj, (types.FunctionType, types.BuiltinFunctionType, types.MethodType)
-    ):
+    elif isinstance(obj, (types.FunctionType, types.BuiltinFunctionType, types.MethodType)):
         doc = obj.__doc__
     else:
         doc = inspect.getattr_static(obj, "__doc__", None)
@@ -366,8 +349,7 @@ def _keywords(text: str, namespace: Mapping[str, Any]) -> dict[str, Item]:
     return {
         f"{param.name}=": Item(f"{param.name}=", "parameter", param.text)
         for param in found.params
-        if param.kind in ("POSITIONAL_OR_KEYWORD", "KEYWORD_ONLY")
-        and param.name not in given
+        if param.kind in ("POSITIONAL_OR_KEYWORD", "KEYWORD_ONLY") and param.name not in given
     }
 
 
@@ -410,9 +392,7 @@ def _complete_string(
     return result
 
 
-def _slot(
-    before: str, namespace: Mapping[str, Any]
-) -> tuple[str, dict[str, str]] | None:
+def _slot(before: str, namespace: Mapping[str, Any]) -> tuple[str, dict[str, str]] | None:
     """The name a string starting after `before` is given to, and the
     strings given by name before it in the same call: `("service",
     {"domain": "light"})` for `hass.services.async_call("light", "`.
@@ -668,9 +648,7 @@ def _declared(cls: type) -> dict[str, str]:
     return declared
 
 
-def _annotated(
-    annotation: str, owner: type | None, globals_: Mapping[str, Any] | None = None
-) -> _Type | None:
+def _annotated(annotation: str, owner: type | None, globals_: Mapping[str, Any] | None = None) -> _Type | None:
     """The class an annotation names - the first, of a union - looked up by
     name, never evaluated."""
     if globals_ is None:
@@ -757,9 +735,7 @@ def _item(name: str, raw: Any) -> Item:
         return Item(name, "class")
     if isinstance(raw, types.ModuleType):
         return Item(name, "module")
-    if isinstance(
-        raw, (types.FunctionType, types.BuiltinFunctionType, types.MethodType)
-    ):
+    if isinstance(raw, (types.FunctionType, types.BuiltinFunctionType, types.MethodType)):
         return Item(name, "function", _signature(raw))
     if callable(raw) and inspect.ismethoddescriptor(raw):
         return Item(name, "function")
@@ -803,9 +779,7 @@ def rank(name: str, typed: str) -> tuple[bool, bool, str]:
     )
 
 
-def _matching(
-    members: dict[str, Item], prefix: str, limit: int, clock: _Budget | None = None
-) -> Completions:
+def _matching(members: dict[str, Item], prefix: str, limit: int, clock: _Budget | None = None) -> Completions:
     pairs = members.items() if clock is None else clock.take(members.items())
     items = [item for name, item in pairs if matches(name, prefix)]
     # A call's own parameters first.
@@ -841,9 +815,7 @@ _REPOSITORIES = (
 )
 
 
-def source(
-    expression: str, namespace: Mapping[str, Any], versions: Mapping[str, str]
-) -> Source | None:
+def source(expression: str, namespace: Mapping[str, Any], versions: Mapping[str, str]) -> Source | None:
     """Where the source of what `expression` names is, found without
     running anything - for an instance, its class's. `versions` gives the
     version of a package _REPOSITORIES knows that isn't in sys.modules to
@@ -867,11 +839,7 @@ def source(
     elif isinstance(target, type):
         module, name = target.__module__, _qualified(target)
         line = vars(target).get("__firstlineno__", 1)
-        file = (
-            vars(sys.modules[module]).get("__file__") or ""
-            if module in sys.modules
-            else ""
-        )
+        file = vars(sys.modules[module]).get("__file__") or "" if module in sys.modules else ""
     else:
         return None
     return Source(name, file, line, _url(module, file, line, versions) if file else "")
@@ -893,9 +861,7 @@ def _defined(obj: Any) -> Any:
 
 def _url(module: str, file: str, line: int, versions: Mapping[str, str]) -> str:
     path = module.replace(".", "/")
-    rel = next(
-        (end for end in (f"{path}.py", f"{path}/__init__.py") if file.endswith(end)), ""
-    )
+    rel = next((end for end in (f"{path}.py", f"{path}/__init__.py") if file.endswith(end)), "")
     if not rel:
         return ""
     for package, repository, folder, tag, branch in _REPOSITORIES:
@@ -914,9 +880,7 @@ def _url(module: str, file: str, line: int, versions: Mapping[str, str]) -> str:
 
 def _version(package: str) -> str:
     """Home Assistant's version, if it's running here."""
-    const = (
-        sys.modules.get("homeassistant.const") if package == "homeassistant" else None
-    )
+    const = sys.modules.get("homeassistant.const") if package == "homeassistant" else None
     version = vars(const).get("__version__") if const is not None else None
     return version if isinstance(version, str) else ""
 
@@ -959,9 +923,7 @@ def describe(expression: str, namespace: Mapping[str, Any]) -> Doc | None:
         )
     found = None if node is None else _resolve(node, namespace)
     if isinstance(found, _Type):
-        return Doc(
-            expression, "instance", _qualified(found.cls), doc=_docstring(found.cls)
-        )
+        return Doc(expression, "instance", _qualified(found.cls), doc=_docstring(found.cls))
     if not isinstance(found, _Value):
         return None
     obj = found.obj
@@ -969,13 +931,9 @@ def describe(expression: str, namespace: Mapping[str, Any]) -> Doc | None:
         obj = obj.__func__
     if isinstance(obj, type):
         init = inspect.getattr_static(obj, "__init__", None)
-        signature = (
-            "" if init in (None, object.__init__) else _signature(init, full=True)
-        )
+        signature = "" if init in (None, object.__init__) else _signature(init, full=True)
         return Doc(expression, "class", _qualified(obj), signature, _docstring(obj))
-    if isinstance(
-        obj, (types.FunctionType, types.BuiltinFunctionType, types.MethodType)
-    ):
+    if isinstance(obj, (types.FunctionType, types.BuiltinFunctionType, types.MethodType)):
         return Doc(
             expression,
             "function",
@@ -984,9 +942,7 @@ def describe(expression: str, namespace: Mapping[str, Any]) -> Doc | None:
             _docstring(obj),
         )
     if isinstance(obj, types.ModuleType):
-        return Doc(
-            expression, "module", vars(obj).get("__name__", ""), doc=_docstring(obj)
-        )
+        return Doc(expression, "module", vars(obj).get("__name__", ""), doc=_docstring(obj))
     value = ""
     if type(obj) in _PLAIN:
         value = reprlib.Repr(maxstring=200).repr(obj)

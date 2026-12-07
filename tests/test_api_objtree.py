@@ -254,12 +254,8 @@ async def test_find_raw_yields_show_shaped_dict_not_a_pair(tree: ApiObjTree):
 async def test_find_names_vs_find_paths_unaffected_by_raw(tree: ApiObjTree):
     # find_paths()/find_names() never pass raw through - they only need
     # .path/.entity_id, which stay simple strings either way.
-    assert list(tree.find_names(area="Kitchen", platform="hue")) == [
-        "light.kitchen_lights"
-    ]
-    assert list(tree.find_paths(area="Kitchen", platform="hue")) == [
-        "/hue/light/kitchen_lights"
-    ]
+    assert list(tree.find_names(area="Kitchen", platform="hue")) == ["light.kitchen_lights"]
+    assert list(tree.find_paths(area="Kitchen", platform="hue")) == ["/hue/light/kitchen_lights"]
 
 
 async def test_find_names_returns_entity_ids(tree: ApiObjTree):
@@ -271,12 +267,8 @@ async def test_find_names_returns_entity_ids(tree: ApiObjTree):
 
 async def test_find_names_vs_find_paths(tree: ApiObjTree):
     # Same filter, two different string forms of the same match.
-    assert list(tree.find_names(area="Kitchen", platform="hue")) == [
-        "light.kitchen_lights"
-    ]
-    assert list(tree.find_paths(area="Kitchen", platform="hue")) == [
-        "/hue/light/kitchen_lights"
-    ]
+    assert list(tree.find_names(area="Kitchen", platform="hue")) == ["light.kitchen_lights"]
+    assert list(tree.find_paths(area="Kitchen", platform="hue")) == ["/hue/light/kitchen_lights"]
 
 
 async def test_find_unknown_area_raises_immediately(tree: ApiObjTree):
@@ -358,9 +350,7 @@ async def test_entity_with_no_state_is_not_available():
     cache = Cache(
         FakeClient({
             "get_states": [],
-            "config/entity_registry/list": [
-                {**ENTITY_REGISTRY[0], "disabled_by": "user"}
-            ],
+            "config/entity_registry/list": [{**ENTITY_REGISTRY[0], "disabled_by": "user"}],
             "config/device_registry/list": DEVICE_REGISTRY,
             "config/area_registry/list": AREA_REGISTRY,
             "config/label_registry/list": LABEL_REGISTRY,
@@ -480,10 +470,7 @@ async def test_an_action_is_described(actions: ApiObjTree):
         "description": "Topic to publish to.",
         "required": True,
     }
-    assert (
-        _action(actions, "/mqtt/action/dump").description
-        == "Writes all messages on a topic."
-    )
+    assert _action(actions, "/mqtt/action/dump").description == "Writes all messages on a topic."
     assert action.supports_response == "none"
     assert _action(actions, "/weather/action/get_forecasts").supports_response == "only"
     assert (await action.describe())["description"].startswith("Publishes")
@@ -503,16 +490,12 @@ async def test_an_action_is_described(actions: ApiObjTree):
     }
 
 
-async def test_calling_an_action_sends_a_call_service(
-    actions: ApiObjTree, client: FakeClient
-):
+async def test_calling_an_action_sends_a_call_service(actions: ApiObjTree, client: FakeClient):
     publish = _action(actions, "/mqtt/action/publish")
     forecasts = _action(actions, "/weather/action/get_forecasts")
 
     assert await publish(topic="shed/fan", payload="on") is None
-    assert await forecasts(target={"entity_id": "weather.home"}, type="daily") == {
-        "weather.home": {"forecast": []}
-    }
+    assert await forecasts(target={"entity_id": "weather.home"}, type="daily") == {"weather.home": {"forecast": []}}
 
     assert client.sent[-2:] == [
         (
@@ -553,9 +536,7 @@ async def test_find_goes_through_actions_with_everything_else(actions: ApiObjTre
         "/hue/light/kitchen_lights",
         "/hue/light/lounge_lamp",
     ]
-    assert sorted(actions.find_names(platform="hue", domain="action")) == [
-        "hue.activate_scene"
-    ]
+    assert sorted(actions.find_names(platform="hue", domain="action")) == ["hue.activate_scene"]
     assert sorted(actions.find_names(domain="light")) == [
         "light.kitchen_lights",
         "light.lounge_lamp",

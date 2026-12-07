@@ -121,10 +121,7 @@ def _dev_summary(catalogue: dict[str, Any]) -> str:
     changes = catalogue.get("dev_counts")
     if not changes:
         return ""
-    return (
-        f" On the dev branch, for an upcoming release: {changes['upcoming']} upcoming, "
-        f"and {changes['going']} going."
-    )
+    return f" On the dev branch, for an upcoming release: {changes['upcoming']} upcoming, and {changes['going']} going."
 
 
 def _code(text: Any) -> str:
@@ -143,17 +140,9 @@ def _row(entry: dict[str, Any], names: dict[str, str], url: str) -> str:
     if entry.get("note"):
         note = escape(entry["note"])
         found = f"{found}. {note}" if found else note
-    source = (
-        f'<a href="{escape(url)}">{escape(entry["module"].removeprefix("homeassistant."))}</a>'
-        if url
-        else ""
-    )
+    source = f'<a href="{escape(url)}">{escape(entry["module"].removeprefix("homeassistant."))}</a>' if url else ""
     # Words, not just a colour, so the filter box finds them too
-    tags = "".join(
-        f' <span class="ec-tag ec-{tag}">{tag}</span>'
-        for tag in ("upcoming", "going")
-        if entry.get(tag)
-    )
+    tags = "".join(f' <span class="ec-tag ec-{tag}">{tag}</span>' for tag in ("upcoming", "going") if entry.get(tag))
     cells = [
         _code(entry.get("event_type")) + tags,
         names[entry["kind"]],
@@ -165,9 +154,7 @@ def _row(entry: dict[str, Any], names: dict[str, str], url: str) -> str:
     change = next((tag for tag in ("upcoming", "going") if entry.get(tag)), "")
     return (
         f'<tr data-kind="{entry["kind"]}" data-certain="{str(entry["certain"]).lower()}"'
-        f' data-change="{change}">'
-        + "".join(f"<td>{cell}</td>" for cell in cells)
-        + "</tr>"
+        f' data-change="{change}">' + "".join(f"<td>{cell}</td>" for cell in cells) + "</tr>"
     )
 
 
@@ -183,9 +170,7 @@ def _changes(dev_counts: dict[str, int] | None) -> str:
     ]
     radios = "".join(
         f'<label><input type="radio" name="ec-change" value="{value}"'
-        f"{' checked' if not value else ''}> {name}"
-        + (f" ({dev_counts.get(key, 0)})" if key else "")
-        + "</label>"
+        f"{' checked' if not value else ''}> {name}" + (f" ({dev_counts.get(key, 0)})" if key else "") + "</label>"
         for value, name, key in choices
     )
     return f"<fieldset><legend>On the dev branch</legend>{radios}</fieldset>"
@@ -215,9 +200,7 @@ def render(catalogue: dict[str, Any]) -> str:
     counts = catalogue["counts"]
     names = {kind: name for kind, name, _, _ in KINDS}
     heads = "".join(f'<th><button type="button">{h}</button></th>' for h in HEADINGS)
-    rows = "".join(
-        _row(entry, names, _url(catalogue, entry)) for entry in catalogue["events"]
-    )
+    rows = "".join(_row(entry, names, _url(catalogue, entry)) for entry in catalogue["events"])
     kinds = "\n".join(f"- **{name}**: {about}" for _, name, _, about in KINDS)
     return "\n\n".join([
         (
@@ -226,8 +209,7 @@ def render(catalogue: dict[str, Any]) -> str:
             f"As of Home Assistant **{catalogue['home_assistant']}**, the latest release "
             "that changed it: "
             f"{counts['event']} events, {counts['entity_event_type']} event entity types, "
-            f"and {counts['unknown']} constants not yet decided."
-            + _dev_summary(catalogue)
+            f"and {counts['unknown']} constants not yet decided." + _dev_summary(catalogue)
         ),
         (
             f"Download: [CSV, for a spreadsheet]({DOWNLOADS}.csv) · [JSON]({DOWNLOADS}.json) · "
@@ -286,9 +268,7 @@ def history(limit: int = FEED_ITEMS) -> list[Version]:
     Empty without git, or with only one version in a shallow clone."""
     path = CATALOGUE.relative_to(ROOT).as_posix()
     try:
-        log = _git(
-            "log", "--first-parent", f"-n{limit + 1}", "--format=%H %cI", "--", path
-        )
+        log = _git("log", "--first-parent", f"-n{limit + 1}", "--format=%H %cI", "--", path)
         versions = []
         for line in reversed(log.splitlines()):
             commit, date = line.split()
@@ -313,9 +293,7 @@ def _events(catalogue: dict[str, Any]) -> dict[tuple[str, str], _Event]:
             kind=group[0]["kind"],
             certain=any(e["certain"] for e in group),
             integration=group[0].get("integration") or key[1],
-            constants=tuple(
-                sorted({e["constant"] for e in group if e.get("constant")})
-            ),
+            constants=tuple(sorted({e["constant"] for e in group if e.get("constant")})),
             upcoming=all(e.get("upcoming") for e in group),
             going=all(e.get("going") for e in group),
         )
@@ -334,9 +312,7 @@ SECTIONS = [
 ]
 
 
-def changes(
-    before: dict[str, Any], after: dict[str, Any]
-) -> dict[str, list[tuple[_Event, str]]]:
+def changes(before: dict[str, Any], after: dict[str, Any]) -> dict[str, list[tuple[_Event, str]]]:
     """What a reader is told changed between two versions of the catalogue,
     by section: each event, with what changed about it ("" but for
     "changed"). A release's events and the dev branch's upcoming ones are
@@ -371,21 +347,12 @@ def _differences(was: _Event, now: _Event) -> str:
     if was.certain != now.certain:
         said.append("now certain" if now.certain else "now only probable")
     if was.constants != now.constants:
-        said.append(
-            f"constant {', '.join(was.constants) or 'none'} → "
-            f"{', '.join(now.constants) or 'none'}"
-        )
+        said.append(f"constant {', '.join(was.constants) or 'none'} → {', '.join(now.constants) or 'none'}")
     return "; ".join(said)
 
 
-def _title(
-    before: dict[str, Any], after: dict[str, Any], found: dict[str, list]
-) -> str:
-    counts = ", ".join(
-        f"{len(found[key])} {name.split(',')[0].lower()}"
-        for key, name in SECTIONS
-        if found[key]
-    )
+def _title(before: dict[str, Any], after: dict[str, Any], found: dict[str, list]) -> str:
+    counts = ", ".join(f"{len(found[key])} {name.split(',')[0].lower()}" for key, name in SECTIONS if found[key])
     # What moved on: a release, or the dev branch at the next weekly scan -
     # or neither, when the catalogue itself was corrected
     release = after["home_assistant"]
@@ -457,9 +424,7 @@ def feed(versions: list[Version], site_url: str) -> str:
                 found,
             ))
     if items:
-        ET.SubElement(channel, "lastBuildDate").text = format_datetime(
-            items[-1][0].date
-        )
+        ET.SubElement(channel, "lastBuildDate").text = format_datetime(items[-1][0].date)
     for version, title, found in reversed(items):
         item = ET.SubElement(channel, "item")
         ET.SubElement(item, "title").text = title
@@ -504,8 +469,7 @@ def on_nav(nav, config, files):
     would make it "Events" - keeping its URL, /events/, as it is."""
     for item in nav.items:
         if item.is_section and any(
-            getattr(child, "file", None) and child.file.src_uri == "events/index.md"
-            for child in item.children
+            getattr(child, "file", None) and child.file.src_uri == "events/index.md" for child in item.children
         ):
             item.title = "Event Catalogue"
     return nav

@@ -154,9 +154,7 @@ class _Socket:
 
     async def next_payload(self) -> str:
         if self.dead:
-            raise niquests.exceptions.ConnectionError(
-                ConnectionResetError("Connection lost")
-            )
+            raise niquests.exceptions.ConnectionError(ConnectionResetError("Connection lost"))
         return json.dumps(self._replies.pop(0))
 
     async def close(self) -> None:

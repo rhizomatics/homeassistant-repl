@@ -47,9 +47,7 @@ async def run_api_repl(
         print(f"ha-repl: hass_api unavailable: {err}", file=sys.stderr)
         rest_client = None
 
-    session = LocalSession(
-        {"obj": ApiObjTree(cache), "hass_api": rest_client}, auto_await=auto_await
-    )
+    session = LocalSession({"obj": ApiObjTree(cache), "hass_api": rest_client}, auto_await=auto_await)
 
     completer = HaCompleter(session.globals_, strings=cache.strings)
     prompt = python_prompt(HISTORY, completer)

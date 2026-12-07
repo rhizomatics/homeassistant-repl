@@ -69,9 +69,7 @@ async def test_sql_select_returns_rows_as_arrow_ipc(recorder_mock, hass: HomeAss
     assert _batch(result).to_pylist() == [{"entity_id": "sensor.test", "state": "42"}]
 
 
-async def test_sql_column_types_from_recorder_schema(
-    recorder_mock, hass: HomeAssistant
-):
+async def test_sql_column_types_from_recorder_schema(recorder_mock, hass: HomeAssistant):
     hass.states.async_set("sensor.test", "42")
     await _settle(hass)
 
@@ -82,9 +80,7 @@ async def test_sql_column_types_from_recorder_schema(
     assert (field.name, str(field.type)) == ("metadata_id", "Type.INT64")
 
 
-async def test_sql_unknown_column_falls_back_to_value_inference(
-    recorder_mock, hass: HomeAssistant
-):
+async def test_sql_unknown_column_falls_back_to_value_inference(recorder_mock, hass: HomeAssistant):
     result = await sql(hass, "select count(*) as n from states_meta")
 
     batch = _batch(result)
@@ -92,9 +88,7 @@ async def test_sql_unknown_column_falls_back_to_value_inference(
     assert str(batch.schema.fields[0].type) == "Type.INT64"
 
 
-async def test_sql_with_no_rows_still_carries_the_columns(
-    recorder_mock, hass: HomeAssistant
-):
+async def test_sql_with_no_rows_still_carries_the_columns(recorder_mock, hass: HomeAssistant):
     result = await sql(hass, "select entity_id from states_meta where 1 = 0")
 
     assert result.rowcount == 0
@@ -113,9 +107,7 @@ async def test_sql_max_rows_truncates_and_flags_it(recorder_mock, hass: HomeAssi
 
 
 async def test_sql_max_rows_none_removes_the_cap(recorder_mock, hass: HomeAssistant):
-    result = await sql(
-        hass, "select 1 as a union all select 2 union all select 3", max_rows=None
-    )
+    result = await sql(hass, "select 1 as a union all select 2 union all select 3", max_rows=None)
     assert result.rowcount == 3
     assert result.truncated is False
 
@@ -140,16 +132,12 @@ async def test_sql_rejects_bad_max_rows(recorder_mock, hass: HomeAssistant):
         await sql(hass, "select 1", max_rows=0)
 
 
-async def test_sql_state_history_has_entity_id_without_a_join(
-    recorder_mock, hass: HomeAssistant
-):
+async def test_sql_state_history_has_entity_id_without_a_join(recorder_mock, hass: HomeAssistant):
     hass.states.async_set("sensor.test", "42")
     hass.states.async_set("sensor.other", "7")
     await _settle(hass)
 
-    result = await sql(
-        hass, "select * from state_history where entity_id = 'sensor.test'"
-    )
+    result = await sql(hass, "select * from state_history where entity_id = 'sensor.test'")
 
     rows = _batch(result).to_pylist()
     assert [(r["entity_id"], r["state"]) for r in rows] == [("sensor.test", "42")]
@@ -160,9 +148,7 @@ async def test_sql_state_history_has_entity_id_without_a_join(
     assert not {"metadata_id", "last_updated", "attributes", "event_id"} & set(names)
 
 
-async def test_sql_state_history_joins_a_with_clause_and_itself(
-    recorder_mock, hass: HomeAssistant
-):
+async def test_sql_state_history_joins_a_with_clause_and_itself(recorder_mock, hass: HomeAssistant):
     hass.states.async_set("sensor.test", "1")
     hass.states.async_set("sensor.test", "2")
     await _settle(hass)
@@ -178,15 +164,11 @@ async def test_sql_state_history_joins_a_with_clause_and_itself(
     assert _batch(result).to_pylist() == [{"state": "2", "previous": "1"}]
 
 
-async def test_sql_event_history_has_event_type_without_a_join(
-    recorder_mock, hass: HomeAssistant
-):
+async def test_sql_event_history_has_event_type_without_a_join(recorder_mock, hass: HomeAssistant):
     hass.bus.async_fire("test_happened", {"n": 1})
     await _settle(hass)
 
-    result = await sql(
-        hass, "select * from event_history where event_type = 'test_happened'"
-    )
+    result = await sql(hass, "select * from event_history where event_type = 'test_happened'")
 
     rows = _batch(result).to_pylist()
     assert len(rows) == 1
@@ -196,12 +178,8 @@ async def test_sql_event_history_has_event_type_without_a_join(
     assert not {"event_type_id", "time_fired", "event_data"} & set(names)
 
 
-@pytest.mark.parametrize(
-    "table", ["statistics_history", "statistics_short_term_history"]
-)
-async def test_sql_statistics_tables_have_statistic_id_without_a_join(
-    recorder_mock, hass: HomeAssistant, table: str
-):
+@pytest.mark.parametrize("table", ["statistics_history", "statistics_short_term_history"])
+async def test_sql_statistics_tables_have_statistic_id_without_a_join(recorder_mock, hass: HomeAssistant, table: str):
     start = dt_util.utcnow().replace(minute=0, second=0, microsecond=0)
     async_add_external_statistics(
         hass,
@@ -221,9 +199,7 @@ async def test_sql_statistics_tables_have_statistic_id_without_a_join(
     )
     await _settle(hass)
 
-    result = await sql(
-        hass, f"select * from {table} where statistic_id = 'test:energy'"
-    )
+    result = await sql(hass, f"select * from {table} where statistic_id = 'test:energy'")
 
     rows = _batch(result).to_pylist()
     names = [f.name for f in _batch(result).schema.fields]
@@ -245,18 +221,12 @@ async def test_sql_statistics_tables_have_statistic_id_without_a_join(
         ),
         (
             "select 1 from event_history e join state_history s",
-            (
-                "with state_history as (...), event_history as (...) "
-                "select 1 from event_history e join state_history s"
-            ),
+            ("with state_history as (...), event_history as (...) select 1 from event_history e join state_history s"),
         ),
         # a virtual table's name inside another's is not a mention of it
         (
             "select 1 from statistics_short_term_history",
-            (
-                "with statistics_short_term_history as (...) "
-                "select 1 from statistics_short_term_history"
-            ),
+            ("with statistics_short_term_history as (...) select 1 from statistics_short_term_history"),
         ),
         (
             "-- recent\n  SELECT 1 FROM State_History",
@@ -268,10 +238,7 @@ async def test_sql_statistics_tables_have_statistic_id_without_a_join(
         ),
         (
             "WITH RECURSIVE a as (select 1 from state_history) select * from a",
-            (
-                "WITH RECURSIVE state_history as (...), "
-                "a as (select 1 from state_history) select * from a"
-            ),
+            ("WITH RECURSIVE state_history as (...), a as (select 1 from state_history) select * from a"),
         ),
     ],
 )
@@ -281,15 +248,9 @@ def test_add_virtual_tables_defines_those_mentioned_in_one_with_clause(query, ex
 
 
 def test_add_virtual_tables_stops_one_being_built_whole_where_that_can_be_said():
-    assert " as not materialized (" in _add_virtual_tables(
-        "select 1 from state_history", "sqlite"
-    )
-    assert " as not materialized (" in _add_virtual_tables(
-        "select 1 from state_history", "postgresql"
-    )
-    assert "materialized" not in _add_virtual_tables(
-        "select 1 from state_history", "mysql"
-    )
+    assert " as not materialized (" in _add_virtual_tables("select 1 from state_history", "sqlite")
+    assert " as not materialized (" in _add_virtual_tables("select 1 from state_history", "postgresql")
+    assert "materialized" not in _add_virtual_tables("select 1 from state_history", "mysql")
 
 
 def test_table_schemas_lists_virtual_tables_among_the_tables():
@@ -331,21 +292,16 @@ def test_table_schemas_lists_current_recorder_tables_with_columns():
     assert described["states"] == ("States", "State change history.")
 
 
-async def test_sql_gives_recorder_columns_what_db_schema_says_they_hold(
-    recorder_mock, hass: HomeAssistant
-):
+async def test_sql_gives_recorder_columns_what_db_schema_says_they_hold(recorder_mock, hass: HomeAssistant):
     before = dt_util.utcnow() - timedelta(seconds=5)
-    hass.states.async_set(
-        "sensor.test", "42", context=Context(user_id=uuid.uuid4().hex)
-    )
+    hass.states.async_set("sensor.test", "42", context=Context(user_id=uuid.uuid4().hex))
     await _settle(hass)
     state = hass.states.get("sensor.test")
     assert state is not None
 
     result = await sql(
         hass,
-        "select last_updated_ts, context_id_bin, context_user_id_bin, "
-        "context_parent_id_bin from state_history",
+        "select last_updated_ts, context_id_bin, context_user_id_bin, context_parent_id_bin from state_history",
     )
 
     batch = _batch(result)
@@ -383,20 +339,14 @@ async def test_sql_datetime_and_boolean_columns(recorder_mock, hass: HomeAssista
     assert row["closed_incorrect"] is False
 
 
-async def test_sql_raw_leaves_values_as_the_database_has_them(
-    recorder_mock, hass: HomeAssistant
-):
+async def test_sql_raw_leaves_values_as_the_database_has_them(recorder_mock, hass: HomeAssistant):
     hass.states.async_set("sensor.test", "42")
     await _settle(hass)
     state = hass.states.get("sensor.test")
     assert state is not None
 
-    result = await sql(
-        hass, "select last_updated_ts, context_id_bin from state_history", raw=True
-    )
-    runs = await sql(
-        hass, "select start, closed_incorrect from recorder_runs", raw=True
-    )
+    result = await sql(hass, "select last_updated_ts, context_id_bin from state_history", raw=True)
+    runs = await sql(hass, "select start, closed_incorrect from recorder_runs", raw=True)
 
     (row,) = _batch(result).to_pylist()
     assert row["last_updated_ts"] == pytest.approx(state.last_updated.timestamp())
@@ -407,9 +357,7 @@ async def test_sql_raw_leaves_values_as_the_database_has_them(
     assert type(run["closed_incorrect"]) is int
 
 
-async def test_sql_a_column_only_named_like_a_recorder_one_goes_by_its_values(
-    recorder_mock, hass: HomeAssistant
-):
+async def test_sql_a_column_only_named_like_a_recorder_one_goes_by_its_values(recorder_mock, hass: HomeAssistant):
     result = await sql(hass, "select 'soon' as start_ts, 'x' as context_id_bin")
 
     assert _batch(result).to_pylist() == [{"start_ts": "soon", "context_id_bin": "x"}]

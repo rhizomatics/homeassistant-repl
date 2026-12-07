@@ -44,9 +44,7 @@ async def obj(hass: HomeAssistant) -> ObjTree:
     two = MockEntity(entity_id="sensor.test_two", unique_id="t2", name="Test Two")
     two._attr_state = "7"
     setup_test_component_platform(hass, "sensor", [one, two])
-    assert await async_setup_component(
-        hass, "sensor", {"sensor": [{"platform": "test"}]}
-    )
+    assert await async_setup_component(hass, "sensor", {"sensor": [{"platform": "test"}]})
     await hass.async_block_till_done()
     return ObjTree(hass)
 
@@ -130,9 +128,7 @@ async def test_find_respects_mode(obj: ObjTree):
 
 
 async def test_find_paths_accepts_a_regex_prefix(obj: ObjTree):
-    assert sorted(obj.find_paths("/test/sensor/test_one.*")) == [
-        "/test/sensor/test_one"
-    ]
+    assert sorted(obj.find_paths("/test/sensor/test_one.*")) == ["/test/sensor/test_one"]
 
 
 async def test_find_names_regex_matches_multiple(obj: ObjTree):
@@ -180,16 +176,12 @@ def calls(hass: HomeAssistant, obj: ObjTree) -> list[ServiceCall]:
         return {"said": call.data["word"]}
 
     hass.services.async_register("test", "poke", record)
-    hass.services.async_register(
-        "test", "ask", answer, supports_response=SupportsResponse.ONLY
-    )
+    hass.services.async_register("test", "ask", answer, supports_response=SupportsResponse.ONLY)
     hass.services.async_register("lonely", "wave", record)
     return made
 
 
-async def test_actions_are_a_level_beside_an_integrations_domains(
-    obj: ObjTree, calls: list[ServiceCall]
-):
+async def test_actions_are_a_level_beside_an_integrations_domains(obj: ObjTree, calls: list[ServiceCall]):
     # an integration with only actions is in the tree for them
     assert list(obj.keys()) == ["lonely", "test"]
     assert list(_subtree(obj, "/test").keys()) == ["action", "sensor"]
@@ -199,9 +191,7 @@ async def test_actions_are_a_level_beside_an_integrations_domains(
         obj["/test/action/nope"]
 
 
-async def test_an_action_can_be_looked_at_and_called(
-    hass: HomeAssistant, obj: ObjTree, calls: list[ServiceCall]
-):
+async def test_an_action_can_be_looked_at_and_called(hass: HomeAssistant, obj: ObjTree, calls: list[ServiceCall]):
     poke = _action(obj, "/test/action/poke")
 
     assert repr(poke) == "<action test.poke>"
@@ -258,9 +248,7 @@ async def test_actions_are_the_same_in_api_mode(obj: ObjTree, calls: list[Servic
     assert _action(obj, "/test/action/poke").action_id == "test.poke"
 
 
-async def test_find_goes_through_actions_with_everything_else(
-    obj: ObjTree, calls: list[ServiceCall]
-):
+async def test_find_goes_through_actions_with_everything_else(obj: ObjTree, calls: list[ServiceCall]):
     assert sorted(obj.find_names()) == [
         "lonely.wave",
         "sensor.test_one",
@@ -288,9 +276,7 @@ async def test_find_goes_through_actions_with_everything_else(
     assert [d["action"] for d in raw] == ["lonely.wave"]
 
 
-async def test_find_can_be_kept_to_one_object_type(
-    obj: ObjTree, calls: list[ServiceCall]
-):
+async def test_find_can_be_kept_to_one_object_type(obj: ObjTree, calls: list[ServiceCall]):
     assert all(isinstance(e, MockEntity) for e in obj.find(object_type="entity"))
     assert sorted(obj.find_names(platform="test", object_type="entity")) == [
         "sensor.test_one",
@@ -345,9 +331,7 @@ async def test_keys_that_lead_nowhere_are_key_errors(obj: ObjTree):
             obj[missing]
 
 
-async def test_find_and_show_refuse_paths_that_lead_nowhere(
-    obj: ObjTree, calls: list[ServiceCall]
-):
+async def test_find_and_show_refuse_paths_that_lead_nowhere(obj: ObjTree, calls: list[ServiceCall]):
     with pytest.raises(KeyError):
         list(obj.find_paths("/a/b/c/d"))
     with pytest.raises(KeyError):
@@ -387,14 +371,10 @@ async def test_find_by_area_label_and_device_area(hass: HomeAssistant, obj: ObjT
     house = ar.async_get(hass).async_create("House")
     outdoor = lr.async_get(hass).async_create("Outdoor")
     entities = er.async_get(hass)
-    entities.async_update_entity(
-        "sensor.test_one", area_id=shed.id, labels={outdoor.label_id}
-    )
+    entities.async_update_entity("sensor.test_one", area_id=shed.id, labels={outdoor.label_id})
     entry = MockConfigEntry(domain="test")
     entry.add_to_hass(hass)
-    device = dr.async_get(hass).async_get_or_create(
-        config_entry_id=entry.entry_id, identifiers={("test", "box")}
-    )
+    device = dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, identifiers={("test", "box")})
     dr.async_get(hass).async_update_device(device.id, area_id=house.id)
     # No area of its own: it's in its device's
     entities.async_update_entity("sensor.test_two", device_id=device.id)
@@ -444,9 +424,7 @@ async def test_api_platform_and_registry_entry_are_their_plain_types_too():
     assert "not an identifier" not in dir(entry)
 
 
-async def test_views_are_sequences_and_found_reads_through(
-    obj: ObjTree, calls: list[ServiceCall]
-):
+async def test_views_are_sequences_and_found_reads_through(obj: ObjTree, calls: list[ServiceCall]):
     keys = obj.keys()
     assert keys[0] == "lonely"
     assert list(reversed(keys)) == ["test", "lonely"]

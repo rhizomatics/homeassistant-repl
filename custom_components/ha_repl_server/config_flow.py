@@ -58,9 +58,7 @@ _ACK_FIELDS = (
     "ack_token",
 )
 
-_ACK_SCHEMA = vol.Schema({
-    vol.Required(field, default=False): bool for field in _ACK_FIELDS
-})
+_ACK_SCHEMA = vol.Schema({vol.Required(field, default=False): bool for field in _ACK_FIELDS})
 
 
 class HaReplServerConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -70,15 +68,11 @@ class HaReplServerConfigFlow(ConfigFlow, domain=DOMAIN):
     def async_get_options_flow(config_entry: ConfigEntry) -> HaReplServerOptionsFlow:
         return HaReplServerOptionsFlow()
 
-    async def async_step_user(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
+    async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
         if user_input is not None:
             if all(user_input.get(field) for field in _ACK_FIELDS):
-                return self.async_create_entry(
-                    title=TITLE, data={}, options=_DEFAULT_OPTIONS
-                )
+                return self.async_create_entry(title=TITLE, data={}, options=_DEFAULT_OPTIONS)
             errors["base"] = "ack_required"
         return self.async_show_form(
             step_id="user",
@@ -115,9 +109,7 @@ class HaReplServerOptionsFlow(OptionsFlowWithReload):
     immediately, no manual listener needed.
     """
 
-    async def async_step_init(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         options = self.config_entry.options
         now = dt_util.utcnow()
         if user_input is not None:
@@ -144,11 +136,9 @@ class HaReplServerOptionsFlow(OptionsFlowWithReload):
             # A suggested value, not a default: clearing the field has to
             # be a way of saying "no limit".
             left = _minutes_left(options, name, now) if exposed else None
-            fields[
-                vol.Optional(
-                    f"expose_{name}_minutes", description={"suggested_value": left}
-                )
-            ] = vol.All(vol.Coerce(int), vol.Range(min=1))
+            fields[vol.Optional(f"expose_{name}_minutes", description={"suggested_value": left})] = vol.All(
+                vol.Coerce(int), vol.Range(min=1)
+            )
         # In a section of their own, folded away: rarely changed. Defaulting
         # to {} fills in each limit's own default when it's left out. The
         # cast as websocket_api.py's: section() is typed for probatio.

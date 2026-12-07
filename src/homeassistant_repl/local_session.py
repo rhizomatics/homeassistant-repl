@@ -97,9 +97,7 @@ class LocalSession:
             # Always newline-terminated: rich's traceback rendering fails
             # ("substring not found") on a source with no newline in it at
             # all, i.e. any one-line command.
-            (source if source.endswith("\n") else source + "\n").splitlines(
-                keepends=True
-            ),
+            (source if source.endswith("\n") else source + "\n").splitlines(keepends=True),
             filename,
         )
         tree = ast.parse(source, filename, "exec")
@@ -191,17 +189,10 @@ class _AutoAwait(ast.NodeTransformer):
         return node
 
     def visit_Call(self, node: ast.Call) -> ast.AST:
-        if (
-            isinstance(node.func, ast.Name)
-            and node.func.id == "unawait"
-            and len(node.args) == 1
-            and not node.keywords
-        ):
+        if isinstance(node.func, ast.Name) and node.func.id == "unawait" and len(node.args) == 1 and not node.keywords:
             return node.args[0]
         self.generic_visit(node)
-        wrapped = ast.Call(
-            func=ast.Name(id="_maybe_await", ctx=ast.Load()), args=[node], keywords=[]
-        )
+        wrapped = ast.Call(func=ast.Name(id="_maybe_await", ctx=ast.Load()), args=[node], keywords=[])
         return ast.Await(value=wrapped)
 
 
@@ -231,9 +222,7 @@ def format_error(err: BaseException) -> dict[str, str]:
     return {
         "type": type(err).__name__,
         "message": str(err),
-        "traceback": "".join(
-            traceback.format_exception(type(err), err, _user_traceback(err))
-        ),
+        "traceback": "".join(traceback.format_exception(type(err), err, _user_traceback(err))),
     }
 
 

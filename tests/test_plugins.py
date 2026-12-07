@@ -54,16 +54,7 @@ def _file(tmp_path: Path, name: str, text: str) -> Path:
 
 
 def test_split_statements_keeps_line_numbers_and_whole_definitions():
-    source = (
-        "import json\n"
-        "\n"
-        "# a comment\n"
-        "@decorate\n"
-        "def f():\n"
-        "    return 1\n"
-        "\n"
-        "a = 1; b = 2\n"
-    )
+    source = "import json\n\n# a comment\n@decorate\ndef f():\n    return 1\n\na = 1; b = 2\n"
 
     assert split_statements(source) == [
         (1, "import json"),
@@ -99,9 +90,7 @@ async def test_each_statement_runs_on_the_side_it_belongs(tmp_path):
     assert {"sensors", "stale"} <= live.remote_names
 
 
-async def test_a_failing_statement_is_a_warning_and_the_rest_still_runs(
-    tmp_path, capsys
-):
+async def test_a_failing_statement_is_a_warning_and_the_rest_still_runs(tmp_path, capsys):
     client = FakeClient()
     live = _live(client)
     first = _file(
@@ -120,9 +109,7 @@ async def test_a_failing_statement_is_a_warning_and_the_rest_still_runs(
     warnings = captured.err.splitlines()
     assert len(warnings) == 2
     assert warnings[0].startswith("ha-repl: plugin: ")
-    assert warnings[0].endswith(
-        "10-first.py:2: NameError: name 'undefined_name' is not defined"
-    )
+    assert warnings[0].endswith("10-first.py:2: NameError: name 'undefined_name' is not defined")
     assert warnings[1].endswith("10-first.py:3: KeyError: 'boom'")
 
 
@@ -239,9 +226,7 @@ class _Obj:
 async def test_rebind_puts_back_the_shells_own_names_in_live_mode(tmp_path, capsys):
     client = FakeClient()
     sql = object()
-    live = LiveSession(
-        client, "default", LocalSession({"sql": sql}), shared=frozenset({"sql"})
-    )
+    live = LiveSession(client, "default", LocalSession({"sql": sql}), shared=frozenset({"sql"}))
     bind_context(live.local.globals_, "live", "house")
     path = _file(tmp_path, "10-helpers.py", "limit = 3\n")
     bind_live_rebind(live, [path])

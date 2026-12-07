@@ -286,8 +286,7 @@ def _describe_action(
     add(described.get("fields"))
     result: dict[str, Any] = {
         "name": described.get("name") or translations.get(f"{base}.name"),
-        "description": described.get("description")
-        or translations.get(f"{base}.description"),
+        "description": described.get("description") or translations.get(f"{base}.description"),
         "fields": fields,
     }
     if "target" in described:
@@ -374,13 +373,7 @@ def _to_action(
     """An ApiAction from one service's entry in a get_services reply, where
     `response` is there only for one that answers."""
     response = described.get("response")
-    supports = (
-        "none"
-        if response is None
-        else "optional"
-        if response.get("optional")
-        else "only"
-    )
+    supports = "none" if response is None else "optional" if response.get("optional") else "only"
     full = _describe_action(domain, service, described, translations)
     return ApiAction(
         domain=domain,
@@ -408,10 +401,7 @@ def _object_types(value: str | list[str] | None) -> set[str]:
     """The kinds of object a find is for - all of them if none is named."""
     types = _as_set(value)
     if unknown := types - set(OBJECT_TYPES):
-        raise ValueError(
-            f"object_type must be one of {', '.join(OBJECT_TYPES)}, "
-            f"not {', '.join(sorted(unknown))}"
-        )
+        raise ValueError(f"object_type must be one of {', '.join(OBJECT_TYPES)}, not {', '.join(sorted(unknown))}")
     return types or set(OBJECT_TYPES)
 
 
@@ -449,9 +439,7 @@ class Cache:
         self.labels: dict[str, dict[str, Any]] = {}
 
     def is_stale(self) -> bool:
-        return (
-            self._fetched_at is None or (time.monotonic() - self._fetched_at) > self.ttl
-        )
+        return self._fetched_at is None or (time.monotonic() - self._fetched_at) > self.ttl
 
     def reset(self) -> None:
         """Mark the cache stale. Doesn't fetch - see the module docstring."""
@@ -460,16 +448,9 @@ class Cache:
     async def refresh(self) -> None:
         states = {s["entity_id"]: s for s in await self.client.call("get_states")}
         registry_entries = await self.client.call("config/entity_registry/list")
-        devices = {
-            d["id"]: d for d in await self.client.call("config/device_registry/list")
-        }
-        self.areas = {
-            a["area_id"]: a for a in await self.client.call("config/area_registry/list")
-        }
-        self.labels = {
-            l["label_id"]: l
-            for l in await self.client.call("config/label_registry/list")
-        }
+        devices = {d["id"]: d for d in await self.client.call("config/device_registry/list")}
+        self.areas = {a["area_id"]: a for a in await self.client.call("config/area_registry/list")}
+        self.labels = {l["label_id"]: l for l in await self.client.call("config/label_registry/list")}
 
         entities: dict[str, ApiEntity] = {}
         for entry in registry_entries:
@@ -514,9 +495,7 @@ class Cache:
         except Exception:  # noqa: BLE001 - actions are just less well described without
             translations = {}
         self.actions = {
-            (domain, service): _to_action(
-                self.client, domain, service, described, translations
-            )
+            (domain, service): _to_action(self.client, domain, service, described, translations)
             for domain, described_services in services.items()
             for service, described in described_services.items()
         }
@@ -528,19 +507,12 @@ class Cache:
         `strings`, from what's cached here, as the server's providers.py
         does from Home Assistant itself."""
         if name in ("entity_id", "entity_ids"):
-            return [
-                Item(entity_id, "entity", entity.name or "")
-                for entity_id, entity in self.entities.items()
-            ]
+            return [Item(entity_id, "entity", entity.name or "") for entity_id, entity in self.entities.items()]
         if name == "domain":
             domains = sorted({domain for domain, _ in self.actions})
             return [Item(domain, "domain") for domain in domains]
         if name in ("service", "action") and (domain := given.get("domain")):
-            return [
-                Item(action, "action", domain)
-                for action_domain, action in self.actions
-                if action_domain == domain
-            ]
+            return [Item(action, "action", domain) for action_domain, action in self.actions if action_domain == domain]
         return None
 
 
@@ -561,11 +533,7 @@ def _resolve_from_cache(
             ids.add(value)
             continue
         match = next(
-            (
-                k
-                for k, v in by_id.items()
-                if v.get("name", "").casefold() == value.casefold()
-            ),
+            (k for k, v in by_id.items() if v.get("name", "").casefold() == value.casefold()),
             None,
         )
         if match is None:
@@ -652,12 +620,7 @@ class ApiObjTree(Mapping[str, "ApiEntity | ApiAction | ApiObjTree"]):
 
     def __getitem__(self, key: str) -> ApiEntity | ApiAction | ApiObjTree:
         _require_str(key, "key")
-        if (
-            "/" not in key
-            and "." in key
-            and self.integration is not None
-            and self.domain is None
-        ):
+        if "/" not in key and "." in key and self.integration is not None and self.domain is None:
             # Courtesy: a full entity_id ("domain.object_id") also works
             # scoped to just an integration, not only at the root - translate
             # to the equivalent "/"-path so the logic below (which already
@@ -717,14 +680,8 @@ class ApiObjTree(Mapping[str, "ApiEntity | ApiAction | ApiObjTree"]):
 
     def __iter__(self) -> Iterator[str]:
         scope = tuple(p for p in (self.integration, self.domain) if p is not None)
-        children = {
-            (entity.platform, entity.domain, entity.object_id)[len(scope)]
-            for entity in self._entries(scope)
-        }
-        children |= {
-            (action.domain, ACTION, action.service)[len(scope)]
-            for action in self._actions(scope)
-        }
+        children = {(entity.platform, entity.domain, entity.object_id)[len(scope)] for entity in self._entries(scope)}
+        children |= {(action.domain, ACTION, action.service)[len(scope)] for action in self._actions(scope)}
         for child in sorted(children):
             yield "/" + child
 
@@ -736,17 +693,9 @@ class ApiObjTree(Mapping[str, "ApiEntity | ApiAction | ApiObjTree"]):
         path below this level, and at the root every entity id as well."""
         scope = tuple(p for p in (self.integration, self.domain) if p is not None)
         below = [
-            (entity.platform, entity.domain, entity.object_id)[len(scope) :]
-            for entity in self._entries(scope)
-        ] + [
-            (action.domain, ACTION, action.service)[len(scope) :]
-            for action in self._actions(scope)
-        ]
-        paths = {
-            "/" + "/".join(parts[:n])
-            for parts in below
-            for n in range(1, len(parts) + 1)
-        }
+            (entity.platform, entity.domain, entity.object_id)[len(scope) :] for entity in self._entries(scope)
+        ] + [(action.domain, ACTION, action.service)[len(scope) :] for action in self._actions(scope)]
+        paths = {"/" + "/".join(parts[:n]) for parts in below for n in range(1, len(parts) + 1)}
         if self.integration is None:
             paths |= set(self.cache.entities)
         return sorted(paths)
@@ -825,9 +774,7 @@ class ApiObjTree(Mapping[str, "ApiEntity | ApiAction | ApiObjTree"]):
                     continue
                 if label_ids and not (entity.labels & label_ids):
                     continue
-                full_path = "/" + "/".join(
-                    (entity.platform, entity.domain, entity.object_id)[len(scope) :]
-                )
+                full_path = "/" + "/".join((entity.platform, entity.domain, entity.object_id)[len(scope) :])
                 if pattern is not None and not pattern.match(full_path):
                     continue
                 yield _Found(full_path, entity)
@@ -838,9 +785,7 @@ class ApiObjTree(Mapping[str, "ApiEntity | ApiAction | ApiObjTree"]):
                     continue
                 if domains and ACTION not in domains:
                     continue
-                full_path = "/" + "/".join(
-                    (action.domain, ACTION, action.service)[len(scope) :]
-                )
+                full_path = "/" + "/".join((action.domain, ACTION, action.service)[len(scope) :])
                 if pattern is not None and not pattern.match(full_path):
                     continue
                 yield _Found(full_path, action)

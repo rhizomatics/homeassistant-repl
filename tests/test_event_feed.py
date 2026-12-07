@@ -33,9 +33,7 @@ def _entry(event_type: str | None, **fields: Any) -> dict[str, Any]:
     }
 
 
-def _catalogue(
-    *entries: dict[str, Any], release: str = "2026.11.0", dev: str = "a"
-) -> dict:
+def _catalogue(*entries: dict[str, Any], release: str = "2026.11.0", dev: str = "a") -> dict:
     return {"home_assistant": release, "dev": dev, "events": list(entries)}
 
 
@@ -164,23 +162,17 @@ def test_feed_has_an_item_per_version_that_changed_newest_first():
         "Home Assistant dev branch: 1 upcoming",
         "Home Assistant 2026.11.1: 1 new",
     ]
-    assert [i.findtext("guid") for i in items] == [
-        f"event-catalogue-{n:040x}" for n in (5, 4, 2)
-    ]
+    assert [i.findtext("guid") for i in items] == [f"event-catalogue-{n:040x}" for n in (5, 4, 2)]
     assert items[0].findtext("pubDate") == "Thu, 05 Nov 2026 05:17:00 +0000"
     assert channel.findtext("lastBuildDate") == items[0].findtext("pubDate")
     assert channel.findtext("link") == "https://example.org/events/"
     # The description is HTML, carried as text: escaped once in the XML, and
     # the event type escaped within the HTML
-    assert (
-        "<li><code>widget_&lt;soon&gt;</code> - Widget (EVENT_WIDGET_&lt;SOON&gt;)</li>"
-        in (items[1].findtext("description") or "")
+    assert "<li><code>widget_&lt;soon&gt;</code> - Widget (EVENT_WIDGET_&lt;SOON&gt;)</li>" in (
+        items[1].findtext("description") or ""
     )
     self_link = channel.find("{http://www.w3.org/2005/Atom}link")
-    assert (
-        self_link is not None
-        and self_link.get("href") == "https://example.org/events/rss.xml"
-    )
+    assert self_link is not None and self_link.get("href") == "https://example.org/events/rss.xml"
 
 
 def test_feed_with_no_history_has_no_items():

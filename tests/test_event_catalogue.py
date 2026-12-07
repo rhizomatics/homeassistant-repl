@@ -141,9 +141,7 @@ def test_overrides_correct_and_add(source: Path, capsys):
                 "kind": "event",
             },
         ],
-        "add": [
-            {"event_type": "app_event", "domain": "widget", "note": "Fired by an app"}
-        ],
+        "add": [{"event_type": "app_event", "domain": "widget", "note": "Fired by an app"}],
     }
     found = _by_constant(scan.catalogue(source, "2026.11.0", overrides))
 
@@ -154,10 +152,7 @@ def test_overrides_correct_and_add(source: Path, capsys):
         "Checked by hand",
     )
     assert found["app_event"]["evidence"] == ["overrides.toml"]
-    assert (
-        "nothing matches homeassistant.components.gone EVENT_GONE"
-        in capsys.readouterr().err
-    )
+    assert "nothing matches homeassistant.components.gone EVENT_GONE" in capsys.readouterr().err
 
 
 def test_main_writes_the_catalogue(source: Path, tmp_path: Path):
@@ -180,24 +175,18 @@ def test_main_writes_the_catalogue(source: Path, tmp_path: Path):
 
     written = json.loads(out.read_text(encoding="utf-8"))
     assert written["home_assistant"] == "2026.11.0"
-    assert written["counts"]["event"] == sum(
-        e["kind"] == "event" for e in written["events"]
-    )
+    assert written["counts"]["event"] == sum(e["kind"] == "event" for e in written["events"])
     kinds = [e["kind"] for e in written["events"]]
     assert kinds == sorted(kinds, key=scan.KINDS.index)
 
 
 def test_links_are_one_template_for_the_whole_catalogue(source: Path):
     found = scan.catalogue(source, "2026.11.0", {})
-    assert found["source_url"] == (
-        "https://github.com/home-assistant/core/blob/2026.11.0/{path}#L{line}"
-    )
+    assert found["source_url"] == ("https://github.com/home-assistant/core/blob/2026.11.0/{path}#L{line}")
     assert all("url" not in entry for entry in found["events"])
 
 
-def test_a_new_release_alone_leaves_the_catalogue_as_it_was(
-    source: Path, tmp_path: Path
-):
+def test_a_new_release_alone_leaves_the_catalogue_as_it_was(source: Path, tmp_path: Path):
     out = tmp_path / "events.json"
     none = tmp_path / "none.toml"
     assert (
@@ -216,19 +205,14 @@ def test_a_new_release_alone_leaves_the_catalogue_as_it_was(
 
     # Only the release, and a line moved by an edit above it
     const = source / "components" / "widget" / "const.py"
-    const.write_text(
-        "# a comment that moves every line\n" + const.read_text(encoding="utf-8")
-    )
+    const.write_text("# a comment that moves every line\n" + const.read_text(encoding="utf-8"))
     args = ["--out", str(out), "--overrides", str(none), "--keep-if-same"]
     assert scan.main([str(source), "--version", "2026.11.3", *args]) == 0
     assert out.read_text(encoding="utf-8") == written
 
     # A new event is a change, written with its release
     hub = source / "components" / "widget" / "hub.py"
-    hub.write_text(
-        hub.read_text(encoding="utf-8")
-        + "\n\ndef more(hass):\n    hass.bus.async_fire('widget_new', {})\n"
-    )
+    hub.write_text(hub.read_text(encoding="utf-8") + "\n\ndef more(hass):\n    hass.bus.async_fire('widget_new', {})\n")
     assert scan.main([str(source), "--version", "2026.12.0", *args]) == 0
     rewritten = json.loads(out.read_text(encoding="utf-8"))
     assert rewritten["home_assistant"] == "2026.12.0"
@@ -242,24 +226,12 @@ def dev(source: Path, tmp_path: Path) -> Path:
     root = tmp_path / "dev" / "homeassistant"
     shutil.copytree(source, root)
     hub = root / "components" / "widget" / "hub.py"
-    text = hub.read_text(encoding="utf-8").replace(
-        '    hass.bus.async_fire("widget_literal", {})\n', ""
-    )
-    hub.write_text(
-        text + "\n\ndef more(hass):\n    hass.bus.async_fire('widget_new', {})\n"
-    )
+    text = hub.read_text(encoding="utf-8").replace('    hass.bus.async_fire("widget_literal", {})\n', "")
+    hub.write_text(text + "\n\ndef more(hass):\n    hass.bus.async_fire('widget_new', {})\n")
     const = root / "const.py"
-    const.write_text(
-        const.read_text(encoding="utf-8").replace(
-            "EVENT_CALL_SERVICE", "EVENT_SERVICE_CALLED"
-        )
-    )
+    const.write_text(const.read_text(encoding="utf-8").replace("EVENT_CALL_SERVICE", "EVENT_SERVICE_CALLED"))
     core = root / "core.py"
-    core.write_text(
-        core.read_text(encoding="utf-8").replace(
-            "EVENT_CALL_SERVICE", "EVENT_SERVICE_CALLED"
-        )
-    )
+    core.write_text(core.read_text(encoding="utf-8").replace("EVENT_CALL_SERVICE", "EVENT_SERVICE_CALLED"))
     return root
 
 
@@ -270,28 +242,17 @@ def test_the_dev_branch_gives_upcoming_and_going_events(source: Path, dev: Path)
     new = by_type["widget_new"]
     assert new["upcoming"] is True
     assert new["path"] == "homeassistant/components/widget/hub.py"
-    assert found["dev_source_url"] == (
-        f"https://github.com/home-assistant/core/blob/{'a' * 40}/{{path}}#L{{line}}"
-    )
+    assert found["dev_source_url"] == (f"https://github.com/home-assistant/core/blob/{'a' * 40}/{{path}}#L{{line}}")
     assert by_type["widget_literal"]["going"] is True
     # renamed, but the same event type: neither
     assert "going" not in by_type["call_service"]
-    assert not any(
-        e.get("upcoming")
-        for e in found["events"]
-        if e.get("constant") == "EVENT_SERVICE_CALLED"
-    )
+    assert not any(e.get("upcoming") for e in found["events"] if e.get("constant") == "EVENT_SERVICE_CALLED")
     assert found["dev_counts"] == {"upcoming": 1, "going": 1}
     # an upcoming event isn't counted among the release's
-    assert (
-        found["counts"]["event"]
-        == scan.catalogue(source, "2026.11.0", {})["counts"]["event"]
-    )
+    assert found["counts"]["event"] == scan.catalogue(source, "2026.11.0", {})["counts"]["event"]
 
 
-def test_a_new_dev_commit_alone_leaves_the_catalogue_as_it_was(
-    source: Path, dev: Path, tmp_path: Path
-):
+def test_a_new_dev_commit_alone_leaves_the_catalogue_as_it_was(source: Path, dev: Path, tmp_path: Path):
     out = tmp_path / "events.json"
     none = tmp_path / "none.toml"
     common = [
@@ -306,7 +267,5 @@ def test_a_new_dev_commit_alone_leaves_the_catalogue_as_it_was(
     ]
     assert scan.main([str(source), *common, "--dev-ref", "a" * 40]) == 0
     written = out.read_text(encoding="utf-8")
-    assert (
-        scan.main([str(source), *common, "--dev-ref", "b" * 40, "--keep-if-same"]) == 0
-    )
+    assert scan.main([str(source), *common, "--dev-ref", "b" * 40, "--keep-if-same"]) == 0
     assert out.read_text(encoding="utf-8") == written

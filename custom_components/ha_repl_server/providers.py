@@ -26,20 +26,14 @@ ENTRY_IDS = frozenset({"entry_id", "config_entry_id"})
 def ha_strings(hass: HomeAssistant) -> Strings:
     def strings(name: str, given: Mapping[str, str]) -> Iterable[Item] | None:
         if name in ENTITY_IDS:
-            return [
-                Item(state.entity_id, "entity", state.name)
-                for state in hass.states.async_all()
-            ]
+            return [Item(state.entity_id, "entity", state.name) for state in hass.states.async_all()]
         if name in DOMAINS:
             return [
                 Item(domain, "domain", f"{len(actions)} actions")
                 for domain, actions in hass.services.async_services().items()
             ]
         if name in ACTIONS and (domain := given.get("domain")):
-            return [
-                Item(action, "action", domain)
-                for action in hass.services.async_services_for_domain(domain)
-            ]
+            return [Item(action, "action", domain) for action in hass.services.async_services_for_domain(domain)]
         if name in ENTRY_IDS:
             return [
                 Item(entry.entry_id, "config entry", f"{entry.domain}: {entry.title}")

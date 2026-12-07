@@ -62,9 +62,7 @@ _compiler = codeop.CommandCompiler()
 _compiler.compiler.flags |= ast.PyCF_ALLOW_TOP_LEVEL_AWAIT
 
 
-def python_prompt(
-    history: Path, completer: Completer | None = None
-) -> PromptSession[str]:
+def python_prompt(history: Path, completer: Completer | None = None) -> PromptSession[str]:
     """A prompt reading one complete statement (or block) per call - with
     the signature of the call being typed under it, given an HaCompleter."""
     session: PromptSession[str] = PromptSession(
@@ -116,9 +114,7 @@ def _key_bindings(completer: Completer | None = None) -> KeyBindings:
         @kb.add("c-space")
         def _describe(event: KeyPressEvent) -> None:
             document = event.current_buffer.document
-            expression = expression_at(
-                document.text_before_cursor, document.text_after_cursor
-            )
+            expression = expression_at(document.text_before_cursor, document.text_after_cursor)
             if expression:
                 event.app.create_background_task(_show(completer, expression))
 
@@ -146,11 +142,7 @@ async def _show(completer: HaCompleter, expression: str) -> None:
     """What `expression` is, printed above the prompt, which keeps what's
     typed."""
     found = await completer.describe(expression)
-    text = (
-        doc_text(found)
-        if found
-        else Text(f"Can't tell what `{expression}` is without running it")
-    )
+    text = doc_text(found) if found else Text(f"Can't tell what `{expression}` is without running it")
     await run_in_terminal(lambda: console.print(text))
 
 
@@ -162,9 +154,7 @@ def _accept(event: KeyPressEvent) -> None:
     buffer.validate_and_handle()
 
 
-async def run_interruptibly(
-    run: Awaitable[Any], interrupt: Callable[[], bool] | None = None
-) -> None:
+async def run_interruptibly(run: Awaitable[Any], interrupt: Callable[[], bool] | None = None) -> None:
     """Await `run`, with Ctrl-C stopping it instead of the shell.
 
     The first Ctrl-C goes to `interrupt`, if given: True means it has asked

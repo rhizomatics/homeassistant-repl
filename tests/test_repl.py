@@ -113,9 +113,7 @@ async def test_function_taking_hass_is_defined_in_home_assistant():
     # host - but it can only be called with Home Assistant's own.
     client = FakeClient()
     live = _live(client)
-    snippet = (
-        'def detail(hass):\n    return open("/config/x.json").read()\ndetail(hass)'
-    )
+    snippet = 'def detail(hass):\n    return open("/config/x.json").read()\ndetail(hass)'
 
     assert live.plan(snippet) == Plan(("HA",))
     assert await live.run(snippet)
@@ -189,11 +187,7 @@ async def test_mixed_snippet_is_split_by_statement():
     live = _live(client)
 
     ok = await live.run(
-        "import json\n"
-        "eid = 'sun.sun'\n"
-        "s = hass.states.get(eid)\n"
-        "state = s.state\n"
-        "local_only = json.dumps([1])\n"
+        "import json\neid = 'sun.sun'\ns = hass.states.get(eid)\nstate = s.state\nlocal_only = json.dumps([1])\n"
     )
 
     assert ok

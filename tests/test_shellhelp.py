@@ -56,9 +56,7 @@ async def _answer(
     async def describe(expr: str) -> Doc | None:
         return described
 
-    await answer(
-        request, mode, run, locate, describe, None if bound is None else bound.copy
-    )
+    await answer(request, mode, run, locate, describe, None if bound is None else bound.copy)
     return ran
 
 

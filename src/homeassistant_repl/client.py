@@ -42,9 +42,7 @@ class HaReplError(Exception):
     turn a specific failure into its own exception (see sql.py's SqlTool).
     """
 
-    def __init__(
-        self, message: str, *, code: str | None = None, detail: str | None = None
-    ) -> None:
+    def __init__(self, message: str, *, code: str | None = None, detail: str | None = None) -> None:
         super().__init__(message)
         self.code = code
         self.detail = detail
@@ -88,11 +86,7 @@ def _dotenv() -> dict[str, str]:
 
 
 def _default_url() -> str:
-    return (
-        os.environ.get("HASS_SERVER")
-        or _dotenv().get("HASS_SERVER")
-        or "http://homeassistant.local:8123"
-    )
+    return os.environ.get("HASS_SERVER") or _dotenv().get("HASS_SERVER") or "http://homeassistant.local:8123"
 
 
 def resolve_url(url: str | None) -> str:
@@ -127,12 +121,7 @@ def resolve_rest_url(url: str | None) -> str:
 
 
 def resolve_token(token: str | None) -> str:
-    token = (
-        token
-        or os.environ.get("HASS_TOKEN")
-        or os.environ.get("SUPERVISOR_TOKEN")
-        or _dotenv().get("HASS_TOKEN")
-    )
+    token = token or os.environ.get("HASS_TOKEN") or os.environ.get("SUPERVISOR_TOKEN") or _dotenv().get("HASS_TOKEN")
     if not token:
         raise HaReplError(
             "No access token: set HASS_TOKEN or pass --token "
@@ -147,9 +136,7 @@ class Client:
         self._token = token
         self._ids = itertools.count(1)
         self._session: Any = None  # set by open() - AsyncSession
-        self._ws: Any = (
-            None  # set by open() - the extension: send_payload()/next_payload()/close()
-        )
+        self._ws: Any = None  # set by open() - the extension: send_payload()/next_payload()/close()
         # One command at a time: call() reads until its own reply arrives and
         # drops anything else, so two overlapping calls (e.g. a gather() of
         # two sql() queries) would each discard the other's reply.
@@ -300,9 +287,7 @@ class Client:
                         code=code,
                     )
                 detail = error.get("message")
-                raise HaReplError(
-                    f"{type_} failed: {detail or error}", code=code, detail=detail
-                )
+                raise HaReplError(f"{type_} failed: {detail or error}", code=code, detail=detail)
             return msg["result"]
 
 

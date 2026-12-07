@@ -198,3 +198,6 @@ Repository="https://github.com/rhizomatics/homeassistant-repl"
 Documentation="https://homeassistant-repl.rhizomatics.org.uk"
 Issues="https://github.com/rhizomatics/homeassistant-repl/issues"
 Changelog="https://github.com/rhizomatics/homeassistant-repl/blob/main/CHANGELOG.md"
+
+[tool.ruff]
+line-length = 120

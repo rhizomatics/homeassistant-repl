@@ -70,9 +70,7 @@ jedi.settings.allow_unsafe_interpreter_executions = False  # ty: ignore[invalid-
 
 # The start of a string that's a query, `sql("` or `sql(query="""`, or a
 # table's name, `sql.table("`.
-_SQL_OPENER = re.compile(
-    r"""(\w+)(\.table)?\s*\(\s*(?:(?:query|name)\s*=\s*)?[rRuU]?(?:'{1,3}|"{1,3})$"""
-)
+_SQL_OPENER = re.compile(r"""(\w+)(\.table)?\s*\(\s*(?:(?:query|name)\s*=\s*)?[rRuU]?(?:'{1,3}|"{1,3})$""")
 
 _compiler = codeop.CommandCompiler()
 _compiler.compiler.flags |= ast.PyCF_ALLOW_TOP_LEVEL_AWAIT
@@ -123,9 +121,7 @@ class HaCompleter(Completer):
         if self.asks_remotely(expression + "."):
             found = await self._ask_about("source", expression)
             return Source(**found) if found else None
-        return source(
-            expression, self.namespace, {"homeassistant_repl": client_version()}
-        )
+        return source(expression, self.namespace, {"homeassistant_repl": client_version()})
 
     async def describe(self, expression: str) -> Doc | None:
         """What `expression` names, for Ctrl-Space and `ha-repl inspect` -
@@ -150,13 +146,9 @@ class HaCompleter(Completer):
         return answer.get(kind)
 
     def asks_remotely(self, text: str) -> bool:
-        return (
-            self.live is not None and self.remote and self.live.completes_remotely(text)
-        )
+        return self.live is not None and self.remote and self.live.completes_remotely(text)
 
-    def get_completions(
-        self, document: Document, complete_event: CompleteEvent
-    ) -> Iterable[Completion]:
+    def get_completions(self, document: Document, complete_event: CompleteEvent) -> Iterable[Completion]:
         """Local only, and waiting for jedi: for a caller that can't wait
         asynchronously. The shells use get_completions_async."""
         text = document.text_before_cursor
@@ -167,9 +159,7 @@ class HaCompleter(Completer):
         if kind_at(text) == "name":
             yield from self._remote_names(text)
 
-    async def get_completions_async(
-        self, document: Document, complete_event: CompleteEvent
-    ) -> Any:
+    async def get_completions_async(self, document: Document, complete_event: CompleteEvent) -> Any:
         text = document.text_before_cursor
         if not _worth_asking(text, complete_event):
             return
@@ -213,9 +203,7 @@ class HaCompleter(Completer):
         tool = self.namespace.get(opener.group(1))
         if not isinstance(tool, SqlTool):
             return None
-        found = complete_query(
-            text[start:], tool.tables, tables_only=bool(opener.group(2))
-        )
+        found = complete_query(text[start:], tool.tables, tables_only=bool(opener.group(2)))
         return [_completion(item, found.replace) for item in found.items]
 
     def _jedi(self, document: Document) -> list[Completion]:
@@ -223,24 +211,17 @@ class HaCompleter(Completer):
         # the start of a name, and narrowed here by matches().
         typed = _typed(document.text_before_cursor)
         start = document.cursor_position - len(typed)
-        bare = Document(
-            document.text[:start] + document.text[document.cursor_position :], start
-        )
+        bare = Document(document.text[:start] + document.text[document.cursor_position :], start)
         try:
             script = jedi.Interpreter(bare.text, [self.namespace])
-            found = script.complete(
-                bare.cursor_position_row + 1, bare.cursor_position_col
-            )
+            found = script.complete(bare.cursor_position_row + 1, bare.cursor_position_col)
         except Exception:  # noqa: BLE001 - jedi failing is nothing to complete
             return []
         found = sorted(
             (c for c in found if matches(c.name, typed)),
             key=lambda c: rank(c.name, typed),
         )
-        return [
-            Completion(c.name_with_symbols, -len(typed), display_meta=c.type)
-            for c in found
-        ]
+        return [Completion(c.name_with_symbols, -len(typed), display_meta=c.type) for c in found]
 
     def _remote_names(self, text: str) -> Iterator[Completion]:
         """A bare name can be one living in Home Assistant too."""
@@ -261,9 +242,7 @@ class HaCompleter(Completer):
         if answer is None:
             asking = self._asking.get(source)
             if asking is None:
-                asking = self._asking[source] = asyncio.ensure_future(
-                    self._fetch(source)
-                )
+                asking = self._asking[source] = asyncio.ensure_future(self._fetch(source))
                 asking.add_done_callback(lambda _: self._asking.pop(source, None))
             done, _ = await asyncio.wait({asking}, timeout=wait)
             if not done:
@@ -279,9 +258,7 @@ class HaCompleter(Completer):
             typed = ""
         if not answer["resolved"]:
             return None
-        items = [
-            Item(**item) for item in answer["items"] if matches(item["label"], typed)
-        ]
+        items = [Item(**item) for item in answer["items"] if matches(item["label"], typed)]
         if typed:
             items.sort(key=lambda i: (i.kind != "parameter", *rank(i.label, typed)))
         return [_completion(item, len(_typed(text)), remote=True) for item in items]
@@ -348,9 +325,7 @@ class SignatureHelp:
             get_app().output.get_size().columns,
         )
 
-    def compose(
-        self, document: Document, width: int | None = None
-    ) -> StyleAndTextTuples:
+    def compose(self, document: Document, width: int | None = None) -> StyleAndTextTuples:
         """The whole toolbar for what's typed, the cursor where it is."""
         parts: StyleAndTextTuples = []
         warning = _syntax_error(document)
@@ -360,9 +335,7 @@ class SignatureHelp:
                 if i:
                     parts.append(("class:where", " then "))
                 parts.append((f"class:where.{side.lower()}", f" {side} "))
-            warning = warning or (
-                f"won't run - {plan.refusal}" if plan.refusal else None
-            )
+            warning = warning or (f"won't run - {plan.refusal}" if plan.refusal else None)
         room = None if width is None else max(width - _width(parts) - 1, 10)
         found = self.render(document.text_before_cursor, room, prefix=live is None)
         if parts and found:
@@ -371,15 +344,11 @@ class SignatureHelp:
         if warning is not None:
             if parts:
                 parts.append(("", "\n"))
-            lines = textwrap.wrap(
-                warning, (width or 80) - 1, max_lines=4, placeholder=" …"
-            )
+            lines = textwrap.wrap(warning, (width or 80) - 1, max_lines=4, placeholder=" …")
             parts.append(("class:warning", "\n".join(lines)))
         return parts
 
-    def render(
-        self, text: str, width: int | None = None, *, prefix: bool = True
-    ) -> StyleAndTextTuples:
+    def render(self, text: str, width: int | None = None, *, prefix: bool = True) -> StyleAndTextTuples:
         """The signature for `text`: nothing yet if Home Assistant hasn't
         answered, the toolbar being redrawn when it does. Marked `HA` if
         Home Assistant gave it, and `prefix` - where there's no marker for
@@ -437,9 +406,7 @@ class SignatureHelp:
             get_app().invalidate()
 
 
-def _formatted(
-    found: Signature, active: int | None, *, remote: bool, width: int | None = None
-) -> StyleAndTextTuples:
+def _formatted(found: Signature, active: int | None, *, remote: bool, width: int | None = None) -> StyleAndTextTuples:
     """One line: wider than `width`, the parameters before the one being
     typed are left out, so it stays in view, and the end is cut."""
     parts: StyleAndTextTuples = [("class:signature.ha", "HA ")] if remote else []
@@ -464,9 +431,7 @@ def _formatted(
             parts.append(("class:signature", "*, "))
         style = "class:signature.active" if i == active else "class:signature"
         parts.append((style, param.text))
-        if param.kind == "POSITIONAL_ONLY" and (
-            i + 1 == len(kinds) or kinds[i + 1] != "POSITIONAL_ONLY"
-        ):
+        if param.kind == "POSITIONAL_ONLY" and (i + 1 == len(kinds) or kinds[i + 1] != "POSITIONAL_ONLY"):
             parts.append(("class:signature", ", /"))
     parts.append(("class:signature", ")"))
     if found.returns:
@@ -535,6 +500,4 @@ def _worth_asking(text: str, event: CompleteEvent) -> bool:
 
 def _completion(item: Item, replace: int, *, remote: bool = False) -> Completion:
     meta = item.detail or item.kind
-    return Completion(
-        item.label, -replace, display_meta=f"HA {meta}" if remote else meta
-    )
+    return Completion(item.label, -replace, display_meta=f"HA {meta}" if remote else meta)

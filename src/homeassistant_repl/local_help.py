@@ -121,16 +121,10 @@ def show(
     attributes to `...`.
     """
     target = thing
-    if not (
-        thing is None
-        or isinstance(thing, _AS_THEY_ARE)
-        or dataclasses.is_dataclass(thing)
-    ):
+    if not (thing is None or isinstance(thing, _AS_THEY_ARE) or dataclasses.is_dataclass(thing)):
         cls = type(type(thing).__qualname__, (_Struct,), {})
         target = cls(_attributes(thing, private=private, methods=methods))
-    return Shown(
-        target, max_length=max_items, max_string=max_string, max_depth=depth + 1
-    )
+    return Shown(target, max_length=max_items, max_string=max_string, max_depth=depth + 1)
 
 
 def _attributes(thing: Any, *, private: bool, methods: bool) -> list[tuple[str, Any]]:
@@ -145,11 +139,7 @@ def _attributes(thing: Any, *, private: bool, methods: bool) -> list[tuple[str, 
         if inspect.isroutine(attr) or inspect.isclass(attr):
             if not methods:
                 continue
-            attr = _Text(
-                f"class {attr.__qualname__}"
-                if inspect.isclass(attr)
-                else f"def {name}{_signature(attr)}"
-            )
+            attr = _Text(f"class {attr.__qualname__}" if inspect.isclass(attr) else f"def {name}{_signature(attr)}")
         found.append((name, attr))
     return found
 
@@ -202,11 +192,7 @@ def _summary(thing: Any, width: int) -> Text:
             sig = _signature(call, drop_self=True)
             section("Call it:", [_wrap(f"  {_name_of(thing)}{sig}", width)])
 
-    members = {
-        name: inspect.getattr_static(cls, name, None)
-        for name in dir(cls)
-        if not name.startswith("_")
-    }
+    members = {name: inspect.getattr_static(cls, name, None) for name in dir(cls) if not name.startswith("_")}
     section(
         "Methods:",
         [
@@ -257,11 +243,7 @@ def _wrap(line: str, width: int) -> str:
 
 
 def _type_name(annotation: Any) -> str:
-    return (
-        annotation
-        if isinstance(annotation, str)
-        else inspect.formatannotation(annotation)
-    )
+    return annotation if isinstance(annotation, str) else inspect.formatannotation(annotation)
 
 
 def _signature(target: Any, *, drop_self: bool = False) -> str:

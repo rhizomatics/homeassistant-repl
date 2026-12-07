@@ -344,9 +344,7 @@ def test_describe_a_class_and_a_module():
 
     found = describe("json", {"json": json})
     assert found is not None
-    assert found.kind == "module" and found.doc.startswith(
-        "JSON (JavaScript Object Notation)"
-    )
+    assert found.kind == "module" and found.doc.startswith("JSON (JavaScript Object Notation)")
     cls = describe("json.JSONDecoder", {"json": json})
     assert cls is not None and cls.kind == "class"
     assert cls.signature.startswith("(*, object_hook=None")

@@ -37,9 +37,7 @@ def _server_arrow_bytes(**columns: list) -> bytes:
     from nanoarrow.ipc import StreamWriter
 
     arrays = {
-        name: na.array(
-            values, schema=na.string() if isinstance(values[0], str) else na.int64()
-        )
+        name: na.array(values, schema=na.string() if isinstance(values[0], str) else na.int64())
         for name, values in columns.items()
     }
     schema = na.struct({name: arr.schema for name, arr in arrays.items()})
@@ -375,9 +373,7 @@ async def test_sqltool_leaves_out_unnamed_legacy_columns(query, kwargs, expected
 
 
 async def test_result_legacy_flag_applies_to_every_operation(tmp_path):
-    client = _FakeClient(
-        _server_arrow_bytes(zzz=[1, 2, 3], old=["a", "b", "c"], name=[None] * 3)
-    )
+    client = _FakeClient(_server_arrow_bytes(zzz=[1, 2, 3], old=["a", "b", "c"], name=[None] * 3))
     result = await (await SqlTool.connect(client))("select * from other")
 
     def views(r: SqlResult) -> list:
@@ -523,9 +519,7 @@ def test_to_json_is_columns_and_rows():
 
 def test_json_data_makes_binary_values_hex():
     column = na.array([b"\x01\xff", None], na.binary())
-    batch = na.c_array_from_buffers(
-        na.struct({"b": column.schema}), length=2, buffers=[], children=[column]
-    )
+    batch = na.c_array_from_buffers(na.struct({"b": column.schema}), length=2, buffers=[], children=[column])
     result = SqlResult(na.Array(batch))
 
     assert result.json_data()["rows"] == [["01ff"], [None]]

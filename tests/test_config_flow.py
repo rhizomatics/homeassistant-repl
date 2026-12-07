@@ -37,9 +37,7 @@ COMPLETE_DEFAULTS = {"complete_limit": 500, "complete_budget_ms": 500}
 async def test_user_flow_shows_a_form_first(
     recorder_mock, hass: HomeAssistant, enable_custom_integrations: None
 ) -> None:
-    result = await hass.config_entries.flow.async_init(
-        DOMAIN, context={"source": config_entries.SOURCE_USER}
-    )
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "user"
     # The feature toggles live in the options flow, not here.
@@ -51,13 +49,9 @@ async def test_user_flow_shows_a_form_first(
 async def test_user_flow_rejects_submission_missing_an_acknowledgment(
     recorder_mock, hass: HomeAssistant, enable_custom_integrations: None
 ) -> None:
-    result = await hass.config_entries.flow.async_init(
-        DOMAIN, context={"source": config_entries.SOURCE_USER}
-    )
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
     incomplete = {**_ALL_ACKS, "ack_token": False}
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], incomplete
-    )
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], incomplete)
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] == {"base": "ack_required"}
 
@@ -65,12 +59,8 @@ async def test_user_flow_rejects_submission_missing_an_acknowledgment(
 async def test_user_flow_creates_entry_once_every_ack_is_checked(
     recorder_mock, hass: HomeAssistant, enable_custom_integrations: None
 ) -> None:
-    result = await hass.config_entries.flow.async_init(
-        DOMAIN, context={"source": config_entries.SOURCE_USER}
-    )
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], _ALL_ACKS
-    )
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], _ALL_ACKS)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     # The acknowledgments themselves aren't persisted - they're a one-time
     # gate, not runtime state. Both toggles default on in entry.options.
@@ -92,9 +82,7 @@ async def test_import_flow_defaults_both_toggles_on_with_no_form(
 async def test_options_flow_shows_current_values_as_defaults(
     recorder_mock, hass: HomeAssistant, enable_custom_integrations: None
 ) -> None:
-    entry = MockConfigEntry(
-        domain=DOMAIN, data={}, options={"expose_hass": False, "expose_sql": True}
-    )
+    entry = MockConfigEntry(domain=DOMAIN, data={}, options={"expose_hass": False, "expose_sql": True})
     entry.add_to_hass(hass)
 
     result = await hass.config_entries.options.async_init(entry.entry_id)
@@ -219,9 +207,7 @@ async def test_options_form_shows_a_running_limit_and_keeps_or_clears_it(
     # sent back as the form showed it, the limit carries on, not restarts
     form = await _configure(hass, entry, expose_hass_minutes=30)
     suggested = {
-        k.schema: k.description["suggested_value"]
-        for k in form["data_schema"].schema
-        if k.schema.endswith("_minutes")
+        k.schema: k.description["suggested_value"] for k in form["data_schema"].schema if k.schema.endswith("_minutes")
     }
     assert suggested == {"expose_hass_minutes": 30, "expose_sql_minutes": None}
     assert entry.options["expose_hass_until"] == until
@@ -254,9 +240,7 @@ async def test_completion_limits_are_options_the_session_manager_uses(
         500,
         0.5,
     )
-    await _configure(
-        hass, entry, limits={"complete_limit": 50, "complete_budget_ms": 200}
-    )
+    await _configure(hass, entry, limits={"complete_limit": 50, "complete_budget_ms": 200})
     assert entry.options["complete_limit"] == 50
     assert (_loaded(hass).complete_limit, _loaded(hass).complete_budget) == (
         50,

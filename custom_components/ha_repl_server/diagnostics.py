@@ -13,9 +13,7 @@ from .const import DOMAIN
 from .session import HaReplConfigEntry
 
 
-async def async_get_config_entry_diagnostics(
-    hass: HomeAssistant, entry: HaReplConfigEntry
-) -> dict[str, Any]:
+async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: HaReplConfigEntry) -> dict[str, Any]:
     manager = entry.runtime_data
     integration = await async_get_integration(hass, DOMAIN)
     return {
