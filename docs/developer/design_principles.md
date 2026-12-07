@@ -1,3 +1,8 @@
+---
+icon: material/compass-outline
+description: Guiding principles for the design and implementation of Home Assistant REPL, including what it intentionally not do.
+---
+
 1. Safe-ish by default, full power for those who can handle it
 2. No pickling unless unavoidable
    - SQL results are sent back to client as `feather` Apache Arrow dataframes

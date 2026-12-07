@@ -1,4 +1,7 @@
+---
 title: RFCs
+icon: material/message-draw
+description: "Proposals for larger changes - the research behind them, the comments on them, and what was decided and why."
 ---
 # RFCs
 

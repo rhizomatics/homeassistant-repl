@@ -4,7 +4,10 @@ stay as they are.
 
 The nav is otherwise built from the folder layout, as properdocs does with no
 `nav:` in properdocs.yml, so a new page still appears without listing it
-anywhere. A group takes the place of the first of its members.
+anywhere. A group takes the place of the first of its members. Where that
+first member is a section of the group's own title - a folder of the same
+name, with pages of its own - the rest join it, after its own pages, rather
+than the two being nested.
 """
 
 from __future__ import annotations
@@ -21,7 +24,7 @@ from properdocs.structure.pages import Page
 
 # Tab title -> its members, in order: a page by its file, a section by its folder
 GROUPS = {
-    "Usage": ["modes/", "obj_tree.md", "privacy.md", "sql.md"],
+    "Usage": ["usage/", "modes/", "sql.md"],
 }
 
 
@@ -42,7 +45,13 @@ def on_nav(nav, config, files):
                     found[member] = item
         if not found:
             continue
-        group = Section(title, [found[m] for m in members if m in found])
+        ordered = [found[m] for m in members if m in found]
+        first = ordered[0]
+        if first.is_section and first.title == title:
+            first.children.extend(ordered[1:])
+            group = first
+        else:
+            group = Section(title, ordered)
         group.parent = None
         at = min(nav.items.index(item) for item in found.values())
         nav.items = [item for item in nav.items if item not in found.values()]

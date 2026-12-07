@@ -1,3 +1,8 @@
+---
+icon: material/robot-outline
+description: "Run one snippet of Python against Home Assistant and exit: for scripts, and for coding agents checking their ideas against a real instance."
+---
+
 # Exec Mode
 
 `ha-repl exec` runs one snippet of Python against a running Home Assistant and exits. It is the non-interactive form of [live mode](live_mode.md), and its main use is giving a coding agent a way to check its ideas against a real instance: read an entity's state, query the recorder, call a service, inspect an object, then decide what to do next.
@@ -25,7 +30,7 @@ Home Assistant. `hass` is the live HomeAssistant object, `obj` the object tree,
 
 The repo also ships an [Agent Skill](https://agentskills.io), [`plugin/skills/ha-repl`](https://github.com/rhizomatics/homeassistant-repl/tree/main/plugin/skills/ha-repl), which teaches an agent the command, its JSON output and the rules on this page, so you don't have to write the instructions yourself. Install it in the project where you develop your component.
 
-Everything an agent reads through `ha-repl`, personal data included, goes to its model provider: read [Privacy](../privacy.md) first.
+Everything an agent reads through `ha-repl`, personal data included, goes to its model provider: read [Privacy](../help/privacy.md) first.
 
 For Claude Code, as a plugin:
 

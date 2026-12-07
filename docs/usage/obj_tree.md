@@ -1,3 +1,8 @@
+---
+icon: material/file-tree-outline
+description: "obj, every entity and action arranged in a tree like a file system: looked up by path or entity id, found with find(), and looked inside with show()."
+---
+
 # The Object Tree
 
 All of the objects (entities and actions for now) are arranged in a giant tree, like a file system, exposed as the global variable `obj` and implemented as Python [Mapping](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping) object (which provides the [MappingView](https://docs.python.org/3/library/collections.abc.html#collections.abc.MappingView) views [ItemsView](https://docs.python.org/3/library/collections.abc.html#collections.abc.ItemsView) and [KeysView](https://docs.python.org/3/library/collections.abc.html#collections.abc.KeysView))

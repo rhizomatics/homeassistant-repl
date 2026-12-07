@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | Closed: implemented in 0.11.0 - see [Configuration](../../../configuration/client_configuration.md) and [Plugins](../../../configuration/plugins.md) |
+| Status | Closed: implemented in 0.11.0 - see [Configuration](../../configuration/client_configuration.md) and [Plugins](../../configuration/plugins.md) |
 | Date | 2026-10-07 |
 | Affects | `ha-repl` command, `homeassistant_repl.connect()`. No change to the server component |
 
@@ -135,7 +135,7 @@ def stale(hours=24):
 
 A file is run as though its contents had been typed at the prompt:
 
-- In live mode the usual [What Runs Where](../../../modes/live_mode.md#what-runs-where) rules apply statement by statement. `stale` above uses `hass`, so it is defined inside Home Assistant; the `import` is local, and is repeated there because `stale` needs it.
+- In live mode the usual [What Runs Where](../../modes/live_mode.md#what-runs-where) rules apply statement by statement. `stale` above uses `hass`, so it is defined inside Home Assistant; the `import` is local, and is repeated there because `stale` needs it.
 - In `api` mode there is no `hass`. Defining `stale` works, since the name is only looked up when it is called, but the `sensors` line fails.
 - A statement that fails is reported as a warning on standard error, naming the file and line, and the rest of the file and the remaining files still run. A session always starts.
 - Nothing is echoed. The value of a bare expression in a plugin is discarded.
