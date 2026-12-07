@@ -1,3 +1,8 @@
+---
+icon: material/road-variant
+description: Future plans and ideas for Remote Logger
+---
+
 # Roadmap
 
 Project aims are:

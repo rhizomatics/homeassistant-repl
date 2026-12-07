@@ -75,10 +75,10 @@ These modes require a custom component to be [installed](./configuration/server_
 
 ## Future Developments
 
-See the [Roadmap](./developer/design/roadmap.md) for where this might go, and your feedback welcome.
+See the [Roadmap](./help/roadmap.md) for where this might go, and your feedback welcome.
 
 !!! note
-    It is not intended to ever be a replacement for a Python debugger, although it may complement one. It also does not intend to replicate [PyScript](https://pyscript.net), instead focusing on standard python (PyScript uses MicroPython) even at expense of general usability or home assistance access, and not a general automation script execution service. For most non-developer cases, [homeassistant-cli](https://pypi.org/project/homeassistant-cli/) is a better choice, with pre-packaged access to devices, entities, services etc, or for occasional use the built-in [Debug Console](./developer/design/debug_console.md).
+    It is not intended to ever be a replacement for a Python debugger, although it may complement one. It also does not intend to replicate [PyScript](https://pyscript.net), instead focusing on standard python (PyScript uses MicroPython) even at expense of general usability or home assistance access, and not a general automation script execution service. For most non-developer cases, [homeassistant-cli](https://pypi.org/project/homeassistant-cli/) is a better choice, with pre-packaged access to devices, entities, services etc, or for occasional use the built-in [Debug Console](https://www.home-assistant.io/integrations/debug_console).
 
 ## Home Assistant's Debug Console
 
