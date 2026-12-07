@@ -188,7 +188,7 @@ quiet-level = 2
 ignore-words-list="hass,referer"
 
 [tool.bandit]
-exclude_dirs = ["tests"]
+exclude_dirs = ["tests", "docgen"]  # docgen: commit-time tooling, not shipped
 skips = ["B101", # asserts are ok
         "B311"] # RNGs not used for security
 
