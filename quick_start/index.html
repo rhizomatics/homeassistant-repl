@@ -60,6 +60,8 @@
     
       <link rel="stylesheet" href="../assets/mkdocs_pagetree_plugin.css">
     
+      <link rel="stylesheet" href="../assets/stylesheets/shared.css">
+    
       <link rel="stylesheet" href="../assets/stylesheets/extra.css">
     
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
@@ -1764,7 +1766,7 @@
 <h2 id="no-server-install">No Server Install<a class="headerlink" href="#no-server-install" title="Permanent link">&para;</a></h2>
 <p>Use the <code>api</code> mode with <code>uv</code> (traditional install also available via <code>pip install homeassistant-repl</code>).</p>
 <p>If Home Assistant is available via <code>http://homeassistant.local:8123</code> then you can skip the <code>--server</code> argument. </p>
-<p>If not running inside a Home Assistant add-on, like <a href="https://github.com/hassio-addons/app-vscode">Studio Code Server</a> or <a href="https://github.com/hassio-addons/app-ssh">Advanced SSH &amp; Web Terminal</a>,you will also need to create a <a href="https://developers.home-assistant.io/docs/auth_api/#long-lived-access-token">Long Lived Access Token</a> by going to the personal settings on your Home Assistant mobile or desktop app.</p>
+<p>If not running inside a Home Assistant add-on, like <a href="https://github.com/hassio-addons/app-vscode" class="external">Studio Code Server</a> or <a href="https://github.com/hassio-addons/app-ssh" class="external">Advanced SSH &amp; Web Terminal</a>,you will also need to create a <a href="https://developers.home-assistant.io/docs/auth_api/#long-lived-access-token" class="external">Long Lived Access Token</a> by going to the personal settings on your Home Assistant mobile or desktop app.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uvx<span class="w"> </span>--from<span class="w"> </span>homeassistant-repl<span class="w"> </span>ha-repl<span class="w"> </span>--token<span class="w"> </span><span class="o">&lt;&lt;&lt;</span>my<span class="w"> </span>long<span class="w"> </span>lived<span class="w"> </span>access<span class="w"> </span>token&gt;&gt;&gt;
 </span></code></pre></div>
 <p>Or install the command so all you have to type is <code>ha-repl</code> in future:</p>
@@ -1775,7 +1777,7 @@
 <p>The shell is a full Python REPL shell, with multi-line editing, history by statement or block, etc, living inside an asyncio loop that exposes the live Home Assistant instance as:</p>
 <ul>
 <li><code>obj</code> - the <a href="../obj_tree/">Object Tree</a> exposed as a dictionary object and common methods</li>
-<li><code>hass_api</code> - the Home Assistant web socket / REST API exposed using the <a href="https://pypi.org/project/HomeAssistant-API/">homeassistant-api</a> library</li>
+<li><code>hass_api</code> - the Home Assistant web socket / REST API exposed using the <a href="https://pypi.org/project/HomeAssistant-API/" class="external">homeassistant-api</a> library</li>
 </ul>
 <p>In <code>live</code> mode it offers, in addition to what <code>api</code> mode offers:</p>
 <ul>
@@ -1794,11 +1796,11 @@
 </span></code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>The <code>hass_api</code> object returns <code>AsyncEntity</code> objects rather than <code>ApiEntity</code> objects - this is because it comes from a separate project, <a href="https://pypi.org/project/HomeAssistant-API/">homeassistant-api</a> that is focused solely on API development, whereas the <code>ApiEntity</code> class is designed for custom code development, being a subset of the real <code>Entity</code> in HomeAssistant, that you'd also get in <code>live</code> mode.</p>
+<p>The <code>hass_api</code> object returns <code>AsyncEntity</code> objects rather than <code>ApiEntity</code> objects - this is because it comes from a separate project, <a href="https://pypi.org/project/HomeAssistant-API/" class="external">homeassistant-api</a> that is focused solely on API development, whereas the <code>ApiEntity</code> class is designed for custom code development, being a subset of the real <code>Entity</code> in HomeAssistant, that you'd also get in <code>live</code> mode.</p>
 </div>
 <p>See also <a href="../configuration/alternative_integration/">Alternative Integration</a> options for how to use this in your own plain python shell, ipython, Marimo or similar.</p>
 <h2 id="starting-the-shell">Starting the Shell<a class="headerlink" href="#starting-the-shell" title="Permanent link">&para;</a></h2>
-<p>Use the <code>HASS_SERVER</code> environment variable, exported or in a local <code>.env</code> file, or the <code>--server</code> command line argument if the Home Assistant server is not running locally at usual address( i.e. <code>http://homeassistant.local:8123</code>). A <a href="https://developers.home-assistant.io/docs/auth_api/#long-lived-access-token">long lived access token</a> is needed at <code>--token</code> or in an <code>HASS_TOKEN</code> environment variable.</p>
+<p>Use the <code>HASS_SERVER</code> environment variable, exported or in a local <code>.env</code> file, or the <code>--server</code> command line argument if the Home Assistant server is not running locally at usual address( i.e. <code>http://homeassistant.local:8123</code>). A <a href="https://developers.home-assistant.io/docs/auth_api/#long-lived-access-token" class="external">long lived access token</a> is needed at <code>--token</code> or in an <code>HASS_TOKEN</code> environment variable.</p>
 <p>The quickest way to run the shell is using <em>uv</em>, which you can do without cloning this repo or making any other downloads.</p>
 <p><div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>uvx<span class="w"> </span>--from<span class="w"> </span>homeassistant-repl<span class="w"> </span>ha-repl<span class="w">         </span>
 </span></code></pre></div>

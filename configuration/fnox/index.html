@@ -60,6 +60,8 @@
     
       <link rel="stylesheet" href="../../assets/mkdocs_pagetree_plugin.css">
     
+      <link rel="stylesheet" href="../../assets/stylesheets/shared.css">
+    
       <link rel="stylesheet" href="../../assets/stylesheets/extra.css">
     
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
@@ -1871,7 +1873,7 @@
 
 
 <h1 id="secrets-with-fnox">Secrets with fnox<a class="headerlink" href="#secrets-with-fnox" title="Permanent link">&para;</a></h1>
-<p>A long-lived access token has full access to Home Assistant, so it is better kept out of <code>config.toml</code>, dotfiles and shell history. <a href="https://fnox.jdx.dev">fnox</a> keeps secrets encrypted in a TOML file, with <a href="https://github.com/FiloSottile/age">age</a>, the macOS Keychain or a cloud secret store behind it, and hands them to a command when it runs. This page shows how to use it with <code>ha-repl</code>, interactively and from a coding agent. <a href="https://mise.jdx.dev">mise</a> is optional, and covered <a href="#with-mise">at the end</a>.</p>
+<p>A long-lived access token has full access to Home Assistant, so it is better kept out of <code>config.toml</code>, dotfiles and shell history. <a href="https://fnox.jdx.dev" class="external">fnox</a> keeps secrets encrypted in a TOML file, with <a href="https://github.com/FiloSottile/age" class="external">age</a>, the macOS Keychain or a cloud secret store behind it, and hands them to a command when it runs. This page shows how to use it with <code>ha-repl</code>, interactively and from a coding agent. <a href="https://mise.jdx.dev" class="external">mise</a> is optional, and covered <a href="#with-mise">at the end</a>.</p>
 <h2 id="store-the-secrets">Store the Secrets<a class="headerlink" href="#store-the-secrets" title="Permanent link">&para;</a></h2>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>fnox<span class="w"> </span>init<span class="w">                          </span><span class="c1"># creates fnox.toml and chooses where secrets are kept</span>
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>fnox<span class="w"> </span>-P<span class="w"> </span>ha<span class="w"> </span><span class="nb">set</span><span class="w"> </span>HA_REPL_TOKEN<span class="w">       </span><span class="c1"># prompts for the token</span>
@@ -1930,7 +1932,7 @@
 <h2 id="keeping-the-url-out-of-dotfiles">Keeping the URL Out of Dotfiles<a class="headerlink" href="#keeping-the-url-out-of-dotfiles" title="Permanent link">&para;</a></h2>
 <p><code>config.toml</code> needs a literal <code>url</code> for each named server. If the address is something you'd rather not publish, for example in a public dotfiles repo, there are two choices.</p>
 <p>Use the <a href="#no-config-file">no config file</a> approach, where the URL comes from fnox every time.</p>
-<p>Or have a dotfiles manager write it in. With <a href="https://www.chezmoi.io">chezmoi</a>, a template <code>dot_config/ha-repl/private_config.toml.tmpl</code> can read it from fnox when the file is applied:</p>
+<p>Or have a dotfiles manager write it in. With <a href="https://www.chezmoi.io" class="external">chezmoi</a>, a template <code>dot_config/ha-repl/private_config.toml.tmpl</code> can read it from fnox when the file is applied:</p>
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="n">default</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"home"</span>
 </span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
 </span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="k">[servers.home]</span>
@@ -1939,7 +1941,7 @@
 </span></code></pre></div>
 <p>The URL then sits in the file on that machine only, which <code>private_</code> makes readable by you alone, and the token is never written. <code>chezmoi apply</code> needs fnox unlocked to render it. If applies run unattended, a chezmoi <code>modify_</code> script can keep the <code>url</code> already in the file when fnox can't be read, instead of failing.</p>
 <h2 id="with-mise">With mise<a class="headerlink" href="#with-mise" title="Permanent link">&para;</a></h2>
-<p><a href="https://mise.jdx.dev">mise</a> can install both tools and give the fnox command a short name. None of this is needed for the rest of the page.</p>
+<p><a href="https://mise.jdx.dev" class="external">mise</a> can install both tools and give the fnox command a short name. None of this is needed for the rest of the page.</p>
 <div class="language-toml highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="c1"># ~/.config/mise/config.toml</span>
 </span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="k">[tools]</span>
 </span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="n">fnox</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"latest"</span>

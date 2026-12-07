@@ -60,6 +60,8 @@
     
       <link rel="stylesheet" href="../../assets/mkdocs_pagetree_plugin.css">
     
+      <link rel="stylesheet" href="../../assets/stylesheets/shared.css">
+    
       <link rel="stylesheet" href="../../assets/stylesheets/extra.css">
     
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
@@ -1992,7 +1994,7 @@
 </ul>
 <h3 id="shipped-with-a-component">Shipped with a Component<a class="headerlink" href="#shipped-with-a-component" title="Permanent link">&para;</a></h3>
 <ul>
-<li><a href="https://supernotify.rhizomatics.org.uk">Supernotify</a> comes with a <a href="https://github.com/rhizomatics/supernotify/blob/main/.ha-repl/plugins/10-supernotify-internals.py">plugin</a> built-in.</li>
+<li><a href="https://supernotify.rhizomatics.org.uk" class="external">Supernotify</a> comes with a <a href="https://github.com/rhizomatics/supernotify/blob/main/.ha-repl/plugins/10-supernotify-internals.py" class="external">plugin</a> built-in.</li>
 </ul>
 <h2 id="in-other-python-shells">In Other Python Shells<a class="headerlink" href="#in-other-python-shells" title="Permanent link">&para;</a></h2>
 <p>Plugins are ordinary Python with no special syntax. The same file can be named in <code>PYTHONSTARTUP</code>, linked into IPython's own startup directory, or run with <code>exec(open(path).read())</code> in a notebook. Only the lines that use <code>hass</code> depend on live mode. <code>MODE</code> and <code>SERVER</code> don't exist there, so a file shared with those shells should use <code>globals().get("MODE")</code>.</p>

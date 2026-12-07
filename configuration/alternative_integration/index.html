@@ -60,6 +60,8 @@
     
       <link rel="stylesheet" href="../../assets/mkdocs_pagetree_plugin.css">
     
+      <link rel="stylesheet" href="../../assets/stylesheets/shared.css">
+    
       <link rel="stylesheet" href="../../assets/stylesheets/extra.css">
     
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
@@ -1901,7 +1903,7 @@
 <h2 id="marimo-example">Marimo Example<a class="headerlink" href="#marimo-example" title="Permanent link">&para;</a></h2>
 <p><img alt="Example Marimo Import and Usage" src="../../assets/screenshots/marimo.png" width="500" /></p>
 <h2 id="web-based-terminal">Web Based Terminal<a class="headerlink" href="#web-based-terminal" title="Permanent link">&para;</a></h2>
-<p><a href="https://tsl0922.github.io/ttyd/">ttyd</a> is available easily via Mise, Homebrew or <code>opkg</code>. The http port will be logged at startup. It can be a dangerous security hole if not carefully used.</p>
+<p><a href="https://tsl0922.github.io/ttyd/" class="external">ttyd</a> is available easily via Mise, Homebrew or <code>opkg</code>. The http port will be logged at startup. It can be a dangerous security hole if not carefully used.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ttyd<span class="w"> </span>uvx<span class="w"> </span>--from<span class="w"> </span>homeassistant-repl<span class="w"> </span>ha-repl<span class="w"> </span>api
 </span></code></pre></div>
 <p>Recent versions of ttyd are read-only unless started with <code>--writable</code>, and have no login unless given <code>--credential user:password</code>. Anyone who can reach the port can use the shell, and in <code>live</code> mode that means running any Python inside Home Assistant.</p>
@@ -1927,10 +1929,10 @@
 </span><span id="__span-5-4"><a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span>-e<span class="w"> </span><span class="nv">HASS_TOKEN</span><span class="o">=</span>&lt;long<span class="w"> </span>lived<span class="w"> </span>access<span class="w"> </span>token&gt;<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-5-5"><a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span>ha-repl-web
 </span></code></pre></div>
-<p>The shell is then at <a href="http://localhost:7681">http://localhost:7681</a>. To set a login, or run <code>api</code> mode instead, give the whole command at the end of <code>docker run</code>, for example <code>ttyd --writable --credential me:secret ha-repl live</code>.</p>
+<p>The shell is then at <a href="http://localhost:7681" class="external">http://localhost:7681</a>. To set a login, or run <code>api</code> mode instead, give the whole command at the end of <code>docker run</code>, for example <code>ttyd --writable --credential me:secret ha-repl live</code>.</p>
 <h2 id="from-a-home-assistant-terminal-add-on">From a Home Assistant Terminal Add-on<a class="headerlink" href="#from-a-home-assistant-terminal-add-on" title="Permanent link">&para;</a></h2>
 <p>On Home Assistant OS there is no <code>uv</code>, or recent enough Python, on the host - but a terminal add-on runs in its own container, where both can be added. This gives a shell in the browser, from the Home Assistant sidebar, with nothing to install on another machine.</p>
-<p>With the <a href="https://github.com/hassio-addons/addon-ssh">Advanced SSH &amp; Web Terminal</a> add-on, add <code>uv</code> to the packages it installs each time it starts, in the add-on's configuration:</p>
+<p>With the <a href="https://github.com/hassio-addons/addon-ssh" class="external">Advanced SSH &amp; Web Terminal</a> add-on, add <code>uv</code> to the packages it installs each time it starts, in the add-on's configuration:</p>
 <div class="language-yaml highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nt">packages</span><span class="p">:</span>
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">uv</span>
 </span></code></pre></div>
@@ -1940,7 +1942,7 @@
 <p>No <code>HASS_SERVER</code> or <code>HASS_TOKEN</code> is needed if the add-on provides a <code>SUPERVISOR_TOKEN</code>, since <code>ha-repl</code> then connects through the Supervisor. Otherwise set both, as for any other machine.</p>
 <p><code>uv</code> keeps its downloads in the home directory, which the add-on may not keep between restarts. To avoid downloading Python and the packages again each time, point <code>UV_CACHE_DIR</code> and <code>UV_PYTHON_INSTALL_DIR</code> at a directory that is kept, such as one under <code>/config</code>.</p>
 <h3 id="studio-code-server">Studio Code Server<a class="headerlink" href="#studio-code-server" title="Permanent link">&para;</a></h3>
-<p>The <a href="https://github.com/hassio-addons/addon-vscode">Studio Code Server</a> add-on also works, from its built-in terminal, with two differences. It is based on Debian, which has no <code>uv</code> package to add to the configuration, so install <code>uv</code> with its own installer:</p>
+<p>The <a href="https://github.com/hassio-addons/addon-vscode" class="external">Studio Code Server</a> add-on also works, from its built-in terminal, with two differences. It is based on Debian, which has no <code>uv</code> package to add to the configuration, so install <code>uv</code> with its own installer:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>curl<span class="w"> </span>-LsSf<span class="w"> </span>https://astral.sh/uv/install.sh<span class="w"> </span><span class="p">|</span><span class="w"> </span>sh
 </span></code></pre></div>
 <p>Its Python is also older than <code>ha-repl</code> needs, so ask <code>uv</code> for a newer one when running the shell:</p>

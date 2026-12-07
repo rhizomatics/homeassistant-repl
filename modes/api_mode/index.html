@@ -60,6 +60,8 @@
     
       <link rel="stylesheet" href="../../assets/mkdocs_pagetree_plugin.css">
     
+      <link rel="stylesheet" href="../../assets/stylesheets/shared.css">
+    
       <link rel="stylesheet" href="../../assets/stylesheets/extra.css">
     
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
@@ -1886,7 +1888,7 @@
 <p>The two special variables in <code>api</code> mode are:</p>
 <ul>
 <li><code>obj</code> - the <a href="../../obj_tree/">Object Tree</a> exposed as a dictionary object and common methods, with the source being the Home Assistant API. It has each integration's <a href="../../obj_tree/#actions">actions</a> as well as the entities, to look at or call</li>
-<li><code>hass_api</code> - the Home Assistant web socket / REST API exposed using the <a href="https://pypi.org/project/HomeAssistant-API/">homeassistant-api</a> library</li>
+<li><code>hass_api</code> - the Home Assistant web socket / REST API exposed using the <a href="https://pypi.org/project/HomeAssistant-API/" class="external">homeassistant-api</a> library</li>
 </ul>
 <p>The objects returned by <code>obj</code> are of class <code>ApiEntity</code>, and combines the <code>Entity</code> class from Home Assistant, with <code>RegistryEntity</code> since things of common use are split across both.</p>
 <h3 id="example-apientity">Example ApiEntity<a class="headerlink" href="#example-apientity" title="Permanent link">&para;</a></h3>
@@ -1980,7 +1982,7 @@
 <li>There is no <code>device_entry</code>, <code>device_info</code>, <code>extra_state_attributes</code> or <code>capability_attributes</code>, and no methods</li>
 </ul>
 <h3 id="home-assistant-api">Home Assistant API<a class="headerlink" href="#home-assistant-api" title="Permanent link">&para;</a></h3>
-<p>The <a href="https://pypi.org/project/HomeAssistant-API/">homeassistant-api</a> project
+<p>The <a href="https://pypi.org/project/HomeAssistant-API/" class="external">homeassistant-api</a> project
 has native Python objects that wrap around the JSON results from Home Assistant WebSockets and REST API calls.
 These can be accessed via <code>hass_api</code>, and mixed with the results and calls of <code>obj</code>, and works identically in <code>live</code> and <code>api</code> mode.</p>
 <p>The API access is read/write, so can be used for anything that the user who issued the token can do.</p>

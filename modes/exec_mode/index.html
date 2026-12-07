@@ -60,6 +60,8 @@
     
       <link rel="stylesheet" href="../../assets/mkdocs_pagetree_plugin.css">
     
+      <link rel="stylesheet" href="../../assets/stylesheets/shared.css">
+    
       <link rel="stylesheet" href="../../assets/stylesheets/extra.css">
     
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
@@ -1926,13 +1928,13 @@
 </span><span id="__span-1-3"><a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="sb">`sql("select ...")`</span> queries the recorder. See [<span class="nt">Exec Mode</span>](<span class="na">https://homeassistant-repl.rhizomatics.org.uk/exec_mode/</span>) documentation.
 </span></code></pre></div>
 <h3 id="agent-skill">Agent Skill<a class="headerlink" href="#agent-skill" title="Permanent link">&para;</a></h3>
-<p>The repo also ships an <a href="https://agentskills.io">Agent Skill</a>, <a href="https://github.com/rhizomatics/homeassistant-repl/tree/main/plugin/skills/ha-repl"><code>plugin/skills/ha-repl</code></a>, which teaches an agent the command, its JSON output and the rules on this page, so you don't have to write the instructions yourself. Install it in the project where you develop your component.</p>
+<p>The repo also ships an <a href="https://agentskills.io" class="external">Agent Skill</a>, <a href="https://github.com/rhizomatics/homeassistant-repl/tree/main/plugin/skills/ha-repl" class="external"><code>plugin/skills/ha-repl</code></a>, which teaches an agent the command, its JSON output and the rules on this page, so you don't have to write the instructions yourself. Install it in the project where you develop your component.</p>
 <p>Everything an agent reads through <code>ha-repl</code>, personal data included, goes to its model provider: read <a href="../../privacy/">Privacy</a> first.</p>
 <p>For Claude Code, as a plugin:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>claude<span class="w"> </span>plugin<span class="w"> </span>marketplace<span class="w"> </span>add<span class="w"> </span>rhizomatics/agent-plugins
 </span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>claude<span class="w"> </span>plugin<span class="w"> </span>install<span class="w"> </span>homeassistant-repl@rhizomatics
 </span></code></pre></div>
-<p>For other agents that support skills, copy the <code>plugin/skills/ha-repl</code> directory into the agent's skills directory (for example <code>.claude/skills/</code> or <code>.agents/skills/</code>), or use the <a href="https://github.com/vercel-labs/skills">skills</a> installer:</p>
+<p>For other agents that support skills, copy the <code>plugin/skills/ha-repl</code> directory into the agent's skills directory (for example <code>.claude/skills/</code> or <code>.agents/skills/</code>), or use the <a href="https://github.com/vercel-labs/skills" class="external">skills</a> installer:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>npx<span class="w"> </span>skills<span class="w"> </span>add<span class="w"> </span>https://github.com/rhizomatics/homeassistant-repl/tree/main/plugin/skills/ha-repl
 </span></code></pre></div>
 <h3 id="documentation-for-agents">Documentation for Agents<a class="headerlink" href="#documentation-for-agents" title="Permanent link">&para;</a></h3>

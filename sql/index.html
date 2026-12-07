@@ -60,6 +60,8 @@
     
       <link rel="stylesheet" href="../assets/mkdocs_pagetree_plugin.css">
     
+      <link rel="stylesheet" href="../assets/stylesheets/shared.css">
+    
       <link rel="stylesheet" href="../assets/stylesheets/extra.css">
     
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
@@ -1889,7 +1891,7 @@
 
 
 <h1 id="sql-access">SQL Access<a class="headerlink" href="#sql-access" title="Permanent link">&para;</a></h1>
-<p>Home Assistant has an internal SQL database front-ended by the <a href="https://www.home-assistant.io/integrations/recorder/">Recorder</a> integration. It holds, history, activity, long term statistics and more. Underneath it can by Sqlite (most common), MariaDB, MySQL or PostgreSQL.</p>
+<p>Home Assistant has an internal SQL database front-ended by the <a href="https://www.home-assistant.io/integrations/recorder/" class="external">Recorder</a> integration. It holds, history, activity, long term statistics and more. Underneath it can by Sqlite (most common), MariaDB, MySQL or PostgreSQL.</p>
 <p>When in <code>live</code> mode, the <code>ha-repl</code> exposes an <code>sql</code> variable, which allows access to this database, via the Recorder interface. It also adds helpful virtual tables for common joins, and auto-complete on table and column names.</p>
 <p><code>sql</code> and its results are local objects. A query is sent to Home Assistant, the rows come back as one download, and everything after that - <code>show()</code>, slicing, dataframes, CSV export - works on that local copy, with whatever libraries you have installed locally. Nothing extra needs installing in Home Assistant.</p>
 <div class="admonition info">
@@ -2222,7 +2224,7 @@
 <p>A query is checked by its words rather than parsed, so a legacy column mentioned anywhere in it, such as in a <code>where</code>, is in view.</p>
 <h3 id="dataframe-portability">Dataframe Portability<a class="headerlink" href="#dataframe-portability" title="Permanent link">&para;</a></h3>
 <p>Since internally <code>pyarrow</code> is used for moving and holding data, and the <code>arrow()</code> method returns a <code>pycapsule</code> compliant interface, the data can be used in other tools that accept Arrow. </p>
-<p>In this example the dataframe-neutral <a href="https://narwhals-dev.github.io/narwhals/">narwhals</a> library is used to construct a dataframe, which can then have implementation neutral manipulation applied, or re-exported to another dataframe type.</p>
+<p>In this example the dataframe-neutral <a href="https://narwhals-dev.github.io/narwhals/" class="external">narwhals</a> library is used to construct a dataframe, which can then have implementation neutral manipulation applied, or re-exported to another dataframe type.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">narwhals</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nw</span>
 </span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">polars</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pl</span>
 </span><span id="__span-6-3"><a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">df</span><span class="o">=</span><span class="n">nw</span><span class="o">.</span><span class="n">from_arrow</span><span class="p">(</span><span class="n">sql</span><span class="p">(</span><span class="s1">'select * from events'</span><span class="p">)</span><span class="o">.</span><span class="n">arrow</span><span class="p">(),</span><span class="n">backend</span><span class="o">=</span><span class="n">pl</span><span class="p">)</span>

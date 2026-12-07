@@ -60,6 +60,8 @@
     
       <link rel="stylesheet" href="../assets/mkdocs_pagetree_plugin.css">
     
+      <link rel="stylesheet" href="../assets/stylesheets/shared.css">
+    
       <link rel="stylesheet" href="../assets/stylesheets/extra.css">
     
     <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
@@ -1722,7 +1724,7 @@ with each other for point releases</p>
 </ul>
 <h1 id="100">1.0.0<a class="headerlink" href="#100" title="Permanent link">&para;</a></h1>
 <h2 id="-platinum">🏆 Platinum<a class="headerlink" href="#-platinum" title="Permanent link">&para;</a></h2>
-<p>The Live Server now reaches <strong>Platinum</strong>, the top level of Home Assistant's <a href="https://contributors.home-assistant.io/core/quality-scale/">Integration Quality Scale</a>. Each of its 54 rules is done, or doesn't apply to an integration like this one, as <code>quality_scale.yaml</code> records rule by rule. Self-assessed: it's a custom integration, so not reviewed by Home Assistant.</p>
+<p>The Live Server now reaches <strong>Platinum</strong>, the top level of Home Assistant's <a href="https://contributors.home-assistant.io/core/quality-scale/" class="external">Integration Quality Scale</a>. Each of its 54 rules is done, or doesn't apply to an integration like this one, as <code>quality_scale.yaml</code> records rule by rule. Self-assessed: it's a custom integration, so not reviewed by Home Assistant.</p>
 <ul>
 <li><strong>Diagnostics</strong>: <em>Download diagnostics</em> on the integration's page gives its version, options, whether <code>sql</code> loaded and why not, and its sessions by name and variable name, never a variable's value</li>
 <li><strong>Repairs</strong>: a repair issue says when <code>sql</code> couldn't be loaded, and why, until it loads or is switched off</li>
@@ -1752,14 +1754,14 @@ with each other for point releases</p>
 </ul>
 <h2 id="-bug-fixes_2">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_2" title="Permanent link">&para;</a></h2>
 <ul>
-<li><code>help</code> without calling it, and <code>help?</code>, say how to use help, rather than showing a function's address or a bare signature (<a href="https://github.com/rhizomatics/homeassistant-repl/issues/44">#44</a>)</li>
-<li><code>thing?</code> for a name the shell doesn't have says so in a line, rather than with a <code>NameError</code> traceback - <code>sql?</code> in API mode says <code>sql</code> is only in live mode (<a href="https://github.com/rhizomatics/homeassistant-repl/issues/44">#44</a>)</li>
+<li><code>help</code> without calling it, and <code>help?</code>, say how to use help, rather than showing a function's address or a bare signature (<a href="https://github.com/rhizomatics/homeassistant-repl/issues/44" class="external">#44</a>)</li>
+<li><code>thing?</code> for a name the shell doesn't have says so in a line, rather than with a <code>NameError</code> traceback - <code>sql?</code> in API mode says <code>sql</code> is only in live mode (<a href="https://github.com/rhizomatics/homeassistant-repl/issues/44" class="external">#44</a>)</li>
 </ul>
 <h2 id="-experimental">🧪 Experimental<a class="headerlink" href="#-experimental" title="Permanent link">&para;</a></h2>
 <ul>
 <li>An <a href="https://homeassistant-repl.rhizomatics.org.uk/events/">Event Catalogue</a>: the event types Home Assistant core declares and fires, which Home Assistant itself keeps no list of. Found each week by scanning core's source, with what each one is and how that was decided, in one table with a filter and sortable columns, and a CSV download for a spreadsheet<ul>
 <li>A first draft, to see whether it's worth building on: some verdicts are heuristics, marked <em>probably</em>, and only Home Assistant core is covered, not Marketplace integrations or other custom components</li>
-<li>Feedback welcome in <a href="https://github.com/rhizomatics/homeassistant-repl/discussions/categories/ideas">Ideas</a>: missing or wrong events, and what you'd use it for. <a href="https://homeassistant-repl.rhizomatics.org.uk/developer/design/rfcs/0003-event-assistance/">RFC 0003</a> has where it might go next</li>
+<li>Feedback welcome in <a href="https://github.com/rhizomatics/homeassistant-repl/discussions/categories/ideas" class="external">Ideas</a>: missing or wrong events, and what you'd use it for. <a href="https://homeassistant-repl.rhizomatics.org.uk/developer/design/rfcs/0003-event-assistance/">RFC 0003</a> has where it might go next</li>
 </ul>
 </li>
 </ul>
@@ -1826,7 +1828,7 @@ with each other for point releases</p>
 <li>Nothing is run to complete: no property, call, or lookup in anything but a plain <code>dict</code>, <code>list</code> or <code>tuple</code>, or the object tree - return and property annotations are followed instead</li>
 <li><code>obj["</code> completes paths, and entity ids at the root, and <code>obj.find("</code> paths</li>
 <li>In live mode, a statement using <code>hass</code>, <code>obj</code> or a variable living in Home Assistant is completed by Home Assistant, from the session itself, even while code runs there. Needs the server component at this version</li>
-<li>Local code the walk can't follow, such as a loop variable, is completed by <a href="https://jedi.readthedocs.io">jedi</a>, now a dependency</li>
+<li>Local code the walk can't follow, such as a loop variable, is completed by <a href="https://jedi.readthedocs.io" class="external">jedi</a>, now a dependency</li>
 <li>What's typed matches anywhere in a name, in any case - names starting with it first</li>
 <li>Inside a call, its signature is shown under the prompt with the argument being typed in bold, and its parameters not yet given complete as <code>name=</code> (step 5)</li>
 </ul>
@@ -1938,7 +1940,7 @@ with each other for point releases</p>
 <h2 id="-documentation_3">📚 Documentation<a class="headerlink" href="#-documentation_3" title="Permanent link">&para;</a></h2>
 <ul>
 <li><em>Plugins</em> covers importing a component's own classes, and type checking a plugin</li>
-<li>A link is given to the example <a href="https://github.com/rhizomatics/supernotify/blob/main/.ha-repl/plugins/10-supernotify-internals.py">Supernotify ha-repl plugin code</a></li>
+<li>A link is given to the example <a href="https://github.com/rhizomatics/supernotify/blob/main/.ha-repl/plugins/10-supernotify-internals.py" class="external">Supernotify ha-repl plugin code</a></li>
 </ul>
 <h1 id="0110">0.11.0<a class="headerlink" href="#0110" title="Permanent link">&para;</a></h1>
 <h2 id="-enhancements_8">✨ Enhancements<a class="headerlink" href="#-enhancements_8" title="Permanent link">&para;</a></h2>
@@ -2075,11 +2077,11 @@ with each other for point releases</p>
 <ul>
 <li><code>live</code> mode now offers switch back to <code>api</code> mode when calling <code>obj</code></li>
 <li>Use <code>obj.mode("api")</code> or <code>obj.mode("live")</code> to control session</li>
-<li>To minimize confusion, the <a href="https://github.com/HomeAssistant-API/HomeAssistantAPI">homeassistant-api</a> integration now uses the <code>hass_api</code> variable</li>
+<li>To minimize confusion, the <a href="https://github.com/HomeAssistant-API/HomeAssistantAPI" class="external">homeassistant-api</a> integration now uses the <code>hass_api</code> variable</li>
 </ul>
 <h2 id="030">0.3.0<a class="headerlink" href="#030" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Integrated <a href="https://github.com/HomeAssistant-API/HomeAssistantAPI">homeassistant-api</a> client object as <code>api</code> variable for pure REST/WS API access</li>
+<li>Integrated <a href="https://github.com/HomeAssistant-API/HomeAssistantAPI" class="external">homeassistant-api</a> client object as <code>api</code> variable for pure REST/WS API access</li>
 <li><code>api.get_state(entity_id="binary_sensor.kitchen_pir")</code></li>
 <li><code>api</code> has its own <code>AsyncEntity</code> class which differs from the <code>ApiEntity</code> used by the core REPL<ul>
 <li>reason is that <code>ApiEntity</code> is designed to offer a subset of the real entity and allow easier prototyping of custom component code whereas <code>AsyncEntity</code> is the <code>homeassistant-api</code> package way of working purely with API data</li>

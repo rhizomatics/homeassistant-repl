@@ -58,6 +58,8 @@
     
       <link rel="stylesheet" href="assets/mkdocs_pagetree_plugin.css">
     
+      <link rel="stylesheet" href="assets/stylesheets/shared.css">
+    
       <link rel="stylesheet" href="assets/stylesheets/extra.css">
     
     <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
@@ -1857,7 +1859,7 @@
 <img alt="GitHub last commit" src="https://img.shields.io/github/last-commit/rhizomatics/homeassistant-repl" /></p>
 <p><img src="https://homeassistant-repl.rhizomatics.org.uk/assets/icon.png" width="128" height="128" align="left" alt="A slice of cherry pie, drawn like a 1990s Visual Basic icon"></p>
 <p>A REPL shell custom designed for Home Assistant custom component developers, tinkerers and native Python speakers. Makes it easy as pie!</p>
-<p>It is an opinionated REPL (<a href="https://en.wikipedia.org/wiki/Read–eval–print_loop">Read-Eval-Print-Loop</a>) shell that aims are to make it easier without any configuration to:</p>
+<p>It is an opinionated REPL (<a href="https://en.wikipedia.org/wiki/Read–eval–print_loop" class="external">Read-Eval-Print-Loop</a>) shell that aims are to make it easier without any configuration to:</p>
 <ul>
 <li>Exploring of the APIs in context of a live working instance</li>
 <li>Trialling out snippets of code</li>
@@ -1876,14 +1878,14 @@
 <li>Access to all entities via an <a href="obj_tree/">Object Tree</a> dictionary like interface</li>
 <li>Tab completion for objects, function signatures, entity IDs and Object Tree paths.</li>
 <li>IPython style <code>thing?</code> help, and <code>thing??</code> for a link to its source on GitHub at the version running</li>
-<li>Integrated with <a href="https://pypi.org/project/HomeAssistant-API/">homeassistant-api</a> as <code>hass_api</code> object</li>
+<li>Integrated with <a href="https://pypi.org/project/HomeAssistant-API/" class="external">homeassistant-api</a> as <code>hass_api</code> object</li>
 <li>Auto-awaits coroutines for easy shell use (can be switched off or overridden)</li>
 <li>Dedicated shell that can be run without installation with <code>uv</code></li>
 <li>Add in your own <a href="configuration/plugins/">plugins</a> or package up a plugin with your component to help other developers</li>
 <li>Usable from inside <code>ipython</code> shell, Marimo notebooks or plain <code>python -m asyncio</code></li>
 </ul>
 <p>All of the above works with standard Home Assistant APIs, referred to as <a href="modes/api_mode/"><code>api</code> mode</a>.</p>
-<p>Home Assistant REPL also has an advanced <a href="modes/live_mode/"><code>live</code> mode</a> that taps directly into a live Home Assistant using an optional server component available via the <a href="https://www.home-assistant.io/integrations/marketplace/">Home Assistant Marketplace</a> where you have access to the central <code>hass</code> object.</p>
+<p>Home Assistant REPL also has an advanced <a href="modes/live_mode/"><code>live</code> mode</a> that taps directly into a live Home Assistant using an optional server component available via the <a href="https://www.home-assistant.io/integrations/marketplace/" class="external">Home Assistant Marketplace</a> where you have access to the central <code>hass</code> object.</p>
 <p>Get started with a single line at <a href="quick_start/">Quick Start</a></p>
 <h2 id="advanced-modes">Advanced Modes<a class="headerlink" href="#advanced-modes" title="Permanent link">&para;</a></h2>
 <p>These modes require a custom component to be <a href="configuration/server_install/">installed</a> on the target Home Assistant server via Marketplace, or use the supplied scripts to install on a local devcontainer. It adds:</p>
@@ -1897,10 +1899,10 @@
 <p>See the <a href="developer/design/roadmap/">Roadmap</a> for where this might go, and your feedback welcome.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>It is not intended to ever be a replacement for a Python debugger, although it may complement one. It also does not intend to replicate <a href="https://pyscript.net">PyScript</a>, instead focusing on standard python (PyScript uses MicroPython) even at expense of general usability or home assistance access, and not a general automation script execution service. For most non-developer cases, <a href="https://pypi.org/project/homeassistant-cli/">homeassistant-cli</a> is a better choice, with pre-packaged access to devices, entities, services etc, or for occasional use the built-in <a href="developer/design/debug_console/">Debug Console</a>.</p>
+<p>It is not intended to ever be a replacement for a Python debugger, although it may complement one. It also does not intend to replicate <a href="https://pyscript.net" class="external">PyScript</a>, instead focusing on standard python (PyScript uses MicroPython) even at expense of general usability or home assistance access, and not a general automation script execution service. For most non-developer cases, <a href="https://pypi.org/project/homeassistant-cli/" class="external">homeassistant-cli</a> is a better choice, with pre-packaged access to devices, entities, services etc, or for occasional use the built-in <a href="developer/design/debug_console/">Debug Console</a>.</p>
 </div>
 <h2 id="home-assistants-debug-console">Home Assistant's Debug Console<a class="headerlink" href="#home-assistants-debug-console" title="Permanent link">&para;</a></h2>
-<p>Home Assistant 2026.11 added its own browser-based Python console, the <a href="https://www.home-assistant.io/integrations/debug_console/">Debug console</a>. See <a href="developer/design/debug_console/">Debug Console</a> for how it compares, and which suits what.</p>
+<p>Home Assistant 2026.11 added its own browser-based Python console, the <a href="https://www.home-assistant.io/integrations/debug_console/" class="external">Debug console</a>. See <a href="developer/design/debug_console/">Debug Console</a> for how it compares, and which suits what.</p>
 <h2 id="agent-support">Agent Support<a class="headerlink" href="#agent-support" title="Permanent link">&para;</a></h2>
 <p>For coding agents, there is <a href="modes/exec_mode/">Exec Mode</a> and a <a href="modes/exec_mode/#agent-skill">marketplace skill</a>.</p>
 <p>To install the skill in Claude Code (2.1.275 or later) as a plugin:</p>
@@ -1915,26 +1917,26 @@ Assistant that runs your home.</p>
 <p>These are all current with Python v3, there are others like dreampie that didn't make it past Python 2.</p>
 <h3 id="out-of-the-box">Out of the Box<a class="headerlink" href="#out-of-the-box" title="Permanent link">&para;</a></h3>
 <ul>
-<li><a href="https://www.home-assistant.io/integrations/debug_console/">Home Assistant Debug console</a> - browser console inside Home Assistant itself, from 2026.11 - see <a href="developer/design/debug_console/">comparison</a></li>
-<li><a href="https://docs.python.org/3/tutorial/appendix.html#tut-interac">Python Interactive Mode</a> - Core python REPL, greatly enhanced in v3.13 with PyPi code, and now the default Python terminal experience.</li>
-<li><a href="https://code.visualstudio.com/docs/python/run#_native-repl">VSCode Python REPL</a> - Notebook style with Intellisense, bundled with the standard Microsoft VSCode Python bundle </li>
+<li><a href="https://www.home-assistant.io/integrations/debug_console/" class="external">Home Assistant Debug console</a> - browser console inside Home Assistant itself, from 2026.11 - see <a href="developer/design/debug_console/">comparison</a></li>
+<li><a href="https://docs.python.org/3/tutorial/appendix.html#tut-interac" class="external">Python Interactive Mode</a> - Core python REPL, greatly enhanced in v3.13 with PyPi code, and now the default Python terminal experience.</li>
+<li><a href="https://code.visualstudio.com/docs/python/run#_native-repl" class="external">VSCode Python REPL</a> - Notebook style with Intellisense, bundled with the standard Microsoft VSCode Python bundle </li>
 </ul>
 <h3 id="classics">Classics<a class="headerlink" href="#classics" title="Permanent link">&para;</a></h3>
 <ul>
-<li><a href="https://ipython.org">Terminal iPython</a> - Progenitor of Jupyter notebooks, rich formatting, syntax help, shell integration etc</li>
-<li><a href="https://github.com/prompt-toolkit/ptpython">ptpython</a> - Syntax help and formatting, mouse support and more. Part of the <a href="https://python-prompt-toolkit.readthedocs.io/en/latest/">prompt-toolkit</a> project, also used by Home Assistant REPL.</li>
-<li><a href="https://docs.python.org/3/library/idle.html">IDLE</a> - the original Python Foundation enhanced shell, colourized text, multi-window etc</li>
+<li><a href="https://ipython.org" class="external">Terminal iPython</a> - Progenitor of Jupyter notebooks, rich formatting, syntax help, shell integration etc</li>
+<li><a href="https://github.com/prompt-toolkit/ptpython" class="external">ptpython</a> - Syntax help and formatting, mouse support and more. Part of the <a href="https://python-prompt-toolkit.readthedocs.io/en/latest/" class="external">prompt-toolkit</a> project, also used by Home Assistant REPL.</li>
+<li><a href="https://docs.python.org/3/library/idle.html" class="external">IDLE</a> - the original Python Foundation enhanced shell, colourized text, multi-window etc</li>
 </ul>
 <h3 id="others">Others<a class="headerlink" href="#others" title="Permanent link">&para;</a></h3>
 <ul>
-<li><a href="https://git.sr.ht/~ngraves/nrepl-python">nrepl-python</a> - based on the Clojure <code>nrepl</code> protocol, a simpler alternative to LSP</li>
-<li><a href="https://bpython-interpreter.org">bpython</a> - Syntax help, auto-complete, improved history</li>
-<li><a href="https://xon.sh">xon.sh</a> - python-centric shell</li>
+<li><a href="https://git.sr.ht/~ngraves/nrepl-python" class="external">nrepl-python</a> - based on the Clojure <code>nrepl</code> protocol, a simpler alternative to LSP</li>
+<li><a href="https://bpython-interpreter.org" class="external">bpython</a> - Syntax help, auto-complete, improved history</li>
+<li><a href="https://xon.sh" class="external">xon.sh</a> - python-centric shell</li>
 </ul>
 <h3 id="other-home-assistant-clis">Other Home Assistant CLIs<a class="headerlink" href="#other-home-assistant-clis" title="Permanent link">&para;</a></h3>
 <ul>
-<li><a href="https://github.com/szsolt/ha-tool">ha-tool</a> - Query tool for entities and history</li>
-<li><a href="https://pypi.org/project/homeassistant-cli/">homeassistant-cli</a> - Simplified API calls for command line use</li>
+<li><a href="https://github.com/szsolt/ha-tool" class="external">ha-tool</a> - Query tool for entities and history</li>
+<li><a href="https://pypi.org/project/homeassistant-cli/" class="external">homeassistant-cli</a> - Simplified API calls for command line use</li>
 </ul>
 <style data-termynal-inline="true">
  :root {

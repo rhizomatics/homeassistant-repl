@@ -60,6 +60,8 @@
     
       <link rel="stylesheet" href="../../assets/mkdocs_pagetree_plugin.css">
     
+      <link rel="stylesheet" href="../../assets/stylesheets/shared.css">
+    
       <link rel="stylesheet" href="../../assets/stylesheets/extra.css">
     
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
@@ -2122,7 +2124,7 @@
 <p>The quickest way to run the shell is using <em>uv</em>, which you can do without cloning this repo or making any other downloads.</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uvx<span class="w"> </span>--from<span class="w"> </span>homeassistant-repl<span class="w"> </span>ha-repl<span class="w"> </span>live<span class="w">     </span>
 </span></code></pre></div>
-<p>Once you're in, <code>hass</code> gives you direct access to the running instance of the <a href="https://developers.home-assistant.io/docs/dev_101_hass">HomeAssistant</a> class, from which everything else is accessible, its the ultimate god object for the platform.</p>
+<p>Once you're in, <code>hass</code> gives you direct access to the running instance of the <a href="https://developers.home-assistant.io/docs/dev_101_hass" class="external">HomeAssistant</a> class, from which everything else is accessible, its the ultimate god object for the platform.</p>
 <p>Also, <code>sql</code> gives you query access to the primary HomeAssistant database.</p>
 <p>Get help on the arguments in the usual way.</p>
 <p><code>hass</code> and <code>sql</code> can be used together in a limited way, a statement at a time - see <a href="#mixing-both-sides">Mixing Both Sides</a>.</p>
@@ -2356,7 +2358,7 @@
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-14-1"><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>uv<span class="w"> </span>run<span class="w"> </span>ha-repl<span class="w">         </span>
 </span></code></pre></div>
 <h3 id="install-local-home-assistant-with-the-live-server">Install Local Home Assistant with the Live Server<a class="headerlink" href="#install-local-home-assistant-with-the-live-server" title="Permanent link">&para;</a></h3>
-<p>The <code>homeassistant-repl</code> repo has a <a href="https://containers.dev">DevContainer</a> defined, and helper scripts in the <code>/dev</code> directory to manage it.</p>
+<p>The <code>homeassistant-repl</code> repo has a <a href="https://containers.dev" class="external">DevContainer</a> defined, and helper scripts in the <code>/dev</code> directory to manage it.</p>
 <p>Dev instance (devcontainer, or directly on a host with Python 3.14):</p>
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-15-1"><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>dev/setup.sh<span class="w">                 </span><span class="c1"># installs HA into its own venv + the CLI (devcontainer runs this)</span>
 </span><span id="__span-15-2"><a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>dev/restart-ha.sh<span class="w">            </span><span class="c1"># Kill current HA instance and start a new</span>

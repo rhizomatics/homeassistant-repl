@@ -60,6 +60,8 @@
     
       <link rel="stylesheet" href="../../assets/mkdocs_pagetree_plugin.css">
     
+      <link rel="stylesheet" href="../../assets/stylesheets/shared.css">
+    
       <link rel="stylesheet" href="../../assets/stylesheets/extra.css">
     
     <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
@@ -1933,7 +1935,7 @@
 </span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="nb">test</span><span class="w">   </span>http://ha-test.local:8123<span class="w">  </span><span class="o">(</span>token_env<span class="o">)</span>
 </span></code></pre></div>
 <h3 id="keeping-tokens-in-a-vault">Keeping Tokens in a Vault<a class="headerlink" href="#keeping-tokens-in-a-vault" title="Permanent link">&para;</a></h3>
-<p>A long-lived access token has full admin access to Home Assistant, so it's better kept out of <code>config.toml</code> altogether. Any secrets tool with a command that prints a secret to standard output works with <code>token_command</code>. <a href="https://fnox.jdx.dev">fnox</a> is a simple one: it keeps secrets encrypted in a TOML file, with <a href="https://github.com/FiloSottile/age">age</a>, the macOS Keychain or a cloud vault behind it.</p>
+<p>A long-lived access token has full admin access to Home Assistant, so it's better kept out of <code>config.toml</code> altogether. Any secrets tool with a command that prints a secret to standard output works with <code>token_command</code>. <a href="https://fnox.jdx.dev" class="external">fnox</a> is a simple one: it keeps secrets encrypted in a TOML file, with <a href="https://github.com/FiloSottile/age" class="external">age</a>, the macOS Keychain or a cloud vault behind it.</p>
 <p>Store the token once:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nb">cd</span><span class="w"> </span>~/.config/fnox
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>fnox<span class="w"> </span>init<span class="w">                    </span><span class="c1"># creates fnox.toml and chooses where secrets are kept</span>

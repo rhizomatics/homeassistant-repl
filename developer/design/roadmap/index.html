@@ -60,6 +60,8 @@
     
       <link rel="stylesheet" href="../../../assets/mkdocs_pagetree_plugin.css">
     
+      <link rel="stylesheet" href="../../../assets/stylesheets/shared.css">
+    
       <link rel="stylesheet" href="../../../assets/stylesheets/extra.css">
     
     <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
@@ -2013,7 +2015,7 @@
 </ul>
 </li>
 <li>Remove <code>rich</code> from the server side [DONE]<ul>
-<li>Tracebacks from inside Home Assistant are rendered there as rich text and shipped as a string; send the raw traceback data and render on the client instead (<a href="https://github.com/ploomber/debuglater">debuglater</a> may be an option for serializing it)</li>
+<li>Tracebacks from inside Home Assistant are rendered there as rich text and shipped as a string; send the raw traceback data and render on the client instead (<a href="https://github.com/ploomber/debuglater" class="external">debuglater</a> may be an option for serializing it)</li>
 <li>Same for values and <code>help()</code> output, so <code>ha-repl --json exec</code> gets clean data from both sides</li>
 </ul>
 </li>
@@ -2037,7 +2039,7 @@
 </li>
 <li>REPL improvements</li>
 <li><code>rich</code> formatting [DONE]</li>
-<li><a href="https://ipython.org/features/">iPython features</a><ul>
+<li><a href="https://ipython.org/features/" class="external">iPython features</a><ul>
 <li>magic commands</li>
 <li>object introspection -<code>?</code> for help, <code>??</code> for source code</li>
 </ul>
