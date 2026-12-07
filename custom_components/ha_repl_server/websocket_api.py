@@ -7,7 +7,9 @@ logged with the user who sent it, and how it went with its timing, on its own
 logger, COMMAND_LOG: at the level the integration's options choose, INFO
 unless changed, and higher when something went wrong (see activity.py).
 complete runs nothing, so is logged at DEBUG only. Each command also tells
-activity.py which connection it came on, for the integration's sensors.
+activity.py which connection it came on and how many bytes came and went,
+for the integration's sensors: so every reply goes through _send_result or
+_send_error, never the connection's own.
 """
 
 from __future__ import annotations
@@ -20,7 +22,9 @@ import time
 from typing import TYPE_CHECKING, Any, cast
 
 from homeassistant.components import websocket_api
+from homeassistant.components.websocket_api.messages import error_message, message_to_json_bytes, result_message
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.json import json_bytes
 from homeassistant.loader import async_get_integration
 
 from .activity import activity
@@ -69,12 +73,40 @@ def async_register(hass: HomeAssistant) -> None:
 def _manager(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> SessionManager | None:
-    activity(hass).seen(connection, _who(connection))
+    _received(hass, connection, msg)
     # single_config_entry, so there's at most one
     loaded = hass.config_entries.async_loaded_entries(DOMAIN)
     if (manager := loaded[0].runtime_data if loaded else None) is None:
-        connection.send_error(msg["id"], "not_loaded", "Home Assistant REPL integration is not loaded")
+        _send_error(hass, connection, msg["id"], "not_loaded", "Home Assistant REPL integration is not loaded")
     return manager
+
+
+@callback
+def _received(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Count a message that came: its size encoded again, which is well
+    under a millisecond even for long code."""
+    activity(hass).seen(connection, _who(connection), len(json_bytes(msg)))
+
+
+@callback
+def _send(hass: HomeAssistant, connection: websocket_api.ActiveConnection, message: dict[str, Any]) -> None:
+    """What the connection's send_result and send_error do, counting the
+    bytes of the one encoding they would make anyway."""
+    data = message_to_json_bytes(message)
+    activity(hass).sent(connection, len(data))
+    connection.send_message(data)
+
+
+@callback
+def _send_result(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg_id: int, result: Any) -> None:
+    _send(hass, connection, result_message(msg_id, result))
+
+
+@callback
+def _send_error(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg_id: int, code: str, message: str
+) -> None:
+    _send(hass, connection, error_message(msg_id, code, message))
 
 
 def _who(connection: websocket_api.ActiveConnection) -> str:
@@ -130,7 +162,7 @@ async def ws_exec(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
         act.log("%s's run in session %r stopped: connection closed", who, session, problem=True)
         raise
     act.log("%s's run in session %r %s", who, session, result.summary(), problem=result.error is not None)
-    connection.send_result(msg["id"], result.as_dict())
+    _send_result(hass, connection, msg["id"], result.as_dict())
 
 
 @websocket_api.require_admin
@@ -158,7 +190,7 @@ def ws_cancel(hass: HomeAssistant, connection: websocket_api.ActiveConnection, m
         who,
         ", ".join(f"session {name!r}" for name in stopped) or "nothing (none running)",
     )
-    connection.send_result(msg["id"], {"stopped": stopped})
+    _send_result(hass, connection, msg["id"], {"stopped": stopped})
 
 
 @websocket_api.require_admin
@@ -206,22 +238,22 @@ async def ws_complete(hass: HomeAssistant, connection: websocket_api.ActiveConne
     if msg["kind"] == "strings":
         offered = ha_strings(hass)(msg["name"], msg["given"])
         items = None if offered is None else [{"label": i.label, "kind": i.kind, "detail": i.detail} for i in offered]
-        connection.send_result(msg["id"], {"strings": items})
+        _send_result(hass, connection, msg["id"], {"strings": items})
         return
     namespace = manager.namespace(msg["session"])
     if msg["kind"] == "source":
         integration = await async_get_integration(hass, DOMAIN)
         versions = {"custom_components.ha_repl_server": str(integration.version)}
         found_source = source(msg["source"], namespace, versions)
-        connection.send_result(msg["id"], {"source": found_source.as_dict() if found_source else None})
+        _send_result(hass, connection, msg["id"], {"source": found_source.as_dict() if found_source else None})
         return
     if msg["kind"] == "doc":
         found_doc = describe(msg["source"], namespace)
-        connection.send_result(msg["id"], {"doc": found_doc.as_dict() if found_doc else None})
+        _send_result(hass, connection, msg["id"], {"doc": found_doc.as_dict() if found_doc else None})
         return
     if msg["kind"] == "signature":
         found = signature(msg["source"], msg["cursor"], namespace)
-        connection.send_result(msg["id"], {"signature": found.as_dict() if found else None})
+        _send_result(hass, connection, msg["id"], {"signature": found.as_dict() if found else None})
         return
     result = complete(
         msg["source"],
@@ -233,9 +265,9 @@ async def ws_complete(hass: HomeAssistant, connection: websocket_api.ActiveConne
     )
     _LOGGER.debug("%s completes %r", _who(connection), msg["source"][: msg["cursor"]])
     if result is None:
-        connection.send_result(msg["id"], {**Completions().as_dict(), "resolved": False})
+        _send_result(hass, connection, msg["id"], {**Completions().as_dict(), "resolved": False})
         return
-    connection.send_result(msg["id"], {**result.as_dict(), "resolved": True})
+    _send_result(hass, connection, msg["id"], {**result.as_dict(), "resolved": True})
 
 
 @websocket_api.require_admin
@@ -256,7 +288,7 @@ def ws_reset(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
     who, act = _who(connection), activity(hass)
     act.ran(connection, who, "reset", msg["session"])
     act.log("%s reset session %r", who, msg["session"])
-    connection.send_result(msg["id"], {"reset": reset})
+    _send_result(hass, connection, msg["id"], {"reset": reset})
 
 
 @websocket_api.require_admin
@@ -265,7 +297,7 @@ def ws_reset(hass: HomeAssistant, connection: websocket_api.ActiveConnection, ms
 def ws_sessions(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
     if (manager := _manager(hass, connection, msg)) is None:
         return
-    connection.send_result(msg["id"], {"sessions": manager.describe()})
+    _send_result(hass, connection, msg["id"], {"sessions": manager.describe()})
 
 
 @websocket_api.require_admin
@@ -276,9 +308,9 @@ async def ws_info(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
     client's own package version in the live-mode shell's startup banner,
     since the two are versioned and deployed independently (PyPI package vs
     Marketplace component) and can drift out of sync."""
-    activity(hass).seen(connection, _who(connection))
+    _received(hass, connection, msg)
     integration = await async_get_integration(hass, DOMAIN)
-    connection.send_result(msg["id"], {"version": integration.version, "commands": sorted(COMMANDS)})
+    _send_result(hass, connection, msg["id"], {"version": integration.version, "commands": sorted(COMMANDS)})
 
 
 def _sql_manager(
@@ -289,9 +321,11 @@ def _sql_manager(
         return None
     if not manager.has_feature("sql"):
         if reason := manager.unavailable.get("sql"):
-            connection.send_error(msg["id"], "sql_unavailable", f"sql couldn't be loaded: {reason}")
+            _send_error(hass, connection, msg["id"], "sql_unavailable", f"sql couldn't be loaded: {reason}")
         else:
-            connection.send_error(
+            _send_error(
+                hass,
+                connection,
                 msg["id"],
                 "sql_disabled",
                 "sql is switched off in this integration's options",
@@ -332,7 +366,7 @@ async def ws_sql(hass: HomeAssistant, connection: websocket_api.ActiveConnection
     except Exception as err:  # noqa: BLE001 - a bad query is the caller's to see, whatever the driver raised
         message = str(err) if isinstance(err, SqlError) else f"{type(err).__name__}: {err}"
         act.log("%s's query failed in %.3fs: %s", who, time.perf_counter() - start, message, problem=True)
-        connection.send_error(msg["id"], "sql_error", message)
+        _send_error(hass, connection, msg["id"], "sql_error", message)
         return
     act.log(
         "%s's query returned %d rows in %.3fs%s",
@@ -341,7 +375,9 @@ async def ws_sql(hass: HomeAssistant, connection: websocket_api.ActiveConnection
         time.perf_counter() - start,
         ", truncated" if result.truncated else "",
     )
-    connection.send_result(
+    _send_result(
+        hass,
+        connection,
         msg["id"],
         {
             "arrow": base64.b64encode(result.data).decode("ascii"),
@@ -360,4 +396,4 @@ def ws_sql_tables(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
         return
     from .sql import table_schemas
 
-    connection.send_result(msg["id"], {"tables": table_schemas()})
+    _send_result(hass, connection, msg["id"], {"tables": table_schemas()})

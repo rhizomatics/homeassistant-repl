@@ -76,6 +76,16 @@
       "last_command": {
         "name": "Last command"
       },
+      "commands": {
+        "name": "Commands",
+        "unit_of_measurement": "commands"
+      },
+      "data_received": {
+        "name": "Data received"
+      },
+      "data_sent": {
+        "name": "Data sent"
+      },
       "sessions": {
         "name": "Sessions",
         "unit_of_measurement": "sessions"

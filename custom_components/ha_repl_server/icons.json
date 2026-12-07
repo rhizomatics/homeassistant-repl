@@ -26,6 +26,15 @@
       "last_command": {
         "default": "mdi:console-line"
       },
+      "commands": {
+        "default": "mdi:counter"
+      },
+      "data_received": {
+        "default": "mdi:download-network-outline"
+      },
+      "data_sent": {
+        "default": "mdi:upload-network-outline"
+      },
       "sessions": {
         "default": "mdi:format-list-bulleted"
       }

@@ -16,6 +16,13 @@ The level commands are logged at is the integration's `command_log_level`
 option, `info` unless changed. Anything that went wrong - code that raised
 or was stopped, a failed query, a run cut off by its connection closing - is
 logged higher: at `warning`, or `error` if the level is `warning`.
+
+Every ha_repl_server message is counted in bytes, completions included, by
+each client and in total since Home Assistant started: what's sent exactly,
+as the reply is encoded only once, to be sent and counted; what's received
+by encoding the message again, its defaults filled in, so close rather than
+exact. Bytes alone change the sensors at most every PUBLISH_BYTES, so typing
+doesn't write a state for each completion.
 """
 
 from __future__ import annotations
@@ -26,7 +33,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
 
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
 from homeassistant.util.hass_dict import HassKey
 
@@ -46,6 +54,9 @@ _PROBLEM_LEVELS = {logging.DEBUG: logging.WARNING, logging.INFO: logging.WARNING
 # Its key among a connection's subscriptions, which Home Assistant calls when it closes
 _CLOSED = f"{DOMAIN}_client"
 
+# How long a change in bytes alone may wait to reach the sensors
+PUBLISH_BYTES = timedelta(seconds=10)
+
 
 @dataclass
 class Client:
@@ -57,6 +68,8 @@ class Client:
     commands: int = 0  # that ran, stopped or reset something
     last_command: datetime | None = None
     sessions: set[str] = field(default_factory=set)
+    bytes_in: int = 0
+    bytes_out: int = 0
 
     def as_dict(self) -> dict[str, object]:
         return {
@@ -66,6 +79,8 @@ class Client:
             "commands": self.commands,
             "last_command": self.last_command.isoformat() if self.last_command else None,
             "sessions": sorted(self.sessions),
+            "bytes_in": self.bytes_in,
+            "bytes_out": self.bytes_out,
         }
 
 
@@ -75,21 +90,27 @@ class Command:
 
     at: datetime
     user: str
-    kind: str  # exec, sql, cancel, reset or stop (the Stop button)
+    command_type: str  # exec, sql, cancel, reset or stop (the Stop button)
     session: str | None = None
 
 
 class Activity:
-    """The clients connected now, the last to leave and the last command,
-    with listeners - the sensors - told of any change."""
+    """The clients connected now, the last to leave, the last command and
+    the totals since Home Assistant started, with listeners - the sensors -
+    told of any change."""
 
-    def __init__(self) -> None:
+    def __init__(self, hass: HomeAssistant) -> None:
+        self._hass = hass
         self.clients: dict[ActiveConnection, Client] = {}
         self.last_disconnected: datetime | None = None
         self.last_disconnected_user: str | None = None
         self.last_command: Command | None = None
+        self.commands = 0
+        self.bytes_in = 0
+        self.bytes_out = 0
         self.level = LEVELS[DEFAULT_COMMAND_LOG_LEVEL]
         self._listeners: set[Callable[[], None]] = set()
+        self._publish: CALLBACK_TYPE | None = None  # bytes waiting to reach the sensors
 
     @property
     def connected_since(self) -> datetime | None:
@@ -101,22 +122,38 @@ class Activity:
         COMMAND_LOG.log(_PROBLEM_LEVELS[self.level] if problem else self.level, message, *args)
 
     @callback
-    def seen(self, connection: ActiveConnection, who: str) -> Client:
-        """A command came on `connection`: a new client, if it's the first."""
-        if (client := self.clients.get(connection)) is None:
+    def seen(self, connection: ActiveConnection, who: str, size: int = 0) -> Client:
+        """A message of `size` bytes came on `connection`: a new client, if
+        it's the first."""
+        if new := (client := self.clients.get(connection)) is None:
             address = getattr(connection, "remote", None)  # 2026.9 on
             client = self.clients[connection] = Client(who, dt_util.utcnow(), address)
             connection.subscriptions[_CLOSED] = lambda: self._closed(connection)
             self.log("%s connected%s", who, f" from {address}" if address else "")
+        client.bytes_in += size
+        self.bytes_in += size
+        if new:
             self.changed()
+        elif size:
+            self._bytes_changed()
         return client
 
     @callback
-    def ran(self, connection: ActiveConnection | None, who: str, kind: str, session: str | None = None) -> None:
+    def sent(self, connection: ActiveConnection, size: int) -> None:
+        """A reply of `size` bytes went on `connection`, which may have
+        closed since its message came."""
+        if (client := self.clients.get(connection)) is not None:
+            client.bytes_out += size
+        self.bytes_out += size
+        self._bytes_changed()
+
+    @callback
+    def ran(self, connection: ActiveConnection | None, who: str, command_type: str, session: str | None = None) -> None:
         """Something was run, stopped or reset: by a client, or by Home
         Assistant itself when `connection` is None."""
         now = dt_util.utcnow()
-        self.last_command = Command(now, who, kind, session)
+        self.last_command = Command(now, who, command_type, session)
+        self.commands += 1
         if connection is not None:
             client = self.seen(connection, who)
             client.commands += 1
@@ -141,13 +178,37 @@ class Activity:
 
     @callback
     def changed(self) -> None:
+        self._cancel_publish()  # what it was waiting for goes now
         for listener in list(self._listeners):
             listener()
 
     @callback
+    def _bytes_changed(self) -> None:
+        if self._publish is None and self._listeners:
+            self._publish = async_call_later(self._hass, PUBLISH_BYTES, self._published)
+
+    @callback
+    def _published(self, _now: datetime) -> None:
+        self._publish = None
+        self.changed()
+
+    @callback
+    def _cancel_publish(self) -> None:
+        if self._publish is not None:
+            self._publish()
+            self._publish = None
+
+    @callback
     def listen(self, listener: Callable[[], None]) -> Callable[[], None]:
         self._listeners.add(listener)
-        return lambda: self._listeners.discard(listener)
+
+        @callback
+        def remove() -> None:
+            self._listeners.discard(listener)
+            if not self._listeners:
+                self._cancel_publish()
+
+        return remove
 
 
 def _duration(delta: timedelta) -> str:
@@ -160,5 +221,5 @@ def _duration(delta: timedelta) -> str:
 def activity(hass: HomeAssistant) -> Activity:
     """The one Activity, made the first time it's asked for."""
     if (found := hass.data.get(ACTIVITY)) is None:
-        found = hass.data[ACTIVITY] = Activity()
+        found = hass.data[ACTIVITY] = Activity(hass)
     return found

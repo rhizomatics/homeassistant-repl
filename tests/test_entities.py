@@ -4,6 +4,7 @@ what ran last, what's running, and switching what live sessions are given."""
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 
 import pytest
@@ -12,15 +13,26 @@ from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNKNOWN
 from homeassistant.core import Context, HomeAssistant, State
 from homeassistant.exceptions import Unauthorized
 from homeassistant.helpers import entity_registry as er
+from homeassistant.util import dt as dt_util
 
+from custom_components.ha_repl_server.activity import PUBLISH_BYTES, activity
 from custom_components.ha_repl_server.const import DOMAIN
 from custom_components.ha_repl_server.session import SessionManager
-from tests.ha_testing import MockConfigEntry, MockUser, mock_restore_cache_with_extra_data
+from tests.ha_testing import MockConfigEntry, MockUser, async_fire_time_changed, mock_restore_cache_with_extra_data
 
 ENTITIES = {
     "binary_sensor": ["running"],
     "button": ["stop"],
-    "sensor": ["clients", "connected_since", "last_disconnected", "last_command", "sessions"],
+    "sensor": [
+        "clients",
+        "connected_since",
+        "last_disconnected",
+        "last_command",
+        "commands",
+        "data_received",
+        "data_sent",
+        "sessions",
+    ],
     "switch": ["expose_hass", "expose_sql"],
 }
 
@@ -68,6 +80,9 @@ async def test_every_entity_is_on_the_integrations_device_quiet_at_first(
     assert _state(hass, entry, "sensor", "connected_since").state == STATE_UNKNOWN
     assert _state(hass, entry, "sensor", "last_command").state == STATE_UNKNOWN
     assert _state(hass, entry, "sensor", "sessions").state == "0"
+    assert _state(hass, entry, "sensor", "commands").state == "0"
+    for key in ("data_received", "data_sent"):
+        assert float(_state(hass, entry, "sensor", key).state) == pytest.approx(0)
     assert _state(hass, entry, "binary_sensor", "running").state == STATE_OFF
     assert _state(hass, entry, "switch", "expose_hass").state == STATE_ON
     assert _state(hass, entry, "switch", "expose_sql").state == STATE_ON
@@ -91,9 +106,9 @@ async def test_a_client_is_counted_from_its_first_command_until_it_closes(
     assert _state(hass, entry, "sensor", "connected_since").state != STATE_UNKNOWN
     last = _state(hass, entry, "sensor", "last_command")
     assert last.state != STATE_UNKNOWN
-    assert {k: last.attributes[k] for k in ("user", "command", "session")} == {
+    assert {k: last.attributes[k] for k in ("user", "command_type", "session")} == {
         "user": hass_admin_user.name,
-        "command": "exec",
+        "command_type": "exec",
         "session": "work",
     }
     sessions = _state(hass, entry, "sensor", "sessions")
@@ -121,6 +136,65 @@ async def test_completion_alone_connects_a_client_but_is_no_command(
     assert _state(hass, entry, "sensor", "last_command").state == STATE_UNKNOWN
 
 
+async def test_commands_and_bytes_are_counted_by_client_and_in_total(
+    recorder_mock, hass: HomeAssistant, enable_custom_integrations: None, hass_ws_client
+):
+    entry = await _setup(hass)
+    client = await hass_ws_client(hass)
+    sent = [
+        {"id": 1, "type": "ha_repl_server/exec", "code": "x = 'a' * 1000\nx", "session": "work"},
+        {"id": 2, "type": "ha_repl_server/complete", "source": "x.up", "cursor": 4, "session": "work"},
+        {"id": 3, "type": "ha_repl_server/sessions"},
+    ]
+    replies = 0
+    for message in sent:
+        await client.send_json(message)
+        reply = await client.receive_str()
+        assert json.loads(reply)["success"]
+        replies += len(reply.encode())
+    await hass.async_block_till_done()
+
+    act = activity(hass)
+    (detail,) = act.clients.values()
+    # What went out is counted exactly; what came in, encoded again with the
+    # schema's defaults, at least what was sent
+    assert (detail.commands, detail.bytes_out) == (1, replies)
+    assert detail.bytes_in >= sum(len(json.dumps(m, separators=(",", ":"))) for m in sent)
+    assert (act.commands, act.bytes_in, act.bytes_out) == (1, detail.bytes_in, detail.bytes_out)
+    async_fire_time_changed(hass, dt_util.utcnow() + PUBLISH_BYTES)
+    await hass.async_block_till_done()
+    (shown,) = _state(hass, entry, "sensor", "clients").attributes["clients"]
+    assert (shown["bytes_in"], shown["bytes_out"]) == (detail.bytes_in, detail.bytes_out)
+
+    # The totals outlast the connection
+    await client.close()
+    await hass.async_block_till_done()
+    assert _state(hass, entry, "sensor", "commands").state == "1"
+    sent_state = _state(hass, entry, "sensor", "data_sent")
+    assert sent_state.attributes["unit_of_measurement"] == "KiB"
+    assert float(sent_state.state) == pytest.approx(replies / 1024)
+
+
+async def test_bytes_alone_reach_the_sensors_at_most_every_ten_seconds(
+    recorder_mock, hass: HomeAssistant, enable_custom_integrations: None, hass_ws_client
+):
+    entry = await _setup(hass)
+    client = await hass_ws_client(hass)
+    for n in (1, 2, 3):
+        await client.send_json({"id": n, "type": "ha_repl_server/complete", "source": "ha", "cursor": 2})
+        assert (await client.receive_json())["success"]
+    await hass.async_block_till_done()
+    # The first completion connected the client, shown at once with what it sent
+    first = float(_state(hass, entry, "sensor", "data_received").state)
+    assert first > 0
+
+    async_fire_time_changed(hass, dt_util.utcnow() + PUBLISH_BYTES)
+    await hass.async_block_till_done()
+    assert float(_state(hass, entry, "sensor", "data_received").state) == pytest.approx(activity(hass).bytes_in / 1024)
+    assert float(_state(hass, entry, "sensor", "data_received").state) > first
+    assert _state(hass, entry, "sensor", "commands").state == "0"
+
+
 async def test_running_is_on_while_code_runs(
     recorder_mock, hass: HomeAssistant, enable_custom_integrations: None, hass_ws_client
 ):
@@ -136,7 +210,7 @@ async def test_running_is_on_while_code_runs(
         await client.receive_json()
     await hass.async_block_till_done()
     assert _state(hass, entry, "binary_sensor", "running").state == STATE_OFF
-    assert _state(hass, entry, "sensor", "last_command").attributes["command"] == "cancel"
+    assert _state(hass, entry, "sensor", "last_command").attributes["command_type"] == "cancel"
 
 
 async def test_reset_and_the_stop_button_are_commands_too(
@@ -150,22 +224,23 @@ async def test_reset_and_the_stop_button_are_commands_too(
     await client.receive_json()
     await hass.async_block_till_done()
     assert _state(hass, entry, "sensor", "sessions").state == "0"
-    assert _state(hass, entry, "sensor", "last_command").attributes["command"] == "reset"
+    assert _state(hass, entry, "sensor", "last_command").attributes["command_type"] == "reset"
 
     stop = _id(hass, entry, "button", "stop")
     await hass.services.async_call("button", "press", {"entity_id": stop}, blocking=True)
-    assert _state(hass, entry, "sensor", "last_command").attributes["command"] == "stop"
+    assert _state(hass, entry, "sensor", "last_command").attributes["command_type"] == "stop"
 
 
+@pytest.mark.parametrize("saved_as", ["command_type", "command"])  # `command` as 1.2.0 saved it
 async def test_the_last_command_and_disconnection_survive_a_restart(
-    recorder_mock, hass: HomeAssistant, enable_custom_integrations: None
+    recorder_mock, hass: HomeAssistant, enable_custom_integrations: None, saved_as: str
 ):
     when = "2026-12-01T10:00:00+00:00"
     mock_restore_cache_with_extra_data(
         hass,
         [
             (
-                State(f"sensor.{DOMAIN}_last_command", when, {"user": "ann", "command": "sql", "session": None}),
+                State(f"sensor.{DOMAIN}_last_command", when, {"user": "ann", saved_as: "sql", "session": None}),
                 {
                     "native_value": {"__type": "<class 'datetime.datetime'>", "isoformat": when},
                     "native_unit_of_measurement": None,
@@ -192,7 +267,7 @@ async def test_the_last_command_and_disconnection_survive_a_restart(
 
     last = _state(hass, entry, "sensor", "last_command")
     assert last.state == when
-    assert (last.attributes["user"], last.attributes["command"]) == ("ann", "sql")
+    assert (last.attributes["user"], last.attributes["command_type"]) == ("ann", "sql")
     left = _state(hass, entry, "sensor", "last_disconnected")
     assert (left.state, left.attributes["user"]) == (when, "bob")
 

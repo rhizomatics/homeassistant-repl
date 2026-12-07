@@ -4,6 +4,18 @@
     For live mode, generally the client and server component have to be on the same version. Different versions *might* work
     with each other for point releases
 
+# 1.2.1
+
+## ✨ Enhancements
+- **Commands and data in and out, counted**
+  - New sensors since Home Assistant started: *Commands*, *Data received* and *Data sent*, with long-term statistics
+  - Each entry in *Connected clients*' `clients` has its own `bytes_in` and `bytes_out`, beside its `commands`
+  - Every message is counted, completions included. Changes in data alone reach the sensors at most every 10 seconds
+  - See [Watching Who Uses It](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/#watching-who-uses-it)
+
+## 🐛 Fixes
+- *Last command*'s `command` attribute is now `command_type`, since it holds the type of command (`exec`, `sql`, `cancel`, `reset` or `stop`) rather than the code run. An automation reading `command` needs changing. The last command kept from 1.2.0 still carries over a restart. Diagnostics say `command_type` too, in place of `kind`
+
 # 1.2.0
 
 ## 🔒 Security

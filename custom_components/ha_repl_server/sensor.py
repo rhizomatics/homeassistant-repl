@@ -1,10 +1,12 @@
 """Sensors on who is using the Live Server, to watch or automate on: how many
 clients are connected and since when, when the last one left, the last
-command that ran something and who sent it, and the sessions held. See
-activity.py for what a client is.
+command that ran something and who sent it, the sessions held, and the
+commands and bytes in and out since Home Assistant started. See activity.py
+for what a client is, and what's counted.
 
 The last command and the last to leave are restored at a restart, which
-would otherwise forget them just when they might be wanted."""
+would otherwise forget them just when they might be wanted. The totals start
+again from nothing, which `total_increasing` tells the statistics."""
 
 from __future__ import annotations
 
@@ -19,7 +21,7 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
-from homeassistant.const import EntityCategory
+from homeassistant.const import EntityCategory, UnitOfInformation
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.typing import StateType
@@ -42,7 +44,7 @@ class HaReplSensorDescription(SensorEntityDescription):
 def _last_command(act: Activity, _manager: SessionManager) -> dict[str, Any]:
     if (command := act.last_command) is None:
         return {}
-    return {"user": command.user, "command": command.kind, "session": command.session}
+    return {"user": command.user, "command_type": command.command_type, "session": command.session}
 
 
 SENSORS = (
@@ -71,6 +73,29 @@ SENSORS = (
         device_class=SensorDeviceClass.TIMESTAMP,
         value=lambda act, _m: act.last_command.at if act.last_command else None,
         attributes=_last_command,
+    ),
+    HaReplSensorDescription(
+        key="commands",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        value=lambda act, _m: act.commands,
+    ),
+    HaReplSensorDescription(
+        key="data_received",
+        device_class=SensorDeviceClass.DATA_SIZE,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        native_unit_of_measurement=UnitOfInformation.BYTES,
+        suggested_unit_of_measurement=UnitOfInformation.KIBIBYTES,
+        suggested_display_precision=1,
+        value=lambda act, _m: act.bytes_in,
+    ),
+    HaReplSensorDescription(
+        key="data_sent",
+        device_class=SensorDeviceClass.DATA_SIZE,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        native_unit_of_measurement=UnitOfInformation.BYTES,
+        suggested_unit_of_measurement=UnitOfInformation.KIBIBYTES,
+        suggested_display_precision=1,
+        value=lambda act, _m: act.bytes_out,
     ),
     HaReplSensorDescription(
         key="sessions",
@@ -123,9 +148,9 @@ class HaReplSensor(ActivityEntity, RestoreSensor):
             act.last_disconnected = data.native_value
             act.last_disconnected_user = attrs.get("user")
         else:
-            act.last_command = Command(
-                data.native_value, attrs.get("user", ""), attrs.get("command", ""), attrs.get("session")
-            )
+            # 1.2.0 called `command_type` `command`
+            command_type = attrs.get("command_type", attrs.get("command", ""))
+            act.last_command = Command(data.native_value, attrs.get("user", ""), command_type, attrs.get("session"))
 
     def _refresh(self) -> None:
         description = self.entity_description

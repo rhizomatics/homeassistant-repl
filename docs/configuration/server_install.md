@@ -49,14 +49,19 @@ The integration's device has sensors on who is using it, to watch on a dashboard
 
 | Entity | What it shows |
 | --- | --- |
-| **Connected clients** | How many shells, `ha-repl exec` calls and editors are connected now. `users` lists who, and `clients` gives each one's user, address, when it connected, how many commands it has run and in which sessions |
+| **Connected clients** | How many shells, `ha-repl exec` calls and editors are connected now. `users` lists who, and `clients` gives each one's user, address, when it connected, how many commands it has run and in which sessions, and its `bytes_in` and `bytes_out` |
 | **Connected since** | When the client connected longest is connected since, or unknown with none |
 | **Last disconnected** | When a client last disconnected, with its `user` |
-| **Last command** | When code, a query, a stop or a reset last came, with the `user`, the `command` (`exec`, `sql`, `cancel`, `reset` or `stop`) and the `session` |
+| **Last command** | When code, a query, a stop or a reset last came, with the `user`, the `command_type` (`exec`, `sql`, `cancel`, `reset` or `stop`) and the `session` |
+| **Commands** | How many commands have come since Home Assistant started, from every client |
+| **Data received** | How much has come from clients since Home Assistant started, in KiB unless changed: every message, completions included |
+| **Data sent** | How much has gone back to clients since Home Assistant started |
 | **Running code** | On while code is running in any session - what **Stop running code** would stop - with the `sessions` running it |
 | **Sessions** | How many named sessions Home Assistant holds, with their `names` |
 
-A client is counted from its first command until its connection closes. Completing as you type counts as connecting, but isn't a command. **Last command** and **Last disconnected** carry on through a restart.
+A client is counted from its first command until its connection closes. Completing as you type counts as connecting, but isn't a command. **Last command** and **Last disconnected** carry on through a restart. **Commands**, **Data received** and **Data sent** start again from nothing at a restart, but not at a reload, such as saving **Configure**; Home Assistant keeps their long-term statistics across restarts.
+
+Data sent is exact. Data received is close, a little over what came, as the server counts each message encoded again with its defaults filled in, rather than as it arrived. A change in data alone shows in these sensors and in `clients` at most every 10 seconds, so a burst of completions as you type doesn't write a state for each; a command, a connection or a disconnection shows at once.
 
 ### Stopping Code and the Log
 

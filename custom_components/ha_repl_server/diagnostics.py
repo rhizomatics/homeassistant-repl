@@ -39,7 +39,10 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: HaReplC
             "last_disconnected": act.last_disconnected,
             "last_command": None
             if act.last_command is None
-            else {"at": act.last_command.at, "kind": act.last_command.kind},
+            else {"at": act.last_command.at, "command_type": act.last_command.command_type},
             "running": manager.running,
+            "commands": act.commands,
+            "bytes_in": act.bytes_in,
+            "bytes_out": act.bytes_out,
         },
     }
