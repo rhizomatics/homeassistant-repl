@@ -6,7 +6,14 @@
     <description>Event types Home Assistant core fires, as they're added, removed and changed in its releases and on its dev branch.</description>
     <language>en</language>
     <atom:link href="https://homeassistant-repl.rhizomatics.org.uk/events/rss.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Wed, 02 Dec 2026 01:18:34 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 07 Dec 2026 17:46:47 +0000</lastBuildDate>
+    <item>
+      <title>Home Assistant 2026.12.0: 6 new, 5 removed, 1 upcoming</title>
+      <link>https://homeassistant-repl.rhizomatics.org.uk/events/</link>
+      <description>&lt;h3&gt;New&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;code&gt;bluetooth.event_driven_history&lt;/code&gt; - Bluetooth (EVENT_DRIVEN_STORAGE_KEY), &lt;em&gt;probably&lt;/em&gt;&lt;/li&gt;&lt;li&gt;&lt;code&gt;clicked&lt;/code&gt; - System Bridge (EVENT_CLICKED)&lt;/li&gt;&lt;li&gt;&lt;code&gt;closed&lt;/code&gt; - System Bridge (EVENT_CLOSED)&lt;/li&gt;&lt;li&gt;&lt;code&gt;dsmr_telegram_{}&lt;/code&gt; - DSMR Smart Meter (EVENT_TELEGRAM), &lt;em&gt;probably&lt;/em&gt;&lt;/li&gt;&lt;li&gt;&lt;code&gt;sent&lt;/code&gt; - System Bridge (EVENT_SENT)&lt;/li&gt;&lt;li&gt;&lt;code&gt;triggered&lt;/code&gt; - ONVIF (EVENT_TYPE_TRIGGERED)&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Removed&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;code&gt;telegram_attachment&lt;/code&gt; - Telegram bot (EVENT_TELEGRAM_ATTACHMENT)&lt;/li&gt;&lt;li&gt;&lt;code&gt;telegram_callback&lt;/code&gt; - Telegram bot (EVENT_TELEGRAM_CALLBACK)&lt;/li&gt;&lt;li&gt;&lt;code&gt;telegram_command&lt;/code&gt; - Telegram bot (EVENT_TELEGRAM_COMMAND)&lt;/li&gt;&lt;li&gt;&lt;code&gt;telegram_sent&lt;/code&gt; - Telegram bot (EVENT_TELEGRAM_SENT)&lt;/li&gt;&lt;li&gt;&lt;code&gt;telegram_text&lt;/code&gt; - Telegram bot (EVENT_TELEGRAM_TEXT)&lt;/li&gt;&lt;/ul&gt;&lt;h3&gt;Upcoming, on the dev branch&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;code&gt;achievement_unlocked&lt;/code&gt; - Xbox (EVENT_ACHIEVEMENT_UNLOCKED)&lt;/li&gt;&lt;/ul&gt;</description>
+      <pubDate>Mon, 07 Dec 2026 17:46:47 +0000</pubDate>
+      <guid isPermaLink="false">event-catalogue-cc9afff24206bfb28fbd0c5d57cb3b5c29b828fa</guid>
+    </item>
     <item>
       <title>Home Assistant dev branch: 1 upcoming</title>
       <link>https://homeassistant-repl.rhizomatics.org.uk/events/</link>
