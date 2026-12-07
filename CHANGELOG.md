@@ -16,6 +16,10 @@
 - Client and server both change: update both
 
 ## 📝 Other changes
+- Now automatically tested on every build and release for Home Assistant **2026.12** release.
+  - No changes required for compatibility
+  - Supported range is now `2026.8` to `2026.12`
+  - `2026.8` will continue until `2027.2` is released
 - No more deprecation warning about `UNDEFINED` from Home Assistant 2026.12 on, when the integration loads. Home Assistant removes that alias in 2027.12. Earlier versions still work
 
 # 1.0.3
