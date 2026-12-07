@@ -8,7 +8,8 @@
 A repo directory arrives with a clone, and can run code (a plugin, a
 `token_command`) and choose where a session connects - so it's ignored until
 approved with `ha-repl trust`, and again whenever anything in it changes.
-See docs/configuration.md and docs/plugins.md, and docs/developer/design/rfcs/0001 for why it's
+See docs/configuration/client_configuration.md and docs/configuration/plugins.md, and
+docs/developer/rfcs/0001-persistent-config.md for why it's
 this shape.
 """
 

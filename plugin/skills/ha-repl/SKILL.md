@@ -301,7 +301,7 @@ provider. Treat it accordingly:
 - Never show, log or write down a token, password or API key, even one you come across by accident.
 - If the user offers a test instance, use it rather than their home's.
 
-See the [privacy page](https://homeassistant-repl.rhizomatics.org.uk/privacy/) for what the user can do.
+See the [privacy page](https://homeassistant-repl.rhizomatics.org.uk/help/privacy/) for what the user can do.
 
 ## Looking inside an object
 
@@ -364,7 +364,7 @@ Each documentation page is available as Markdown:
 - Exec mode: <https://homeassistant-repl.rhizomatics.org.uk/modes/exec_mode/index.md>
 - What runs where, with worked examples of mixing local and Home Assistant code, and those that
   are refused: <https://homeassistant-repl.rhizomatics.org.uk/modes/live_mode/index.md>
-- Object tree: <https://homeassistant-repl.rhizomatics.org.uk/obj_tree/index.md>
+- Object tree: <https://homeassistant-repl.rhizomatics.org.uk/usage/obj_tree/index.md>
 - SQL access: <https://homeassistant-repl.rhizomatics.org.uk/sql/index.md>
 - Using the library from plain Python, ipython or Marimo:
   <https://homeassistant-repl.rhizomatics.org.uk/configuration/alternative_integration.md>

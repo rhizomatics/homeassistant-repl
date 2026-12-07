@@ -18,13 +18,13 @@ plugin from GitHub is covered by those services' own privacy policies.
 ## What it can reach
 
 With the access token you give it, `ha-repl` can read anything in Home Assistant that the token's user can,
-and with an administrator's token, which [live mode](modes/live_mode.md) needs, that is everything:
+and with an administrator's token, which [live mode](../modes/live_mode.md) needs, that is everything:
 
 - **Entity states and attributes**, which often hold names, email addresses, phone numbers and the state of
   people's homes: who is in, which doors are open, what's playing where.
 - **People and their devices**: `person` entities, device trackers and their **locations**, with
   presence history.
-- **The recorder's history** through [`sql`](sql.md): everything recorded over the retention period,
+- **The recorder's history** through [`sql`](../sql.md): everything recorded over the retention period,
   including where people have been and when.
 - **Configuration and config entries** through `hass`, which can include other services' **credentials**,
   such as API keys and passwords that integrations keep.
@@ -48,8 +48,8 @@ and with an administrator's token, which [live mode](modes/live_mode.md) needs, 
   remove the token when the work is done.
 - **Switch off what you don't need.** The server component has a switch for `hass` and one for `sql`, each
   with an optional time limit, so access can be opened for one piece of work without being left on (see
-  [Limiting What Is Exposed](configuration/server_install.md#limiting-what-is-exposed)). With both off, the
-  [API mode](modes/api_mode.md) still reaches states and registries through Home Assistant's standard API.
+  [Limiting What Is Exposed](../configuration/server_install.md#limiting-what-is-exposed)). With both off, the
+  [API mode](../modes/api_mode.md) still reaches states and registries through Home Assistant's standard API.
 - **Keep queries narrow**: ask for the entities and columns the task needs, with a small row limit.
 - **Keep the token out of shared places**: `HASS_TOKEN` in a `.env` file belongs in `.gitignore`, and the
   token never in an agent's prompt or a commit.

@@ -76,7 +76,7 @@ The Live Server now reaches **Platinum**, the top level of Home Assistant's [Int
 ## 🧪 Experimental
 - An [Event Catalogue](https://homeassistant-repl.rhizomatics.org.uk/events/): the event types Home Assistant core declares and fires, which Home Assistant itself keeps no list of. Found each week by scanning core's source, with what each one is and how that was decided, in one table with a filter and sortable columns, and a CSV download for a spreadsheet
     - A first draft, to see whether it's worth building on: some verdicts are heuristics, marked *probably*, and only Home Assistant core is covered, not Marketplace integrations or other custom components
-    - Feedback welcome in [Ideas](https://github.com/rhizomatics/homeassistant-repl/discussions/categories/ideas): missing or wrong events, and what you'd use it for. [RFC 0003](https://homeassistant-repl.rhizomatics.org.uk/developer/design/rfcs/0003-event-assistance/) has where it might go next
+    - Feedback welcome in [Ideas](https://github.com/rhizomatics/homeassistant-repl/discussions/categories/ideas): missing or wrong events, and what you'd use it for. [RFC 0003](https://homeassistant-repl.rhizomatics.org.uk/developer/rfcs/0003-event-assistance/) has where it might go next
 
 # 0.15.0
 
@@ -86,10 +86,10 @@ The Live Server now reaches **Platinum**, the top level of Home Assistant's [Int
     - Action domains for `domain`, and the actions of the domain already given for `service` and `action`: `hass.services.async_call("light", "`
     - Config entry ids, with their integration and title, for `entry_id` and `config_entry_id`
     - In live mode from Home Assistant itself, which needs the server at this version; in API mode from the cached states and actions, for `hass_api` calls too
-    - Implements step 4 of [RFC 0002](https://homeassistant-repl.rhizomatics.org.uk/developer/design/rfcs/0002-auto-completed/
+    - Implements step 4 of [RFC 0002](https://homeassistant-repl.rhizomatics.org.uk/developer/rfcs/0002-auto-completed/
 - The line under the prompt shows where what's typed will run, `HA` or `local`, and why Enter would refuse it, if it would - a statement using both `sql` and `hass`, or a local value that can't be copied over - before it's sent
     - And a syntax error, once the cursor has left the line it's on, in API mode too
-    - Implements step 5 of [RFC 0002](https://homeassistant-repl.rhizomatics.org.uk/developer/design/rfcs/0002-auto-completed/)
+    - Implements step 5 of [RFC 0002](https://homeassistant-repl.rhizomatics.org.uk/developer/rfcs/0002-auto-completed/)
 - `sql("` completes table names after `from` and `join`, a table's columns after its name or alias and a `.`, and elsewhere the columns of the tables named so far - in single or triple quotes, over several lines. `sql.table("` completes table names
 
 # 0.14.1
@@ -129,7 +129,7 @@ This release brings auto-complete for code and the object tree, integrated help/
   - Each stop and reset
 
 ### Auto-Complete
-- Tab completes names, attributes and keys in both shells, and a menu opens by itself after a `.`, in a key, and after two letters of a name ([RFC 0002](https://homeassistant-repl.rhizomatics.org.uk/developer/design/rfcs/0002-auto-completed/), steps 2 and 3)
+- Tab completes names, attributes and keys in both shells, and a menu opens by itself after a `.`, in a key, and after two letters of a name ([RFC 0002](https://homeassistant-repl.rhizomatics.org.uk/developer/rfcs/0002-auto-completed/), steps 2 and 3)
   - Nothing is run to complete: no property, call, or lookup in anything but a plain `dict`, `list` or `tuple`, or the object tree - return and property annotations are followed instead
   - `obj["` completes paths, and entity ids at the root, and `obj.find("` paths
   - In live mode, a statement using `hass`, `obj` or a variable living in Home Assistant is completed by Home Assistant, from the session itself, even while code runs there. Needs the server component at this version
@@ -148,7 +148,7 @@ This release brings auto-complete for code and the object tree, integrated help/
 - New `ha_repl_server/complete` websocket command, for completions, signatures (`kind: "signature"`) and source locations (`kind: "source"`), and `ha_repl_server/info` lists the commands a server has
 
 ### Object Tree
-- `obj["` completes paths, and entity ids at the root, in IPython, Jupyter and Marimo, for `obj` from `connect()` as well as in live mode (step 1 of [RFC 0002](https://homeassistant-repl.rhizomatics.org.uk/developer/design/rfcs/0002-auto-completed/))
+- `obj["` completes paths, and entity ids at the root, in IPython, Jupyter and Marimo, for `obj` from `connect()` as well as in live mode (step 1 of [RFC 0002](https://homeassistant-repl.rhizomatics.org.uk/developer/rfcs/0002-auto-completed/))
 - A registry entry's keys complete as attributes there too: `entity.registry_entry.uni<TAB>`
 
 
@@ -158,8 +158,8 @@ This release brings auto-complete for code and the object tree, integrated help/
 
 
 ## 📚 Documentation
-- [RFC 0002](https://homeassistant-repl.rhizomatics.org.uk/developer/design/rfcs/0002-auto-completed/) has the results of its step 0 spike, and where `ha-repl` would still differ from the Debug console once it's done
-- New [Debug Console](https://homeassistant-repl.rhizomatics.org.uk/debug_console/) page, comparing `ha-repl` with the Debug console that Home Assistant 2026.11 adds
+- [RFC 0002](https://homeassistant-repl.rhizomatics.org.uk/developer/rfcs/0002-auto-completed/) has the results of its step 0 spike, and where `ha-repl` would still differ from the Debug console once it's done
+- New [Debug Console](https://homeassistant-repl.rhizomatics.org.uk/usage/debug_console/) page, comparing `ha-repl` with the Debug console that Home Assistant 2026.11 adds
 
 ## 📝 Other changes
 - If `nanoarrow` can't be installed or loaded, only `sql` is switched off, with the reason in the log and the shell, rather than the whole integration failing to load
@@ -240,7 +240,7 @@ This release brings auto-complete for code and the object tree, integrated help/
 # 0.11.0
 ## ✨ Enhancements
 ### Configuration
-- Implementation of [RFC-0001: Persistent Config](https://homeassistant-repl.rhizomatics.org.uk/developer/design/rfcs/0001-persistent-config/)
+- Implementation of [RFC-0001: Persistent Config](https://homeassistant-repl.rhizomatics.org.uk/developer/rfcs/0001-persistent-config/)
 - Servers can be named in `~/.config/ha-repl/config.toml` and chosen with `--server NAME` or `HASS_SERVER=NAME`, with `default` picking one when neither is given. `--server` still takes a URL
   - A server's token comes from the file, from a command (`token_command`, for a secrets manager) or from a named environment variable (`token_env`)
   - `HASS_TOKEN` is only used with a URL, never with a named server
@@ -378,4 +378,4 @@ This release brings auto-complete for code and the object tree, integrated help/
 
 Initial working shell, useful in both `api` (API use only) and `custom` (custom server component) modes.
 
-See [Roadmap](./developer/design/roadmap.md) for where this might go next.
+See [Roadmap](./help/roadmap.md) for where this might go next.

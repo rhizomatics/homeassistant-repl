@@ -1,6 +1,6 @@
 ---
 icon: material/road-variant
-description: Future plans and ideas for Remote Logger
+description: Future plans and ideas for Home Assistant REPL
 ---
 
 # Roadmap

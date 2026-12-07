@@ -1,7 +1,7 @@
 """The client-side half of `sql` results: a separate, independent SqlResult
 from custom_components/ha_repl_server/sql.py's, sharing nothing but the
 Arrow IPC bytes `.arrow()` produces there and `SqlResult.from_arrow()`
-reads here - see this project's docs/developer/design/design_principles.md
+reads here - see this project's docs/developer/design_principles.md
 ("maximum freedom for the developer on the client, maximum restrictions on
 the server side"). The server's own job stops at running the query and
 downloading a complete (`max_rows`-capped, not streamed - HA's own tables

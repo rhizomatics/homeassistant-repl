@@ -5,7 +5,7 @@
 ### `... not available: is the ha_repl_server integration installed ...`
 
 - **Cause**: the Live Server isn't installed, or Home Assistant hasn't been restarted since it was downloaded, so its commands don't exist
-- **Resolution**: install it as described [above](#marketplace-component), restart Home Assistant, and add the integration. `api` mode works without it
+- **Resolution**: install it as described in [Server Installation](../configuration/server_install.md#marketplace-component), restart Home Assistant, and add the integration. `api` mode works without it
 
 ### `... failed: Home Assistant REPL integration is not loaded`
 
@@ -19,7 +19,7 @@
 
 ### `sql` is missing, and a repair issue says it couldn't be loaded
 
-- **Cause**: the packages `sql` needs couldn't be installed or imported - see [If `sql` Can't Be Loaded](#if-sql-cant-be-loaded)
+- **Cause**: the packages `sql` needs couldn't be installed or imported - see [If `sql` Can't Be Loaded](../configuration/server_install.md#if-sql-cant-be-loaded)
 - **Resolution**: if the cause has gone, such as no network while Home Assistant was starting, reload the integration. If `sql` can't run on this platform, switch it off under **Configure**, which also clears the repair issue
 
 ### The shell says completion inside Home Assistant needs a newer Live Server
@@ -29,10 +29,10 @@
 
 ### Home Assistant stops responding while code runs
 
-- **Cause**: the code is blocking Home Assistant's event loop - see [Known Limitations](#known-limitations)
+- **Cause**: the code is blocking Home Assistant's event loop - see [Known Limitations](known_limitations.md)
 - **Resolution**: if it doesn't finish, restart Home Assistant. Run blocking calls with `await hass.async_add_executor_job(...)` next time
 
 ### Variables have gone from a session
 
 - **Cause**: the integration was reloaded - **Configure** was saved, or a time limit ran out - or Home Assistant restarted. The shell says which have gone when it reconnects after a restart
-- **Resolution**: run the statements that made them again, or put the ones you always want in a [plugin](plugins.md)
+- **Resolution**: run the statements that made them again, or put the ones you always want in a [plugin](../configuration/plugins.md)
