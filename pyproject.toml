@@ -1,6 +1,6 @@
 [project]
 name = "homeassistant-repl"
-version = "1.0.3"
+version = "1.0.4"
 description = "Home Assistant REPL - the powerful developer shell for custom component developers"
 readme = "README.md"
 requires-python = ">=3.14.2"
