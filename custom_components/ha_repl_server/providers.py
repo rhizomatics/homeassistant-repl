@@ -15,12 +15,7 @@ from collections.abc import Iterable, Mapping
 
 from homeassistant.core import HomeAssistant
 
-from .complete import Item, Strings
-
-ENTITY_IDS = frozenset({"entity_id", "entity_ids"})
-DOMAINS = frozenset({"domain"})
-ACTIONS = frozenset({"service", "action"})
-ENTRY_IDS = frozenset({"entry_id", "config_entry_id"})
+from .complete import ACTIONS, DOMAINS, ENTITY_IDS, ENTRY_IDS, Item, Strings
 
 
 def ha_strings(hass: HomeAssistant) -> Strings:

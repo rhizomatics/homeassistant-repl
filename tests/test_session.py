@@ -282,7 +282,51 @@ async def test_help_excludes_cached_properties_from_methods(manager):
     )
     result = await run(manager, code)
     assert "go()" in result.stdout
-    assert "total" not in result.stdout
+    assert "total(" not in result.stdout
+    assert result.stdout.split("Properties:")[1].split()[0] == "total"
+
+
+async def test_help_lists_instance_attributes(manager):
+    # hass.states, hass.services, hass.config: most of what's useful on an
+    # object is set in __init__, so isn't on the class at all.
+    code = (
+        "class Home:\n"
+        "    auth: 'AuthManager'\n"
+        "    def __init__(self):\n"
+        "        self.states = {}\n"
+        "        self.loop_id = 3\n"
+        "        self._tasks = set()\n"
+        "        self.go = None\n"
+        "    def go(self):\n"
+        "        pass\n"
+        "help(Home())"
+    )
+    attributes = (await run(manager, code)).stdout.split("Attributes:")[1]
+    assert "  auth: AuthManager\n" in attributes  # declared, though never set
+    assert "  loop_id: int\n" in attributes
+    assert "  states: dict" in attributes
+    assert "_tasks" not in attributes
+    assert "go" not in attributes  # already listed as a method
+
+
+async def test_help_lists_slots_and_class_annotations(manager):
+    code = (
+        "class Reading:\n"
+        "    __slots__ = ('value', 'unit', 'note')\n"
+        "    value: float\n"
+        "    def __init__(self):\n"
+        "        self.value = 1.0\n"
+        "        self.unit = 'C'\n"
+        "r = Reading()\n"
+        "help(r)\n"
+        "print('---')\n"
+        "help(Reading)"
+    )
+    on_instance, on_class = (await run(manager, code)).stdout.split("---")
+    assert {"  unit: str", "  value: float"} <= set(on_instance.splitlines())
+    assert "note" not in on_instance  # never set
+    assert "  value: float" in on_class.split("Attributes:")[1].splitlines()
+    assert "unit" not in on_class  # only known from an instance
 
 
 async def test_help_lists_properties_separately_from_methods(manager):

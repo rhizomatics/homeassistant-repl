@@ -228,6 +228,17 @@ async def test_find_paths_regex_combines_with_platform_filter(tree: ApiObjTree):
     ]
 
 
+async def test_find_by_entity_id(tree: ApiObjTree):
+    # With no "/", a pattern is matched against entity ids too.
+    assert list(tree.find_paths("light.kitchen_lights")) == ["/hue/light/kitchen_lights"]
+    assert list(tree.find_names("media_player.kitchen")) == ["media_player.kitchen_show"]
+    assert list(tree.find_paths("light.nothing")) == []
+
+
+async def test_find_by_action_name(actions: ApiObjTree):
+    assert list(actions.find_paths("mqtt.publish")) == ["/mqtt/action/publish"]
+
+
 async def test_find_paths_invalid_regex_raises(tree: ApiObjTree):
     with pytest.raises(re.error):
         list(tree.find_paths("/hue/light/["))

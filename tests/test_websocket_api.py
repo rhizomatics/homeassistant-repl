@@ -301,6 +301,30 @@ async def test_ws_complete_offers_what_home_assistant_has_inside_strings(
     assert any(detail.startswith(f"{DOMAIN}: ") for detail in entries.values())
 
 
+async def test_ws_complete_gives_strings_by_name_for_a_statement_run_locally(
+    recorder_mock, hass: HomeAssistant, enable_custom_integrations: None, hass_ws_client
+):
+    # For live mode's local statements: no source to follow, just the name
+    # a string is given to and what's given alongside it.
+    await _setup(hass)
+    hass.states.async_set("sensor.test", "42", {"friendly_name": "Test sensor"})
+    hass.services.async_register("demo", "ping", lambda call: None)
+    client = await hass_ws_client(hass)
+    ids = iter(range(1, 20))
+
+    async def strings(name: str, given: dict[str, str] | None = None) -> Any:
+        message: dict[str, Any] = {"id": next(ids), "type": "ha_repl_server/complete", "kind": "strings", "name": name}
+        if given is not None:
+            message["given"] = given
+        await client.send_json(message)
+        return (await client.receive_json())["result"]["strings"]
+
+    assert {"label": "sensor.test", "kind": "entity", "detail": "Test sensor"} in await strings("entity_id")
+    assert await strings("service", {"domain": "demo"}) == [{"label": "ping", "kind": "action", "detail": "demo"}]
+    assert await strings("service") is None  # which domain's isn't known
+    assert await strings("path") is None
+
+
 async def test_ws_complete_answers_while_code_runs_and_sees_its_variables(
     recorder_mock, hass: HomeAssistant, enable_custom_integrations: None, hass_ws_client
 ):

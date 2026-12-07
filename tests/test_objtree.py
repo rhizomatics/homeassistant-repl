@@ -145,6 +145,17 @@ async def test_find_paths_regex_combines_with_domain_filter(obj: ObjTree):
     assert list(obj.find_paths(".*test_one", domain="light")) == []
 
 
+async def test_find_by_entity_id_or_action_name(obj: ObjTree, calls: list[ServiceCall]):
+    # With no "/", a pattern is matched against entity ids and action names
+    # too - an entity id from find()'s own output finds that entity.
+    assert list(obj.find_paths("sensor.test_one")) == ["/test/sensor/test_one"]
+    assert sorted(obj.find_names("sensor.test_")) == ["sensor.test_one", "sensor.test_two"]
+    assert list(obj.find_paths("test.poke")) == ["/test/action/poke"]
+    assert list(obj.find_paths("sensor.nothing")) == []
+    # ...as well as the path, as before.
+    assert "/test/sensor/test_one" in obj.find_paths(".*test/sensor")
+
+
 async def test_find_paths_invalid_regex_raises(obj: ObjTree):
     with pytest.raises(re.error):
         list(obj.find_paths("/test/sensor/["))

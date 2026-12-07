@@ -4,6 +4,15 @@
     For live mode, generally the client and server component have to be on the same version. Different versions *might* work
     with each other for point releases
 
+# 1.0.4
+
+## ✨ Enhancements
+- `help(hass)` and `hass?` list attributes as well as methods: `hass.states`, `hass.services`, `hass.config`, `hass.bus` and the rest of what an object is given in `__init__` or declares, each with its type. Cached properties, such as `hass.is_running` or an entity's `unique_id`, are listed under Properties
+- `obj.find()` takes an entity id or action name: `obj.find("todo.shopping_list")`, `obj.find("sensor.barn")` for every sensor starting with `barn`, `obj.find("mqtt.publish")`. Any pattern without a `/` is matched against entity ids and action names as well as paths. Before, the `.` made it a regular expression matched only against paths, which start with `/`, so it found nothing
+- Completion reads a cached property's value once it has one, both functools's and propcache's (`cached_property`, and `under_cached_property` used all over Home Assistant), so it completes from the value's real class. Before it's worked out, it's followed by its return annotation, like a property. Nothing is run either way ([#50](https://github.com/rhizomatics/homeassistant-repl/issues/50))
+- In live mode, a string in a statement that runs locally, such as a `hass_api` call, completes entity ids, domains, actions and config entry ids from Home Assistant ([#50](https://github.com/rhizomatics/homeassistant-repl/issues/50))
+- Client and server both change: update both
+
 # 1.0.3
 
 ## ✨ Enhancements

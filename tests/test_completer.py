@@ -33,11 +33,20 @@ class FakeClient:
         self.delay = delay
         self.asked: list[str] = []
         self.unknown = False
+        # kind "strings": what was asked for, and the entity ids to answer with
+        self.slots: list[tuple[str, dict[str, str]]] = []
+        self.entities = ["sun.sun", "light.kitchen"]
 
     async def call(self, type_: str, **payload: Any) -> Any:
         assert type_ == "ha_repl_server/complete"
         if self.unknown:
             raise HaReplError("nope", code="unknown_command")
+        if payload.get("kind") == "strings":
+            self.slots.append((payload["name"], payload["given"]))
+            await asyncio.sleep(self.delay)
+            if payload["name"] != "entity_id":
+                return {"strings": None}
+            return {"strings": [{"label": e, "kind": "entity", "detail": ""} for e in self.entities]}
         self.asked.append(payload["source"])
         await asyncio.sleep(self.delay)
         if payload.get("kind") == "doc":
@@ -352,6 +361,66 @@ async def test_only_the_sql_tool_completes_queries():
 async def test_strings_complete_from_what_the_completer_is_given():
     completer = HaCompleter({}, strings=lambda name, given: [Item("sun.sun", "entity")])
     assert await texts(completer, 'whatever(entity_id="s') == ["sun.sun"]
+
+
+class Api:
+    """Stands in for hass_api: something run here, in live mode."""
+
+    def get_state(self, entity_id: str) -> None:
+        pass
+
+    def call_service(self, domain: str, service: str) -> None:
+        pass
+
+
+async def test_a_local_statement_completes_entity_ids_from_home_assistant():
+    client = FakeClient()
+    live = _live(client, hass_api=Api())
+    completer = HaCompleter(live.local.globals_, live)
+    assert await texts(completer, 'hass_api.get_state("li') == ["light.kitchen"]
+    assert await texts(completer, 'hass_api.get_state(entity_id="s') == ["sun.sun"]
+    # Kept, and narrowed here, until the next command
+    assert client.slots == [("entity_id", {})]
+    assert client.asked == []  # the statement itself was completed here
+    completer.forget()
+    await texts(completer, 'hass_api.get_state("')
+    assert client.slots == [("entity_id", {})] * 2
+
+
+async def test_a_local_statement_asks_only_about_names_home_assistant_fills():
+    client = FakeClient()
+    live = _live(client, hass_api=Api(), f=lambda path: None)
+    completer = HaCompleter(live.local.globals_, live)
+    assert await texts(completer, 'f("') == []
+    assert await texts(completer, 'hass_api.call_service("light", "') == []
+    assert client.slots == [("service", {"domain": "light"})]
+
+
+async def test_a_slow_answer_for_a_string_is_kept_for_the_next_keystroke(monkeypatch):
+    monkeypatch.setattr(completer_module, "REMOTE_WAIT", 0.01)
+    client = FakeClient(delay=0.1)
+    live = _live(client, hass_api=Api())
+    completer = HaCompleter(live.local.globals_, live)
+    assert await texts(completer, 'hass_api.get_state("', TYPING) == []
+    await asyncio.sleep(0.15)
+    assert await texts(completer, 'hass_api.get_state("su', TYPING) == ["sun.sun"]
+    assert len(client.slots) == 1
+
+
+async def test_a_server_that_cannot_say_offers_no_strings_and_is_not_asked_again():
+    class Refusing(FakeClient):
+        async def call(self, type_: str, **payload: Any) -> Any:
+            if payload.get("kind") == "strings":
+                self.slots.append((payload["name"], payload["given"]))
+                raise HaReplError("bad kind", code="invalid_format")
+            return await super().call(type_, **payload)
+
+    client = Refusing()
+    live = _live(client, hass_api=Api())
+    completer = HaCompleter(live.local.globals_, live)
+    assert await texts(completer, 'hass_api.get_state("') == []
+    assert await texts(completer, 'hass_api.get_state("s') == []
+    assert len(client.slots) == 1
 
 
 async def test_a_query_is_completed_locally_in_live_mode():

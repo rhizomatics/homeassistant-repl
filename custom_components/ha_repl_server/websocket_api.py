@@ -163,15 +163,20 @@ def ws_cancel(hass: HomeAssistant, connection: websocket_api.ActiveConnection, m
         Any,
         {
             vol.Required("type"): "ha_repl_server/complete",
-            vol.Required("source"): str,
-            vol.Required("cursor"): vol.Coerce(int),
+            vol.Optional("source", default=""): str,
+            vol.Optional("cursor", default=0): vol.Coerce(int),
             vol.Optional("session", default=DEFAULT_SESSION): str,
             vol.Optional("kind", default="completions"): vol.In([
                 "completions",
                 "signature",
                 "source",
                 "doc",
+                "strings",
             ]),
+            # For kind "strings": the name a string is given to, and the
+            # strings given by name alongside it - complete.py's `Strings`.
+            vol.Optional("name", default=""): str,
+            vol.Optional("given", default={}): {str: str},
         },
     )
 )
@@ -187,8 +192,17 @@ async def ws_complete(hass: HomeAssistant, connection: websocket_api.ActiveConne
     instead, or None. With `kind: "source"`, where the source of what
     `source` names is, with a GitHub link at the version running, or None -
     for `thing??`. With `kind: "doc"`, what `source` names: its type,
-    signature and docstring - for Ctrl-Space and `ha-repl inspect`."""
+    signature and docstring - for Ctrl-Space and `ha-repl inspect`. With
+    `kind: "strings"`, what Home Assistant has for a string given to `name`
+    (with the strings `given` by name alongside it), or None - for a
+    statement the shell runs locally in live mode, which has no copy of the
+    states to complete entity ids from."""
     if (manager := _manager(hass, connection, msg)) is None:
+        return
+    if msg["kind"] == "strings":
+        offered = ha_strings(hass)(msg["name"], msg["given"])
+        items = None if offered is None else [{"label": i.label, "kind": i.kind, "detail": i.detail} for i in offered]
+        connection.send_result(msg["id"], {"strings": items})
         return
     namespace = manager.namespace(msg["session"])
     if msg["kind"] == "source":
