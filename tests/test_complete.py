@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 from typing import Any, Self
 
+import propcache.api
 import pytest
 
 from homeassistant_repl import complete as complete_module
@@ -758,3 +759,90 @@ def test_describe_properties_instances_and_staticmethods():
     retries = complete_module.describe("s.retries", {"s": Settings()})
     assert retries is not None
     assert "how many times" in retries.doc
+
+
+class Cached:
+    """Cached properties, as Home Assistant has them all over: functools's,
+    and propcache's two kinds - one kept in the instance's __dict__, the
+    other in its `_cache`."""
+
+    def __init__(self) -> None:
+        self._cache: dict[str, Any] = {}
+
+    @functools.cached_property
+    def plain(self) -> Settings:
+        touched.append("cached_property")
+        return Settings()
+
+    @propcache.api.cached_property
+    def kept(self) -> Settings:
+        """Kept once worked out."""
+        touched.append("cached_property")
+        return Settings()
+
+    @propcache.api.under_cached_property
+    def under(self) -> Settings | None:
+        touched.append("cached_property")
+        return None
+
+
+class SlottedCached:
+    __slots__ = ("_cache",)
+
+    def __init__(self) -> None:
+        self._cache: dict[str, Any] = {}
+
+    @propcache.api.under_cached_property
+    def under(self) -> Settings:
+        touched.append("cached_property")
+        return Settings()
+
+
+@pytest.mark.parametrize("name", ["plain", "kept", "under"])
+def test_a_cached_property_not_worked_out_yet_follows_its_annotation(name):
+    touched.clear()
+    found = _done(f"c.{name}.", {"c": Cached()})
+    assert "retries" in _labels(found)
+    assert touched == [], "completion ran something"
+
+
+@pytest.mark.parametrize("name", ["plain", "kept", "under"])
+def test_a_cached_property_worked_out_already_completes_from_its_value(name):
+    cached = Cached()
+    getattr(cached, name)  # worked out, as Home Assistant would have
+    # A value of a different class than the annotation says, to tell them apart
+    if name == "under":
+        cached._cache["under"] = collections.OrderedDict()
+    else:
+        vars(cached)[name] = collections.OrderedDict()
+    touched.clear()
+    assert "move_to_end" in _labels(_done(f"c.{name}.", {"c": cached}))
+    assert touched == [], "completion ran something"
+
+
+def test_a_cached_property_kept_in_a_slotted_cache_is_read_too():
+    slotted = SlottedCached()
+    slotted._cache["under"] = collections.OrderedDict()
+    assert "move_to_end" in _labels(_done("s.under.", {"s": slotted}))
+    assert "retries" in _labels(_done("s.under.", {"s": SlottedCached()}))
+
+
+def test_a_cached_property_is_listed_as_a_property():
+    found = _done("c.", {"c": Cached()})
+    assert found is not None
+    items = {item.label: item for item in found.items}
+    for name in ("plain", "kept"):
+        assert (items[name].kind, items[name].detail) == ("property", "Settings")
+    assert (items["under"].kind, items["under"].detail) == ("property", "Settings | None")
+
+
+def test_describe_a_cached_property_with_its_value_once_it_has_one():
+    cached = Cached()
+    touched.clear()
+    kept = describe("c.kept", {"c": cached})
+    assert kept is not None
+    assert (kept.kind, kept.type, kept.doc, kept.value) == ("property", "Settings", "Kept once worked out.", "")
+    cached._cache["under"] = 3
+    under = describe("c.under", {"c": cached})
+    assert under is not None and (under.kind, under.value) == ("property", "3")
+    assert touched == [], "describing ran something"

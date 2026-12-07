@@ -6,7 +6,10 @@ import). In live mode, a statement that reads anything living in Home
 Assistant is completed there instead, by ha_repl_server/complete running
 the same walk against the server session - the rule LiveSession.run() uses
 to decide where it runs, so the two can't disagree. A bare name completes
-from both sides at once.
+from both sides at once. A string in a statement run here, given to a name
+Home Assistant has strings for (`entity_id`, `domain`, `service` ...), is
+completed from what Home Assistant says - the shell has no copy of the
+states to go by.
 
 Inside a call's brackets, SignatureHelp shows its signature under the
 prompt, decided the same way.
@@ -29,7 +32,7 @@ import keyword
 import re
 import textwrap
 import tokenize
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Mapping
 from typing import TYPE_CHECKING, Any
 
 import jedi  # type: ignore[import-untyped]
@@ -41,6 +44,7 @@ from prompt_toolkit.formatted_text import StyleAndTextTuples
 
 from .client import HaReplError, client_version
 from .complete import (
+    HA_STRINGS,
     Doc,
     Item,
     Signature,
@@ -79,6 +83,9 @@ _compiler.compiler.flags |= ast.PyCF_ALLOW_TOP_LEVEL_AWAIT
 REMOTE_WAIT = 0.3
 TAB_WAIT = 2.0
 
+# A string's name, and the strings given by name alongside it, sorted.
+type _Slot = tuple[str, tuple[tuple[str, str], ...]]
+
 
 def names_read(text: str) -> set[str]:
     """The names in `text`, which may well not be finished Python."""
@@ -107,12 +114,16 @@ class HaCompleter(Completer):
         self.remote = live is not None
         self._answers: dict[str, dict[str, Any]] = {}
         self._asking: dict[str, asyncio.Future[dict[str, Any] | None]] = {}
+        # What Home Assistant has for a string in a statement run here.
+        self._strings: dict[_Slot, list[Item]] = {}
+        self._asking_strings: dict[_Slot, asyncio.Future[None]] = {}
         self.signatures = SignatureHelp(self)
 
     def forget(self) -> None:
         """Drop what Home Assistant said - after a command, which may have
         changed what's there."""
         self._answers.clear()
+        self._strings.clear()
         self.signatures.forget()
 
     async def locate(self, expression: str) -> Source | None:
@@ -152,7 +163,7 @@ class HaCompleter(Completer):
         """Local only, and waiting for jedi: for a caller that can't wait
         asynchronously. The shells use get_completions_async."""
         text = document.text_before_cursor
-        if (found := self._walk(document)) is not None:
+        if (found := self._walk(document, self._strings_for([]))) is not None:
             yield from found
         else:
             yield from self._jedi(document)
@@ -171,26 +182,77 @@ class HaCompleter(Completer):
                     yield completion
                 return
             # Not something Home Assistant could follow: try here instead.
-        if (found := self._walk(document)) is None:
+        wanted: list[_Slot] = []
+        strings = self._strings_for(wanted)
+        if (found := self._walk(document, strings)) is None:
             found = await asyncio.to_thread(self._jedi, document)
+        elif wanted:
+            wait = TAB_WAIT if complete_event.completion_requested else REMOTE_WAIT
+            if await self._ask_strings(wanted[0], wait):
+                found = self._walk(document, strings) or found
         for completion in found:
             yield completion
         if kind_at(text) == "name":
             for completion in self._remote_names(text):
                 yield completion
 
-    def _walk(self, document: Document) -> list[Completion] | None:
+    def _walk(self, document: Document, strings: Strings | None) -> list[Completion] | None:
         if (query := self._sql(document.text_before_cursor)) is not None:
             return query
         found = complete(
             document.text,
             document.cursor_position,
             self.namespace,
-            strings=self.strings,
+            strings=strings,
         )
         if found is None:
             return None
         return [_completion(item, found.replace) for item in found.items]
+
+    def _strings_for(self, wanted: list[_Slot]) -> Strings | None:
+        """What can go in a string: what this completer was given (entity
+        ids in API mode) or, in live mode, what Home Assistant has said it
+        has - a name it hasn't been asked about yet is put in `wanted`."""
+        if self.strings is not None or self.live is None:
+            return self.strings
+
+        def strings(name: str, given: Mapping[str, str]) -> Iterable[Item] | None:
+            if not self.remote or name not in HA_STRINGS:
+                return None
+            slot = (name, tuple(sorted(given.items())))
+            if slot not in self._strings:
+                wanted.append(slot)
+                return None
+            return self._strings[slot]
+
+        return strings
+
+    async def _ask_strings(self, slot: _Slot, wait: float) -> bool:
+        """Ask Home Assistant what it has for a string given to `slot`:
+        whether it answered within `wait`. Slower, the answer is kept for
+        the next keystroke."""
+        asking = self._asking_strings.get(slot)
+        if asking is None:
+            asking = self._asking_strings[slot] = asyncio.ensure_future(self._fetch_strings(slot))
+            asking.add_done_callback(lambda _: self._asking_strings.pop(slot, None))
+        done, _ = await asyncio.wait({asking}, timeout=wait)
+        return bool(done)
+
+    async def _fetch_strings(self, slot: _Slot) -> None:
+        assert self.live is not None
+        name, given = slot
+        try:
+            answer = await self.live.client.call(
+                "ha_repl_server/complete",
+                kind="strings",
+                session=self.live.session_name,
+                name=name,
+                given=dict(given),
+            )
+            items = [Item(**item) for item in answer.get("strings") or []]
+        except Exception:  # noqa: BLE001 - not answered: nothing to offer, and not asked again until the next command
+            items = []
+        self._strings[slot] = items
 
     def _sql(self, text: str) -> list[Completion] | None:
         """Tables and columns inside the query of `sql("`, and tables in

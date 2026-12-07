@@ -295,7 +295,7 @@ Step 4, after 0.14.1:
 - **`complete.py` asks, but knows nothing of Home Assistant.** It takes a `strings(name, given)` callback, which keeps the two copies identical and free of Home Assistant imports. On the server, `providers.py` answers from the state machine, the action registry and the config entries, on the event loop with the rest of `ha_repl_server/complete`. In API mode, `Cache.strings` answers entity ids, domains and actions from what `obj` already holds - and since `homeassistant_api`'s client names its parameters the same way, `hass_api` calls complete too
 - **Names, not methods**: `entity_id`, `entity_ids`, `domain`, `service`, `action`, `entry_id` and `config_entry_id`. Nothing is matched by the callable's qualified name - none was needed
 - **`sql` is completed on the client**, from `sql.tables`, before anything else is tried: tables after `from` and `join`, a table's columns after its name or alias and a `.`, and elsewhere the columns of the tables the query names so far (of every real table, if none yet). Going by the query's words, not a parse. `string_at`, in `complete.py`, finds a string open over several lines and in triple quotes, which a query often is and the rest of completion doesn't look inside. `sql.table("` completes table names
-- Still not completed: a string given to a name in a local statement in live mode (`hass_api` there, say), since the local side has no copy of the states - now [issue #50](https://github.com/rhizomatics/homeassistant-repl/issues/50)
+- A string given to one of those names in a local statement in live mode (`hass_api` there, say) is completed by asking the server: `ha_repl_server/complete` with `kind: "strings"`, the name and what's given alongside it, answered by `providers.py`. The local side has no copy of the states. The names are `HA_STRINGS` in `complete.py`, so the shell asks only about those, and keeps each answer until the next command runs. Done in 1.0.4, [issue #50](https://github.com/rhizomatics/homeassistant-repl/issues/50)
 
 Step 5's marker and warnings, after 0.14.1:
 
@@ -307,13 +307,13 @@ Step 5's marker and warnings, after 0.14.1:
 
 ### What's Left
 
-Closed on 2026-11-24. What remained has moved to [issue #50](https://github.com/rhizomatics/homeassistant-repl/issues/50).
+Closed on 2026-11-24. What remained moved to [issue #50](https://github.com/rhizomatics/homeassistant-repl/issues/50), done in 1.0.4.
 
 **Step 7**, `evaluate = "properties"`, is dropped:
 
 - Step 0 and the steps since show annotations cover Home Assistant core well, and the object trees cover the dynamic cases
 - `ha_repl_server/complete` now runs on the event loop, not in a thread as first planned. A property that does I/O would block Home Assistant, and the time budget, checked between items, can't stop it. Running properties would mean moving that branch back to an executor thread, and revising [Security](#security)
-- A cheaper step comes first, now [issue #50](https://github.com/rhizomatics/homeassistant-repl/issues/50): values already computed can be read without running anything. A `functools.cached_property` already computed is in the instance's `__dict__`, which `getattr_static` finds already; one made with propcache's `under_cached_property`, which Home Assistant uses widely, is in the instance's `_cache` dict, which can be read the same way. Only if that leaves real gaps is running properties worth its risk
+- A cheaper step came first, [issue #50](https://github.com/rhizomatics/homeassistant-repl/issues/50), done in 1.0.4: values already computed can be read without running anything. A `functools.cached_property` already computed is in the instance's `__dict__`, which `getattr_static` finds already; one made with propcache's `under_cached_property`, which Home Assistant uses widely, is in the instance's `_cache` dict, which is read the same way. A cached property not computed yet is followed by its return annotation, as a property is. Only if that leaves real gaps is running properties worth its risk
 
 ## Gaps with Home Assistant's Debug Console
 

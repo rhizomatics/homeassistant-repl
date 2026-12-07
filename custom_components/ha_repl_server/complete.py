@@ -3,7 +3,10 @@ followed with inspect.getattr_static and type annotations, never by
 evaluating it - no property, __getattr__, __getitem__ or call of anything
 but a plain dict, list or tuple, or one of this project's own classes marked
 `_ha_repl_inspectable` (the object trees and registry entries, whose
-lookups only look things up). See RFC 0002.
+lookups only look things up). A cached property is followed to the value
+it already holds, if it holds one - in the instance's __dict__, or for
+propcache's under_cached_property its `_cache` dict - reading which runs
+nothing either. See RFC 0002.
 
 Kept identical in homeassistant_repl/complete.py (the shell's local
 completion) and custom_components/ha_repl_server/complete.py (the server's
@@ -16,6 +19,7 @@ from __future__ import annotations
 import annotationlib
 import ast
 import builtins
+import functools
 import inspect
 import keyword
 import re
@@ -42,6 +46,14 @@ _PATH_METHODS = frozenset({"find", "find_paths", "find_names"})
 # for a name, as Home Assistant has entity ids, passes one of these; None
 # from it is nothing to offer.
 Strings = Callable[[str, Mapping[str, str]], Iterable["Item"] | None]
+
+# The names Home Assistant has strings for (the server's providers.py): so
+# the shell, in live mode, knows which to ask it about.
+ENTITY_IDS = frozenset({"entity_id", "entity_ids"})
+DOMAINS = frozenset({"domain"})
+ACTIONS = frozenset({"service", "action"})
+ENTRY_IDS = frozenset({"entry_id", "config_entry_id"})
+HA_STRINGS = ENTITY_IDS | DOMAINS | ACTIONS | ENTRY_IDS
 
 _IDENTIFIER_END = re.compile(r"\w*$")
 _DICT_KEY = re.compile(r"""(["'])(\w+)\1\s*:$""")
@@ -582,6 +594,14 @@ def _attribute(found: _Value | _Type, name: str) -> _Found | None:
         return None if annotation is None else _annotated(annotation, owner)
     if isinstance(raw, property):
         return None if raw.fget is None else _returns(raw.fget, owner)
+    if (getter := _cached(raw)) is not None:
+        # Already worked out, the value is there to read; if not, the
+        # annotation says what it will be.
+        if isinstance(found, _Value) and not isinstance(found.obj, type):
+            value = _cached_value(found.obj, raw, getter)
+            if value is not _MISSING:
+                return _Value(value)
+        return _returns(getter, owner)
     if isinstance(raw, (staticmethod, classmethod)):
         return _Value(raw.__func__, owner)
     if isinstance(raw, types.FunctionType):
@@ -595,6 +615,57 @@ def _attribute(found: _Value | _Type, name: str) -> _Found | None:
         # A class default, but the annotation says more about the instance's.
         return _annotated(_declared(owner)[name], owner)
     return _Value(raw)
+
+
+def _cached(raw: Any) -> types.FunctionType | None:
+    """The function behind a cached property - functools's, or propcache's
+    cached_property or under_cached_property, which Home Assistant uses all
+    over - or None if `raw` isn't one."""
+    if isinstance(raw, functools.cached_property):
+        func = raw.func
+    else:
+        kind = type(raw)
+        if not kind.__module__.startswith("propcache."):
+            return None
+        if kind.__name__ == "cached_property":
+            func = raw.func
+        elif kind.__name__ == "under_cached_property":
+            func = raw.wrapped
+        else:
+            return None
+    return func if isinstance(func, types.FunctionType) else None
+
+
+def _cached_value(obj: Any, raw: Any, getter: types.FunctionType) -> Any:
+    """What a cached property of `obj` already holds, or _MISSING. A
+    cached_property keeps it in the instance's __dict__ (found already by
+    getattr_static, so only missing here); an under_cached_property in the
+    instance's `_cache` dict, by the function's name."""
+    if type(raw).__name__ != "under_cached_property":
+        return _MISSING
+    cache = _own(obj, "_cache")
+    if type(cache) is not dict:
+        return _MISSING
+    return dict.get(cache, getter.__name__, _MISSING)
+
+
+def _own(obj: Any, name: str) -> Any:
+    """An instance's own attribute, from its __dict__ or a slot - read
+    without running anything. _MISSING if it hasn't one."""
+    try:
+        # Past any __getattribute__ of the object's own class.
+        own = object.__getattribute__(obj, "__dict__")  # noqa: PLC2801
+    except AttributeError:
+        own = None
+    if type(own) is dict and name in own:
+        return own[name]  # exactly a dict: nothing of its own runs
+    slot = inspect.getattr_static(type(obj), name, None)
+    if isinstance(slot, types.MemberDescriptorType):
+        try:
+            return slot.__get__(obj)  # a __slots__ value: no code runs
+        except AttributeError:
+            pass
+    return _MISSING
 
 
 def _subscriptable(obj: Any) -> bool:
@@ -729,6 +800,8 @@ def _item(name: str, raw: Any) -> Item:
     if isinstance(raw, property):
         returns = _annotations(raw.fget).get("return", "") if raw.fget else ""
         return Item(name, "property", returns)
+    if (getter := _cached(raw)) is not None:
+        return Item(name, "property", _annotations(getter).get("return", ""))
     if isinstance(raw, (staticmethod, classmethod)):
         raw = raw.__func__
     if isinstance(raw, type):
@@ -910,15 +983,18 @@ _PLAIN = (str, int, float, bool, bytes, type(None))
 def describe(expression: str, namespace: Mapping[str, Any]) -> Doc | None:
     """What `expression` names. None if it can't be followed."""
     node = _parse(expression)
-    if isinstance(node, ast.Attribute) and (prop := _property(node, namespace)):
-        returns = _annotations(prop.fget).get("return", "") if prop.fget else ""
+    if isinstance(node, ast.Attribute) and (prop := _property(node, namespace)) is not None:
+        getter = prop.fget if isinstance(prop, property) else prop
+        returns = _annotations(getter).get("return", "") if getter else ""
         owner = _owner(node, namespace)
-        doc = _docstring(prop.fget) or (_mentions(owner, node.attr) if owner else "")
+        doc = (_docstring(getter) if getter else "") or (_mentions(owner, node.attr) if owner else "")
+        cached = _resolve(node, namespace)  # a cached property's value, once it has one
         return Doc(
             expression,
             "property",
             returns,
             doc=doc,
+            value=_value_text(cached.obj) if isinstance(cached, _Value) else "",
             owner=_qualified(owner) if owner else "",
         )
     found = None if node is None else _resolve(node, namespace)
@@ -943,11 +1019,7 @@ def describe(expression: str, namespace: Mapping[str, Any]) -> Doc | None:
         )
     if isinstance(obj, types.ModuleType):
         return Doc(expression, "module", vars(obj).get("__name__", ""), doc=_docstring(obj))
-    value = ""
-    if type(obj) in _PLAIN:
-        value = reprlib.Repr(maxstring=200).repr(obj)
-    elif type(obj) in _CONTAINERS:
-        value = f"{len(obj)} items"  # an exact built-in: len() runs nothing else
+    value = _value_text(obj)
     declared = mentions = owned_by = ""
     if isinstance(node, ast.Attribute) and (owner := _owner(node, namespace)):
         # As the class declares it - `list[SqlTable]` says more than `list` -
@@ -967,6 +1039,15 @@ def describe(expression: str, namespace: Mapping[str, Any]) -> Doc | None:
 
 
 _CONTAINERS = (list, tuple, dict, set, frozenset)
+
+
+def _value_text(obj: Any) -> str:
+    """A plain value's repr, or a container's size; "" for anything else."""
+    if type(obj) in _PLAIN:
+        return reprlib.Repr(maxstring=200).repr(obj)
+    if type(obj) in _CONTAINERS:
+        return f"{len(obj)} items"  # an exact built-in: len() runs nothing else
+    return ""
 
 
 def _mentions(cls: type, name: str) -> str:
@@ -992,8 +1073,9 @@ def _owner(node: ast.Attribute, namespace: Mapping[str, Any]) -> type | None:
     return owner.cls if isinstance(owner, _Type) else None
 
 
-def _property(node: ast.Attribute, namespace: Mapping[str, Any]) -> property | None:
-    """The property `node` reads, if it reads one - for its own docstring."""
+def _property(node: ast.Attribute, namespace: Mapping[str, Any]) -> property | types.FunctionType | None:
+    """The property `node` reads, if it reads one - for its own docstring:
+    a cached property as the function behind it."""
     owner = _resolve(node.value, namespace)
     if isinstance(owner, _Value):
         obj = owner.obj
@@ -1003,7 +1085,7 @@ def _property(node: ast.Attribute, namespace: Mapping[str, Any]) -> property | N
     else:
         return None
     raw = inspect.getattr_static(cls, node.attr, None)
-    return raw if isinstance(raw, property) else None
+    return raw if isinstance(raw, property) else _cached(raw)
 
 
 def _qualified(obj: Any) -> str:
