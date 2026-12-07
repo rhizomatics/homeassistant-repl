@@ -1425,6 +1425,424 @@ source(obj["sun.sun"])
 - These are made as they're imported, from the code running on Home Assistant's event loop, as all console code does. Importing them anywhere else, such as from an executor thread, fails.
 - Assigning to a name replaces it for that session only. Run the import again to get it back.
 
+# Client Configuration
+
+`ha-repl` works with nothing more than `HASS_SERVER` and `HASS_TOKEN`, as described on the [Configuration](https://homeassistant-repl.rhizomatics.org.uk/configuration/index.md) page. A `config.toml` adds names for the Home Assistant servers you work with, so one can be picked by name, and defaults for some of the flags.
+
+It is optional, and everything that worked before still does. The same directory also holds [plugins](https://homeassistant-repl.rhizomatics.org.uk/configuration/plugins/index.md), Python files run at the start of every session.
+
+## Where It Lives
+
+```text
+~/.config/ha-repl/              # $XDG_CONFIG_HOME/ha-repl if that is set
+  config.toml
+  plugins/
+    10-helpers.py
+    20-bookmarks.py
+
+<repo>/.ha-repl/                # nearest one walking up from the working directory
+  config.toml
+  plugins/
+    50-this-component.py
+```
+
+`~/.config` is used on every platform, including macOS. The files are plain text, so they can be kept in a dotfiles manager such as chezmoi.
+
+A repo can carry the same layout in a `.ha-repl/` directory, which is layered over the one in your home directory. It is found by walking up from the working directory, as far as the root of the git repository. It is ignored until you [trust](#trusting-a-repo-directory) it.
+
+## Servers
+
+```toml
+default = "dev"          # server used when none is named
+
+[servers.dev]
+url = "http://localhost:8123"
+token = "eyJ..."             # throwaway dev instance only
+
+[servers.house]
+url = "https://ha.example.org"
+token_command = "fnox -c /Users/me/.config/fnox/fnox.toml get HA_HOUSE_TOKEN"
+
+[servers.test]
+url = "http://ha-test.local:8123"
+token_env = "HA_TEST_TOKEN"
+```
+
+A server needs a `url` and one of:
+
+| Key             | Token comes from                                      |
+| --------------- | ----------------------------------------------------- |
+| `token`         | The file itself                                       |
+| `token_command` | The standard output of a command, run without a shell |
+| `token_env`     | A named environment variable                          |
+
+`token_command` lets the file sit in a public dotfiles repo. A plain `token` suits a chezmoi template that fills it in from a secrets manager; keep such a file private, since `ha-repl` warns when a `config.toml` holding a `token` can be read by other users.
+
+`--server` and `HASS_SERVER` accept either a name or a URL. A value with no `://` in it is looked up as a name.
+
+```bash
+ha-repl --server house live
+HASS_SERVER=test ha-repl exec 'hass.config.as_dict()["version"]'
+ha-repl live                        # uses `default`
+ha-repl --server http://10.0.0.5:8123 --token ... live
+```
+
+`ha-repl servers` lists what is configured, which is the default and where each token comes from. It never prints a token.
+
+```bash
+$ ha-repl servers
+* dev    http://localhost:8123  (token)
+  house  https://ha.example.org  (token_command)
+  test   http://ha-test.local:8123  (token_env)
+```
+
+### Keeping Tokens in a Vault
+
+A long-lived access token has full admin access to Home Assistant, so it's better kept out of `config.toml` altogether. Any secrets tool with a command that prints a secret to standard output works with `token_command`. [fnox](https://fnox.jdx.dev) is a simple one: it keeps secrets encrypted in a TOML file, with [age](https://github.com/FiloSottile/age), the macOS Keychain or a cloud vault behind it.
+
+Store the token once:
+
+```bash
+cd ~/.config/fnox
+fnox init                    # creates fnox.toml and chooses where secrets are kept
+fnox set HA_HOUSE_TOKEN      # prompts for the token
+fnox get HA_HOUSE_TOKEN      # check it comes back
+```
+
+Then point the server at it:
+
+```toml
+[servers.house]
+url = "https://ha.example.org"
+token_command = "fnox -c /Users/me/.config/fnox/fnox.toml get HA_HOUSE_TOKEN"
+```
+
+The command is split like a shell command line but not run by a shell, so:
+
+- `~`, `$HOME` and other variables are not expanded - give paths in full.
+- It runs in the current working directory, so pass the config file with `-c` rather than relying on fnox finding a `fnox.toml` from wherever `ha-repl` was started.
+- Pipes and redirects don't work. If you need one, wrap it in a script and name that script.
+- Anything the command prints to standard error, such as a passphrase or Touch ID prompt, goes straight to the terminal.
+
+The command is run each time `ha-repl` needs the token.
+
+The same pattern works with other tools:
+
+| Vault          | `token_command`                                               |
+| -------------- | ------------------------------------------------------------- |
+| fnox           | `fnox -c /Users/me/.config/fnox/fnox.toml get HA_HOUSE_TOKEN` |
+| 1Password      | `op read op://Private/ha-house/token`                         |
+| macOS Keychain | `security find-generic-password -s ha-house -w`               |
+| pass           | `pass show home-assistant/house`                              |
+
+For agents and scripts, where nothing can type a passphrase, and for keeping the URL out of your dotfiles too, see [Secrets with fnox](https://homeassistant-repl.rhizomatics.org.uk/configuration/fnox/index.md).
+
+### Which Server Is Used
+
+The first of these that gives a value wins:
+
+1. `--server`
+1. `HASS_SERVER` in the environment
+1. `HASS_SERVER` in a `.env` file in the working directory
+1. `default` in the repo `config.toml`
+1. `default` in the home `config.toml`
+1. `http://homeassistant.local:8123`
+
+A server chosen by name uses its own token, unless `--token` is given. `HASS_TOKEN` is used only with a URL, never with a named server, so a token from the environment can't be sent to an address from a config file.
+
+Inside a Home Assistant add-on that provides a `SUPERVISOR_TOKEN`, `ha-repl` connects through the Supervisor unless `--server` is given.
+
+## Other Settings
+
+Three flags can be given a default at the top of `config.toml`:
+
+```toml
+session = "default"      # same as --session
+ttl = 30                 # same as --ttl
+auto_await = true        # false is the same as --no-auto-await
+```
+
+A flag on the command line always wins, and `--auto-await` turns auto-await back on for one run. `HASS_SESSION` comes between the flag and the file.
+
+## Layering a Repo Over Home
+
+The repo `config.toml` is merged over the home one. Top-level keys are replaced, and `servers` is merged by name and then key by key. A typical repo file is one line, choosing the server this component is developed against:
+
+```toml
+default = "dev"
+```
+
+## Trusting a Repo Directory
+
+A repo's `.ha-repl/` directory arrives with a clone, and it can run Python on your machine and inside Home Assistant, run a command through `token_command`, and choose which server a session connects to. It is therefore ignored until you approve it, as `direnv` does with `.envrc`:
+
+```bash
+$ ha-repl live
+ha-repl: ignoring /work/mycomponent/.ha-repl - run `ha-repl trust` to allow it
+$ ha-repl trust
+trusted /work/mycomponent/.ha-repl
+  config.toml
+  plugins/50-this-component.py
+```
+
+Read the files before trusting them. Approval is recorded in `~/.local/state/ha-repl/trusted.json` (under `$XDG_STATE_HOME` if that is set) against the directory's path and a hash of its contents, so a change to any file in it, including one that arrives with a `git pull`, needs approving again. The directory in your home directory is always trusted.
+
+## From Python
+
+`homeassistant_repl.connect()` reads the same `config.toml`, so a script or notebook can use a server by name. See [Alternative Integration](https://homeassistant-repl.rhizomatics.org.uk/configuration/alternative_integration/index.md).
+
+```python
+obj = await homeassistant_repl.connect("house")
+```
+
+# Plugins
+
+A plugin is a plain Python file that is run at the start of every session. Use one for bookmarked expressions, helper functions and classes that you would otherwise retype or dig out of history.
+
+Plugins live in a `plugins/` directory beside [`config.toml`](https://homeassistant-repl.rhizomatics.org.uk/configuration/client_configuration/index.md):
+
+```text
+~/.config/ha-repl/plugins/      # $XDG_CONFIG_HOME/ha-repl/plugins if that is set
+  10-helpers.py
+  20-bookmarks.py
+
+<repo>/.ha-repl/plugins/        # nearest .ha-repl walking up from the working directory
+  50-this-component.py
+```
+
+A repo's plugins are not run until its `.ha-repl/` directory has been [trusted](https://homeassistant-repl.rhizomatics.org.uk/configuration/client_configuration/#trusting-a-repo-directory).
+
+Every `*.py` file in `plugins/` is run at the start of a session: the home directory's first and then the repo's, each in name order. A later file can redefine a name from an earlier one, so a repo can override a helper.
+
+```python
+# ~/.config/ha-repl/plugins/20-bookmarks.py
+import datetime as dt
+
+sensors = hass.data["entity_components"]["sensor"]
+
+
+def stale(hours=24):
+    """Entities not updated in the last `hours`."""
+    cutoff = dt.datetime.now(dt.UTC) - dt.timedelta(hours=hours)
+    return [s.entity_id for s in hass.states.async_all() if s.last_updated < cutoff]
+```
+
+The interactive banner lists the files that were loaded. `--no-plugins` skips them all.
+
+## How a Plugin Runs
+
+A file is run as though its contents had been typed at the prompt, one statement at a time:
+
+- In live mode the usual [What Runs Where](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/#what-runs-where) rules apply to each statement. `stale` above uses `hass`, so it is defined inside Home Assistant. The `import` is local, and is repeated there because `stale` needs it.
+- In `api` mode there is no `hass`. Defining `stale` works, since the name is only looked up when it is called, but the `sensors` line fails.
+- A statement that fails is reported as a warning, naming the file and line. The rest of the file and the remaining files still run, so a session always starts.
+- Nothing is echoed. The value of a bare expression is discarded, and anything a file prints goes to standard error.
+
+```text
+ha-repl: plugin: ~/.config/ha-repl/plugins/20-bookmarks.py:4: NameError: name 'hass' is not defined
+```
+
+## Adapting to the Mode
+
+Two variables are set before the plugins run, and stay available in the session:
+
+| Variable | Value                                                                              |
+| -------- | ---------------------------------------------------------------------------------- |
+| `MODE`   | `"live"` in the live shell, `"exec"` in `ha-repl exec`, `"api"` in API client mode |
+| `SERVER` | The name of the configured server, or `None` when connected by URL                 |
+
+One file can then serve every mode, without a warning in any. `hass` exists in `live` and `exec`, so test for `api` to decide whether it can be used:
+
+```python
+if MODE == "api":
+    sensors = obj.find(domain="sensor")
+else:
+    sensors = hass.data["entity_components"]["sensor"]
+
+if MODE != "exec":
+    print("helpers loaded")  # only where a person is watching
+
+if SERVER == "house":
+    print("careful - this is the house")
+```
+
+They are ordinary variables, so nothing stops a session reassigning them.
+
+## Using Your Component's Classes
+
+A component's own code is importable inside Home Assistant, not on your machine, so import it in a statement that also uses `hass`. The whole statement is sent to Home Assistant, imports included, and the names it leaves there can be used from the prompt.
+
+```python
+if MODE != "api":
+    from custom_components.mycomponent.engine import Engine
+
+    entry = hass.config_entries.async_entries("mycomponent")[0]
+    engine: Engine = entry.runtime_data
+```
+
+There is no need to change `sys.path`, or to install Home Assistant alongside `ha-repl`. Annotations are never evaluated, so a type that only exists on one side does not stop a statement being run on the other.
+
+## Linters and Type Checkers
+
+`MODE`, `SERVER`, `hass`, `obj`, `ent_reg`, `dev_reg`, `sql`, `hass_api`, `show` and `rebind` are put there by the shell, so an editor reports them as undefined. `homeassistant_repl.plugin` declares them. Import from it where only a type checker will look, along with anything else needed only for annotations:
+
+```python
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from typing import Any
+
+    from homeassistant_repl.plugin import MODE, hass, obj  # noqa: TC004
+```
+
+The `noqa` is for Ruff, which otherwise points out that the names are used at run time. The module only declares the names and binds none of them, so importing from it outside `TYPE_CHECKING` fails.
+
+The checker needs to find the package, so add `homeassistant-repl` to the development dependencies of the repo the plugins live in. `hass` is typed as `HomeAssistant`, taken from the same environment.
+
+## In Exec Mode
+
+Plugins are also run by [`ha-repl exec`](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/index.md), so a snippet and an agent see the same names as the interactive shell. Warnings go to standard error, so standard output, and the JSON object from `--json`, hold only the snippet's own result. Each statement that uses `hass` is a round trip to Home Assistant on every call, so keep those few, put them under `if MODE != "exec":`, or use `--no-plugins` where speed matters.
+
+## Examples
+
+### Registries at Hand
+
+Short names for the registries and lists you look things up in most, in live mode:
+
+```python
+# ~/.config/ha-repl/plugins/10-registries.py
+if MODE != "api":
+    from homeassistant.helpers import device_registry, entity_registry
+
+    ent_reg = entity_registry.async_get(hass)  # ent_reg.async_get("light.shed")
+    dev_reg = device_registry.async_get(hass)  # dev_reg.async_get(device_id)
+    services = hass.services.async_services_internal()  # services["light"]["turn_on"]
+    components = hass.config.components  # "mqtt" in components
+```
+
+```python
+>>> ent_reg.async_get("light.shed").platform
+'hue'
+>>> [d.name for d in dev_reg.devices.values() if d.manufacturer == "Signify"]
+['Shed', 'Kitchen']
+>>> sorted(services["homeassistant"])[:3]
+['check_config', 'reload_all', 'reload_config_entry']
+```
+
+- The whole `if` is one statement, and it uses `hass`, so it runs inside Home Assistant, imports included, and leaves all four names there. It's a single round trip, so it costs `ha-repl exec` little
+- `ent_reg`, `dev_reg` and `services` are the registries themselves, not copies, so they stay current as entities, devices and actions come and go. Look things up in them, but change them only through their own methods - `ent_reg.async_update_entity(...)` - as an integration would
+- `components` is the set of integrations Home Assistant has loaded, and grows as more are
+- Completion follows them, since they live in Home Assistant: `ent_reg.async_` offers the registry's own methods, and `ent_reg.async_get(` shows its signature
+- Not `er` and `dr`, which Home Assistant's own code uses for the `entity_registry` and `device_registry` modules: a snippet copied from it, `from homeassistant.helpers import entity_registry as er`, would replace them
+
+### Shipped with a Component
+
+- [Supernotify](https://supernotify.rhizomatics.org.uk) comes with a [plugin](https://github.com/rhizomatics/supernotify/blob/main/.ha-repl/plugins/10-supernotify-internals.py) built-in.
+
+## In Other Python Shells
+
+Plugins are ordinary Python with no special syntax. The same file can be named in `PYTHONSTARTUP`, linked into IPython's own startup directory, or run with `exec(open(path).read())` in a notebook. Only the lines that use `hass` depend on live mode. `MODE` and `SERVER` don't exist there, so a file shared with those shells should use `globals().get("MODE")`.
+
+# Server Installation
+
+This step is only required if you need to use Live or Exec mode - it's not needed for the simpler API mode.
+
+This is a powerful component, so treat with care, especially if its on your home server. It has controls to limit it to Home Assistant API and/or SQL access.
+
+## Marketplace Component
+
+A Home Assistant Marketplace (HACS on older versions of Home Assistant) component that taps into the Home Assistant and acts as a session server over web sockets. It has been designed for HomeAssistant 2026.8 or greater.
+
+Needed for `live` mode only, since `api` mode only uses standard Home Assistant APIs.
+
+Install via Marketplace (in the *Tools* page):
+
+- it's not in the default Marketplace repository, so you'll have to add `https://github.com/rhizomatics/homeassistant-repl` as a Custom Repository from the top-right dot menu first
+- Search for *Home Assistant REPL* in the Marketplace menu and choose *Download*
+- Restart Home Assistant for it to recognize the new custom component available
+- From **Settings → Devices & services → Add integration** find **Home Assistant REPL Server** in the list and install, there's no further config needed
+- The component will quiz you first to make sure you know what you're doing
+- Alternatively add `ha_repl_server:` to `configuration.yaml`, which is imported as a config entry)
+
+### If `sql` Can't Be Loaded
+
+`sql` needs two Python packages beyond Home Assistant itself, `nanoarrow` and `sqlparse`. They're installed when the integration starts rather than as its listed requirements, so if they can't be - no build of `nanoarrow` for the platform Home Assistant runs on, say - only `sql` is switched off. `hass`, `obj` and everything else still work, the log says why `sql` isn't there, and so does the shell when it starts.
+
+### Limiting What Is Exposed
+
+**Configure**, on the integration's own page, has a switch for each of the two things a live session can reach: `hass`, and `sql`.
+
+Each switch has a time limit beside it, in minutes. Enter one and that capability is switched off again once the time is up, as if from the form - so it can be opened up for one piece of work without being left on. Leave the limit empty and it stays on.
+
+- The limit is counted from when the form is saved, and carries on through a restart of Home Assistant
+- Opening **Configure** again shows the minutes left, to change, or to clear for no limit
+- Saving the form, or a limit running out, reloads the integration, which ends any live sessions' server-side state
+
+### Completion's Limits
+
+**Configure** also has a **Limits** section, folded away, setting how much one completion answer can hold, and how long it may take to find it: 500 items and 500 milliseconds unless changed. They keep completing through something very large - every path of a big `obj`, say - from holding up Home Assistant. An answer cut short by either still shows what it found, and narrows as more is typed.
+
+### Stopping Code and the Log
+
+The integration's device has a **Stop running code** button. Pressing it stops whatever is running in every live session - for when the shell that started it has gone, or from a dashboard or automation. Ctrl-C in the shell does the same for its own session.
+
+Every command a shell sends is written to the Home Assistant log, with the user who sent it: the code run and how it went (its value or error, and how long it took), each SQL query and how many rows it returned, and each stop and reset. They're logged at `warning`, so they show in the log with Home Assistant's default settings. They have a logger of their own, so to quieten them without hiding the integration's other warnings, add this to `configuration.yaml`:
+
+```yaml
+logger:
+  logs:
+    custom_components.ha_repl_server.commands: error
+```
+
+### Removing
+
+1. If `ha_repl_server:` is in `configuration.yaml`, take it out first. Otherwise the entry is imported again at the next restart
+1. In **Settings → Devices & services → Home Assistant REPL**, open the three-dot menu and choose **Delete**. Any live sessions end, and the Stop button and the integration's device go with it
+1. In Marketplace, open *Home Assistant REPL* and choose **Remove**, then restart Home Assistant
+
+`nanoarrow` and `sqlparse`, installed for `sql`, stay in Home Assistant's Python environment until it is next rebuilt (as on an upgrade). Nothing uses them.
+
+See the [Known Limitations](https://homeassistant-repl.rhizomatics.org.uk/help/troubleshooting/#known-limitations) for what the server can't do.
+
+# Privacy
+
+`ha-repl` is a developer tool with full access to a Home Assistant instance. Rhizomatics receives none of the data it reads, but that data can include personal information, and when an agent uses it the data is sent on to the agent's model provider. This page covers what it can reach, where that data goes, and how to keep the exposure down.
+
+## What Rhizomatics collects
+
+Nothing. `ha-repl`, its Home Assistant server component and its agent plugin have no telemetry, analytics or crash reporting, and send nothing to Rhizomatics or anyone else. The only network connections they make are to the Home Assistant instance you point them at.
+
+This documentation site counts page views with [GoatCounter](https://www.goatcounter.com/), which sets no cookies and keeps no personal data. Downloading `ha-repl` from PyPI, the server component through HACS or the plugin from GitHub is covered by those services' own privacy policies.
+
+## What it can reach
+
+With the access token you give it, `ha-repl` can read anything in Home Assistant that the token's user can, and with an administrator's token, which [live mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/index.md) needs, that is everything:
+
+- **Entity states and attributes**, which often hold names, email addresses, phone numbers and the state of people's homes: who is in, which doors are open, what's playing where.
+- **People and their devices**: `person` entities, device trackers and their **locations**, with presence history.
+- **The recorder's history** through [`sql`](https://homeassistant-repl.rhizomatics.org.uk/usage/sql/index.md): everything recorded over the retention period, including where people have been and when.
+- **Configuration and config entries** through `hass`, which can include other services' **credentials**, such as API keys and passwords that integrations keep.
+- **Changes**: service calls and changes to `hass` objects take effect on the instance straight away.
+
+## Where the data goes
+
+- **Typed by you** in the shell, results are shown in your terminal. The shells keep a history of what you type, not what comes back, in `~/.ha_repl_history` and `~/.ha_repl_api_history`; `export_csv()` writes query results to a file you choose.
+- **Run by an agent** with `ha-repl exec`, as the agent plugin's skill does, every result comes back into the agent's context. That means it is sent to the agent's model provider (Anthropic, OpenAI, GitHub or another) and handled under that provider's terms, which may include logging and retention. Personal data in a result goes with it.
+
+## Keeping the exposure down
+
+- **Use a test instance for agent work** where you can, rather than the Home Assistant that runs your home, so there is no real personal data to reach.
+- **Give `ha-repl` its own Home Assistant user and token**, so its access can be revoked on its own, and remove the token when the work is done.
+- **Switch off what you don't need.** The server component has a switch for `hass` and one for `sql`, each with an optional time limit, so access can be opened for one piece of work without being left on (see [Limiting What Is Exposed](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/#limiting-what-is-exposed)). With both off, the [API mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/api_mode/index.md) still reaches states and registries through Home Assistant's standard API.
+- **Keep queries narrow**: ask for the entities and columns the task needs, with a small row limit.
+- **Keep the token out of shared places**: `HASS_TOKEN` in a `.env` file belongs in `.gitignore`, and the token never in an agent's prompt or a commit.
+
+The agent plugin's skill tells agents to fetch only what a task needs, to summarise rather than copy out personal data, never to show tokens or credentials, and to ask before reading people, locations or config entries. An agent can still be told otherwise, so treat that as a safeguard, not a guarantee.
+
+## Contact
+
+Questions about privacy and `ha-repl`: open a [GitHub issue](https://github.com/rhizomatics/homeassistant-repl/issues), or for anything sensitive, use [private vulnerability reporting](https://github.com/rhizomatics/homeassistant-repl/security/advisories/new).
+
 # Secrets with fnox
 
 A long-lived access token has full access to Home Assistant, so it is better kept out of `config.toml`, dotfiles and shell history. [fnox](https://fnox.jdx.dev) keeps secrets encrypted in a TOML file, with [age](https://github.com/FiloSottile/age), the macOS Keychain or a cloud secret store behind it, and hands them to a command when it runs. This page shows how to use it with `ha-repl`, interactively and from a coding agent. [mise](https://mise.jdx.dev) is optional, and covered [at the end](#with-mise).
@@ -1895,6 +2313,420 @@ Standard events and entity events only, without links to their source. Every ent
 | `triggered`                            | Entity event | Knocki                          | `EVENT_TRIGGERED`                            | event entity type                                                                                                            |
 | `triggered`                            | Entity event | ONVIF                           | `EVENT_TYPE_TRIGGERED`                       | event entity type                                                                                                            |
 # Optional
+
+# API Mode
+
+This is the simplest mode, and easiest to get started with. It doesn't require any server side components, only a token. Since it uses the standard Home Assistant APIs, it doesn't offer the same security and footgun potential as live mode. Its also simple in-process Python, without the fancy blended operation of live mode.
+
+Its aimed to be as code compatible with `live`, so you can use `obj` code in either, and switch to `live` mode if you need more direct entity access without having to learn new syntax, and being able to reuse your existing plugins.
+
+## Built-ins
+
+The two special variables in `api` mode are:
+
+- `obj` - the [Object Tree](https://homeassistant-repl.rhizomatics.org.uk/usage/obj_tree/index.md) exposed as a dictionary object and common methods, with the source being the Home Assistant API. It has each integration's [actions](https://homeassistant-repl.rhizomatics.org.uk/usage/obj_tree/#actions) as well as the entities, to look at or call
+- `hass_api` - the Home Assistant web socket / REST API exposed using the [homeassistant-api](https://pypi.org/project/HomeAssistant-API/) library
+
+The objects returned by `obj` are of class `ApiEntity`, and combines the `Entity` class from Home Assistant, with `RegistryEntity` since things of common use are split across both.
+
+### Example ApiEntity
+
+```python
+>>> obj["sensor.sun_next_rising"]
+ApiEntity(
+    entity_id='sensor.sun_next_rising',
+    platform='sun',
+    domain='sensor',
+    object_id='sun_next_rising',
+    state='2026-10-09T06:34:50+00:00',
+    name='Sun Next rising',
+    state_attributes={'device_class': 'timestamp'},
+    area_id=None,
+    labels=frozenset(),
+    registry_entry={
+        'area_id': None,
+        'categories': {},
+        'config_entry_id': 'dc912d263e164495aede7834731fa675',
+        'config_subentry_id': None,
+        'created_at': 0.0,
+        'device_id': 'd9df6cad924f2747eab95d2b414265f0',
+        'disabled_by': None,
+        'entity_category': 'diagnostic',
+        'entity_id': 'sensor.sun_next_rising',
+        'has_entity_name': True,
+        'hidden_by': None,
+        'icon': None,
+        'id': 'f1e460ed2f879b80cbf5e2cc6b8e3c5e',
+        'labels': [],
+        'modified_at': 1770236490.999007,
+        'name': None,
+        'next_name_part': 'device',
+        'options': {
+            'cloud.alexa': {'should_expose': False},
+            'cloud.google_assistant': {'should_expose': False},
+            'conversation': {'should_expose': False}
+        },
+        'original_name': 'Next rising',
+        'platform': 'sun',
+        'translation_key': 'next_rising',
+        'unique_id': 'dc912d263e164495aede7834731fa675-next_rising'
+    }
+)
+```
+
+In `live` mode the entities returned are the actual `Entity` objects from Home Assistant, with their full set of methods and other attributes.
+
+## Completion
+
+Completion works as it does in [live mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/#completion), from the objects in the shell itself. Inside a string given to `entity_id`, `domain`, `service` or `action` - `hass_api.get_state(entity_id="`, `hass_api.trigger_service("light", "` - it completes entity ids, domains and actions from the cached states and actions `obj` holds.
+
+### Code That Works in Both Modes
+
+An `ApiEntity` uses the real `Entity` names wherever it has the data, so the same expression reads the same in `api` and `live` mode:
+
+| Expression                                                                                                            | In `api` mode it comes from                                                                           |
+| --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `entity_id`, `state`, `name`, `state_attributes`                                                                      | The entity's state                                                                                    |
+| `registry_entry.unique_id`, `registry_entry.options`, and so on                                                       | The entity registry. Also a dict, so `registry_entry["unique_id"]` works in `api` mode                |
+| `platform.platform_name`, `platform.domain`                                                                           | The entity registry. `platform` is also the plain string, so `platform == "mqtt"` works in `api` mode |
+| `unique_id`, `enabled`, `entity_category`, `has_entity_name`, `translation_key`                                       | The entity registry                                                                                   |
+| `device_class`, `unit_of_measurement`, `icon`, `entity_picture`, `supported_features`, `assumed_state`, `attribution` | The state's attributes                                                                                |
+| `available`                                                                                                           | False when the state is `unavailable`, or there is none                                               |
+
+```python
+{e.entity_id: e.registry_entry.unique_id for e in obj.find(platform="mqtt", object_type="entity") if e.available}
+```
+
+`domain`, `object_id`, `area_id` and `labels` are extras that a real `Entity` doesn't have. The spelling that works on both is `platform.domain`, `registry_entry.area_id` and `registry_entry.labels`.
+
+Some differences remain:
+
+- Values inside `registry_entry` are as the API sends them: `labels` is a list where the real one is a set, and `created_at` and `modified_at` are numbers where the real ones are datetimes
+- `state_attributes` holds everything the state publishes, including `device_class` and `unit_of_measurement`, which a real `Entity` keeps out of it
+- There is no `device_entry`, `device_info`, `extra_state_attributes` or `capability_attributes`, and no methods
+
+### Home Assistant API
+
+The [homeassistant-api](https://pypi.org/project/HomeAssistant-API/) project has native Python objects that wrap around the JSON results from Home Assistant WebSockets and REST API calls. These can be accessed via `hass_api`, and mixed with the results and calls of `obj`, and works identically in `live` and `api` mode.
+
+The API access is read/write, so can be used for anything that the user who issued the token can do.
+
+```python
+hass_api.trigger_service("switch", "turn_off", entity_id="switch.living_room_light")
+```
+
+An action can also be called straight from the object tree, which works the same in `live` mode:
+
+```python
+obj["/switch/action/turn_off"](target={"entity_id": "switch.living_room_light"})
+```
+
+Since everything is plain Python, these can be combined together in procedural or one-liner comprehension type code, and use other libraries you've imported.
+
+```python
+for e in obj.find_names(".*light.*", domain="switch"):
+    hass_api.trigger_service("switch", "turn_off", entity_id=e)
+```
+
+### Getting The Built-ins Back
+
+`obj` and `hass_api` are ordinary names, as are `show`, `help`, `MODE` and `SERVER`, so assigning to one replaces it for the rest of the session - `obj = 5`, or a `for obj in things:` loop. `rebind()` puts them all back, and runs the [plugins](https://homeassistant-repl.rhizomatics.org.uk/configuration/plugins/index.md) again.
+
+```python
+>>> obj = obj["sensor.sun_next_rising"]    # `obj` is now that one entity
+>>> rebind()                               # `obj` is the object tree again
+>>> rebind(plugins=False)                  # the same, without running the plugins
+```
+
+Nothing else in the session is touched: variables of your own stay as they are, apart from any a plugin assigns. It works the same way in `live` mode.
+
+# Examples
+
+These showcase simple examples of using basic Python object notation, along with comprenhensions, to get command line access to Home Assistant APIs and data.
+
+## API Mode
+
+Note
+
+These examples don't need anything installed on the Home Assistant server - all you need is the Long Lived Access Token.
+
+### Object Tree
+
+#### Inspect an entity
+
+```python
+obj["/mqtt/sensor/greenhouse_temperature"]  # by object tree path
+obj["sensor.greenhouse_temperature"]  # by HA entity_id
+```
+
+#### Find objects
+
+Get an iterable of entity objects by reg exp on object tree and do something with them
+
+```python
+[o.area_id for o in obj.find(".*greenhouse.*")]
+```
+
+Add a filter, and return a tuple of values, in this case listing all the entities that seem to be in the greenhouse that don't have the right area assigned
+
+```python
+[(o.entity_id, o.area_id) for o in obj.find(".*greenhouse.*") if o.area_id != "greenhouse"]
+```
+
+#### Find object names
+
+```python
+[n for n in obj.find_names(platform="mqtt" domain="binary_sensor") if 'detector' in n and 'test' not in n]
+```
+
+Also possible to use regular expressions to find things, which can be combined with the `platform` etc filters
+
+```python
+obj.find_names(".*(alarm|detector).*_test$")
+```
+
+### Entity and Entity Registry inspection
+
+Find me all the MQTT devices that are exposed to Alexa.
+
+Note
+
+`get("cloud.alexa",{})` used rather than `["cloud_alexa"]` since not all entities will have this structure.
+
+```python
+[
+    o.entity_id
+    for o in obj.find(platform="mqtt", object_type="entity")
+    if o.registry_entry.options.get("cloud.alexa", {}).get("should_expose", {})
+]
+```
+
+### `homeassistant-api` integration
+
+#### Traverse the objects
+
+```python
+hass_api.get_domain("switch").services.keys()
+```
+
+Tip
+
+More examples for `hass_api` at the [homeassistant-api](https://homeassistantapi.readthedocs.io/en/stable/usage.html#services) docs.
+
+## Live Mode
+
+Note
+
+These examples need the [Live Server](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/#install-local-home-assistant-with-the-live-server) Marketplace component installed on a Home Assistant server.
+
+### `hass` object
+
+#### Simple entity fetch
+
+```python
+hass.states.get("sun.sun")  # returns a `State` object
+hass.states.get("sun.sun").state  # returns sun position as string
+hass.states.get("sun.sun").attributes["next_dawn"]  # date time from attributes
+```
+
+#### Look inside an object
+
+`show()` gives the attributes and their values, where the object alone would print as its class name.
+
+```python
+show(hass.config)
+show(hass.states.get("sun.sun"))
+show(hass.config_entries.async_entries("mqtt")[0], private=True)
+```
+
+#### Get integration data
+
+Note that each integration can have wildly different data, and some like `mqtt` can be huge.
+
+```python
+hass.data["notify"].entities
+```
+
+#### Mapping of all notify entities by platform name
+
+```python
+{n.name: n.platform.platform_name for n in hass.data["notify"].entities}
+```
+
+### SQL
+
+#### Get a list of tables and their columns
+
+```python
+sql.tables
+```
+
+#### Quick analysis of tables
+
+```python
+sql("select count(*) from statistics").show()
+```
+
+#### Joins
+
+Get the event data when dumping events. The [`event_history` virtual table](https://homeassistant-repl.rhizomatics.org.uk/usage/sql/#virtual-tables) already has the textual event type, and is joined here like any table.
+
+```python
+sql("select * from event_history e inner join event_data d on d.data_id=e.data_id").show()
+```
+
+#### Long term statistics for an entity
+
+The [`statistics_history` virtual table](https://homeassistant-repl.rhizomatics.org.uk/usage/sql/#virtual-tables) has an hourly row for each statistic, kept after state history has been purged.
+
+```python
+sql("""
+    select start_ts, mean, min, max, state, sum
+    from statistics_history
+    where statistic_id = 'sensor.outside_temperature'
+    order by start_ts desc
+""").show()
+```
+
+#### State history for an entity
+
+- `states` has no entity id of its own, so this uses the [`state_history` virtual table](https://homeassistant-repl.rhizomatics.org.uk/usage/sql/#virtual-tables), which adds it
+- Times are seconds since the epoch, in the `_ts` columns, so the cutoff is worked out in Python. In the result they are [datetimes](https://homeassistant-repl.rhizomatics.org.uk/usage/sql/#column-values)
+
+```python
+import time
+
+since = time.time() - 24 * 3600
+sql(f"""
+    select state, last_updated_ts
+    from state_history
+    where entity_id = 'update.home_assistant_core_update' and last_updated_ts > {since}
+    order by last_updated_ts desc
+""").show()
+```
+
+#### Find the top talkers
+
+This uses a `HAVING` query to filter the aggregate values.
+
+It also writes out the join of `states` to `states_meta` that gets each state's entity id, to show what the [`state_history` virtual table](https://homeassistant-repl.rhizomatics.org.uk/usage/sql/#virtual-tables) stands for. The other examples here use a virtual table instead.
+
+```python
+sql("""
+    SELECT m.entity_id, COUNT(*) as "States"
+    FROM states s
+    INNER JOIN states_meta m ON m.metadata_id = s.metadata_id
+    GROUP BY m.entity_id
+    HAVING COUNT(*) > 100
+    ORDER BY COUNT(*) DESC
+""").show()
+```
+
+#### Distinct field analysis
+
+- `[0][0]` notation here means get me the value of the first column of the first row.
+- Dictionary comprehension to do all the analysis and build report in one line
+- `f` string to build a simple query
+- Could extend this to `legacy` columns by passing `legacy=true` on the `sql` and `sql.table` calls
+
+```python
+ { col:sql(f'select count(distinct {col}) from events')[0][0] for col
+in sql.table("events").column_names }
+{
+    'event_id': 173121,
+    'origin_idx': 2,
+    'time_fired_ts': 173112,
+    'data_id': 97248,
+    'context_id_bin': 161680,
+    'context_user_id_bin': 4,
+    'context_parent_id_bin': 1679,
+    'event_type_id': 42
+}
+```
+
+#### Domain / Cardinality analysis on states
+
+This is a handy way of checking the variability within column states - how many values, how many unique values and the max and minimum values (which could be numeric or string, the latter sorting alphanumerically).
+
+It also demonstrates column renaming for the result sets, and filtering the `state_history` virtual table with a where clause, with no join or table aliases needed. Note that the formatting and upper case here is purely for readability.
+
+```python
+sql("""
+    SELECT  entity_id,
+            COUNT(*) as States,
+            COUNT(distinct state) as "Distinct States",
+            MIN(state) as "Min State",
+            MAX(state) as "Max State"
+        FROM state_history
+        WHERE entity_id like 'sensor.%'
+        GROUP BY entity_id
+    """).show()
+```
+
+Tip
+
+For more advanced data analysis, use `polars` or `pandas` and turn the `sql` result into a dataframe using `to_polars()` or `to_pandas()`
+
+# Frequently Asked Questions
+
+## Why do I get `... not available: is the ha_repl_server integration installed ...`?
+
+- **Cause**: the Live Server isn't installed, or Home Assistant hasn't been restarted since it was downloaded, so its commands don't exist
+- **Resolution**: install it as described in [Server Installation](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/#marketplace-component), restart Home Assistant, and add the integration. `api` mode works without it
+
+## Why do I get `... failed: Home Assistant REPL integration is not loaded`?
+
+- **Cause**: the integration is installed, but its entry isn't loaded - disabled, failed to start, or reloading
+- **Resolution**: open **Settings → Devices & services → Home Assistant REPL**. Enable or reload the entry, and check the log for why it didn't start
+
+## Why do I get `... failed: Unauthorized`?
+
+- **Cause**: every command needs an administrator, and the token belongs to a user who isn't one
+- **Resolution**: use a long-lived access token created by an administrator
+
+## Why is `sql` missing, with a repair issue saying it couldn't be loaded?
+
+- **Cause**: the packages `sql` needs couldn't be installed or imported - see [If `sql` Can't Be Loaded](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/#if-sql-cant-be-loaded)
+- **Resolution**: if the cause has gone, such as no network while Home Assistant was starting, reload the integration. If `sql` can't run on this platform, switch it off under **Configure**, which also clears the repair issue
+
+## Why does the shell say completion inside Home Assistant needs a newer Live Server?
+
+- **Cause**: the shell is newer than the Live Server
+- **Resolution**: update the Live Server in Marketplace and restart Home Assistant, so the two are on the same version
+
+## Why does Home Assistant stop responding while code runs?
+
+- **Cause**: the code is blocking Home Assistant's event loop - see [Known Limitations](https://homeassistant-repl.rhizomatics.org.uk/help/troubleshooting/#known-limitations)
+- **Resolution**: if it doesn't finish, restart Home Assistant. Run blocking calls with `await hass.async_add_executor_job(...)` next time
+
+## Why have variables gone from a session?
+
+- **Cause**: the integration was reloaded - **Configure** was saved, or a time limit ran out - or Home Assistant restarted. The shell says which have gone when it reconnects after a restart
+- **Resolution**: run the statements that made them again, or put the ones you always want in a [plugin](https://homeassistant-repl.rhizomatics.org.uk/configuration/plugins/index.md)
+
+# Troubleshooting
+
+## Reporting a Problem with Server Integration
+
+Download the diagnostics from the entry's menu (⋮ > **Download diagnostics**) and attach them to an [issue](https://github.com/rhizomatics/homeassistant-repl/issues). Check the contents of the diagnostic bundle to make sure the integration has correctly removed or redacted any information that shouldn't be shared.
+
+## Using `ha-repl` for `ha-repl`
+
+Agents find `ha-repl` useful in diagnosing issues, even for `ha-repl` itself.
+
+## Known Limitations
+
+### Live Server
+
+What the Live Server doesn't do, by design:
+
+- **Code inside Home Assistant runs on its event loop.** Code that blocks it - `time.sleep()`, a blocking HTTP call - holds up all of Home Assistant while it runs, and can't be stopped by Ctrl-C or the Stop button. `await` asynchronous calls, and run blocking ones with `await hass.async_add_executor_job(...)`
+- **A session's variables inside Home Assistant last until the integration reloads or Home Assistant restarts.** Saving **Configure**, or a time limit running out, reloads it. Nothing is written to disk
+- **One statement at a time per session.** A second command waits for the first to finish; completion still answers meanwhile
+- **Only plain data crosses between the shell and Home Assistant** - strings, numbers, and lists and dicts of them. See [What Runs Where](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/#what-runs-where)
+- **The shell and the Live Server are released together.** Different versions may work with each other for point releases, but aren't tested that way
+- **`sql` needs a build of `nanoarrow` for the platform Home Assistant runs on.** Where there isn't one, `sql` is switched off and everything else works
+- **It isn't a debugger.** There are no breakpoints or stepping through code
 
 1. Safe-ish by default, full power for those who can handle it
 1. No pickling unless unavoidable
