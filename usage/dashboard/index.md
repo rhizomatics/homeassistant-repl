@@ -8,7 +8,7 @@ With the Live Server installed and set up:
 
 1. Go to **Settings → Dashboards** and choose **Add dashboard**
 1. Under **Community dashboards**, choose **Home Assistant REPL**
-1. Give it a title and icon, and choose **Create**
+1. Choose **Create**. The title *Home Assistant REPL* and a console icon are filled in, to change first if you like
 
 The integration adds the dashboard to that list itself: nothing else needs installing. Its cards are worked out each time it opens, from the Live Server's entities as Home Assistant has them, so entities that have been renamed still show, and any that have been disabled are left out. A badge for the Marketplace's update entity is shown when Home Assistant REPL was installed from the Marketplace.
 
