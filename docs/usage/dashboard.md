@@ -15,7 +15,7 @@ With the Live Server installed and set up:
 
 1. Go to **Settings → Dashboards** and choose **Add dashboard**
 2. Under **Community dashboards**, choose **Home Assistant REPL**
-3. Give it a title and icon, and choose **Create**
+3. Choose **Create**. The title *Home Assistant REPL* and a console icon are filled in, to change first if you like
 
 ![Home Assistant REPL under Community dashboards](../assets/screenshots/dashboard_add.png)
 
