@@ -7,6 +7,7 @@ views:
             heading_style: title
             heading: Usage - Past Week
           - type: statistics-graph
+            title: Commands
             entities:
               - sensor.home_assistant_repl_live_server_commands
             days_to_show: 7
@@ -15,14 +16,16 @@ views:
             stat_types:
               - change
           - type: statistics-graph
+            title: Data received
             entities:
-              - sensor.home_assistant_repl_live_server_data_sent
+              - sensor.home_assistant_repl_live_server_data_received
             days_to_show: 7
             period: day
             chart_type: bar
             stat_types:
               - change
           - type: statistics-graph
+            title: Data sent
             entities:
               - sensor.home_assistant_repl_live_server_data_sent
             days_to_show: 7
@@ -125,6 +128,7 @@ views:
     header:
       card:
         type: markdown
+        text_only: true
         content: >-
           <a href="https://homeassistant-repl.rhizomatics.org.uk"
           target="_blank">
@@ -132,13 +136,6 @@ views:
           </a> <span style="font-size: 2em; font-weight: bold; vertical-align:
           middle;">Monitor and control usage of the Live Server for the
           `ha-repl` developer shell.</span>
-        card_mod:
-          style: |
-            ha-card {
-              background: transparent;
-              box-shadow: none;
-              border: none;
-            }
         title: Home Assistant REPL
       layout: center
       badges_position: bottom

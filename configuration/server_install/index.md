@@ -43,7 +43,7 @@ The same two switches are also entities on the integration's device, **Expose ha
 
 ### Watching Who Uses It
 
-The integration's device has sensors on who is using it, to watch on a dashboard or to trigger an automation, such as a notification whenever someone connects:
+The integration's device has sensors on who is using it, to watch on a dashboard or to trigger an automation, such as a notification whenever someone connects. The integration comes with a [dashboard](https://homeassistant-repl.rhizomatics.org.uk/usage/dashboard/index.md) for them, added from Home Assistant's Community dashboards:
 
 | Entity                | What it shows                                                                                                                                                                                                                                   |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

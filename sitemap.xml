@@ -131,6 +131,11 @@
         <changefreq>daily</changefreq>
     </url>
     <url>
+        <loc>https://homeassistant-repl.rhizomatics.org.uk/usage/dashboard/</loc>
+        <lastmod>2026-12-08</lastmod>
+        <changefreq>daily</changefreq>
+    </url>
+    <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/usage/debug_console/</loc>
         <lastmod>2026-12-08</lastmod>
         <changefreq>daily</changefreq>
