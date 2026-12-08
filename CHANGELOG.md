@@ -4,6 +4,11 @@
     For live mode, generally the client and server component have to be on the same version. Different versions *might* work
     with each other for point releases
 
+# 1.3.1
+
+## ✨ Enhancements
+- **Dashboard**: picked from *Community dashboards*, it comes with its title, *Home Assistant REPL*, and a console icon filled in (Home Assistant 2026.12 on)
+
 # 1.3.0
 
 ## ✨ Enhancements

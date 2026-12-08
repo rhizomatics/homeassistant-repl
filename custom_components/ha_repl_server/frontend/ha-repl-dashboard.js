@@ -99,6 +99,12 @@ function notSetUp() {
 }
 
 class HaReplDashboardStrategy extends HTMLElement {
+  // Filled in for the new dashboard when it is picked from Community dashboards
+  // (a frontend from Home Assistant 2026.12 on asks for these; older ones don't)
+  static getCreateSuggestions() {
+    return { title: "Home Assistant REPL", icon: "mdi:console" };
+  }
+
   static async generate(config, hass) {
     const e = liveServerEntities(hass);
     const title = config.title || "Home Assistant REPL";
