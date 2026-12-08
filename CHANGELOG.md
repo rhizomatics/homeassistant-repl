@@ -4,6 +4,14 @@
     For live mode, generally the client and server component have to be on the same version. Different versions *might* work
     with each other for point releases
 
+# 1.3.0
+
+## ✨ Enhancements
+- **Dashboard for the Live Server**
+  - Listed under *Community dashboards* when adding a dashboard: usage over the past week, the *Stop running code* button, the *Expose hass* and *Expose sql* switches, and who is connected and what they last ran
+  - Built from the Live Server's entities each time it opens, so renamed entities still show
+  - Also as YAML to paste in. See [Dashboard](https://homeassistant-repl.rhizomatics.org.uk/usage/dashboard/)
+
 # 1.2.1
 
 ## ✨ Enhancements

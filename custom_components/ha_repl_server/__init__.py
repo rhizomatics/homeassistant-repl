@@ -10,8 +10,11 @@ from __future__ import annotations
 import logging
 from datetime import datetime
 from importlib import import_module
+from pathlib import Path
 from typing import Any
 
+from homeassistant.components.frontend import add_extra_js_url
+from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import SOURCE_IMPORT, ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, callback
@@ -21,6 +24,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.helpers.typing import ConfigType
+from homeassistant.loader import async_get_integration
 from homeassistant.requirements import RequirementsNotFound, async_process_requirements
 from homeassistant.util import dt as dt_util
 
@@ -44,6 +48,11 @@ SQL_DOCS = "https://homeassistant-repl.rhizomatics.org.uk/configuration/server_i
 
 CONFIG_SCHEMA = cv.empty_config_schema(DOMAIN)
 
+# The dashboard strategy (frontend/ha-repl-dashboard.js), listed under
+# Community dashboards when adding a dashboard.
+DASHBOARD_JS = Path(__file__).parent / "frontend" / "ha-repl-dashboard.js"
+DASHBOARD_URL = f"/{DOMAIN}/ha-repl-dashboard.js"
+
 # The Stop button (button.py), who is using it (sensor.py, binary_sensor.py)
 # and what live sessions are given (switch.py).
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.BUTTON, Platform.SENSOR, Platform.SWITCH]
@@ -53,9 +62,25 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     # Commands stay registered for the life of the process (HA has no unregister);
     # they report an error while no config entry is loaded.
     websocket_api.async_register(hass)
+    await _async_register_dashboard(hass)
     if DOMAIN in config:
         hass.async_create_task(hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_IMPORT}, data={}))
     return True
+
+
+async def _async_register_dashboard(hass: HomeAssistant) -> None:
+    """Serve the dashboard strategy and load it into every frontend, once
+    for the life of the process, like the commands (a route can't be
+    removed). The frontend is an after_dependency, not a dependency: without
+    it there is nothing to show a dashboard in."""
+    if "frontend" not in hass.config.components:
+        return
+    await hass.http.async_register_static_paths([
+        StaticPathConfig(DASHBOARD_URL, str(DASHBOARD_JS), cache_headers=True)
+    ])
+    # The version in the URL makes a browser fetch it again after an upgrade.
+    integration = await async_get_integration(hass, DOMAIN)
+    add_extra_js_url(hass, f"{DASHBOARD_URL}?v={integration.version}")
 
 
 def _switch_off(hass: HomeAssistant, entry: ConfigEntry, names: list[str]) -> None:

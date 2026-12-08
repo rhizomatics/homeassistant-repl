@@ -1,6 +1,9 @@
 {
   "domain": "ha_repl_server",
   "name": "Home Assistant REPL Live Server",
+  "after_dependencies": [
+    "frontend"
+  ],
   "categories": [
     "computers_network.cloud_developer_tools"
   ],
@@ -9,8 +12,9 @@
   ],
   "config_flow": true,
   "dependencies": [
-    "websocket_api",
-    "recorder"
+    "http",
+    "recorder",
+    "websocket_api"
   ],
   "documentation": "https://homeassistant-repl.rhizomatics.org.uk",
   "integration_type": "service",

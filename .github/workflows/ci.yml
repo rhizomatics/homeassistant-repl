@@ -10,6 +10,10 @@ on:
     branches: [ "main" ]
   # release.yml runs this on the tag before building
   workflow_call:
+  schedule:
+    # weekly, so a change in what Marketplace or Home Assistant ask of an integration is found out here first
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
 
 # Nothing by default; each job grants only what it needs (OpenSSF Scorecard Token-Permissions).
 permissions: {}
@@ -21,6 +25,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  hacs:
+    # HACS can't load a pull request's merge ref ("Not Found"), so it validates main, tags and the schedule only (rhizomatics/hq#30)
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # nothing ignored, the brand check being met by the brand directory of the integration
+      - name: Marketplace validation
+        uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa
+        with:
+          category: integration
+
+  hassfest:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Hassfest validation
+        uses: home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235
+
   typecheck:
     runs-on: ubuntu-latest
     permissions:
@@ -131,7 +162,7 @@ jobs:
   # editing the required status checks.
   ci-ok:
     if: always()
-    needs: [typecheck, build, test-ha]
+    needs: [hacs, hassfest, typecheck, build, test-ha]
     runs-on: ubuntu-latest
     permissions: {}
     steps:
@@ -140,4 +171,5 @@ jobs:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
           echo "Results: $RESULTS"
-          for r in $RESULTS; do [[ $r == success ]] || exit 1; done
+          # skipped: hacs, on a pull request
+          for r in $RESULTS; do [[ $r == success || $r == skipped ]] || exit 1; done
