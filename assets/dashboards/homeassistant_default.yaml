@@ -1,0 +1,138 @@
+views:
+  - type: sections
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading_style: title
+            heading: Usage - Past Week
+          - type: statistics-graph
+            entities:
+              - sensor.home_assistant_repl_live_server_commands
+            days_to_show: 7
+            period: day
+            chart_type: bar
+            stat_types:
+              - change
+          - type: statistics-graph
+            entities:
+              - sensor.home_assistant_repl_live_server_data_sent
+            days_to_show: 7
+            period: day
+            chart_type: bar
+            stat_types:
+              - change
+          - type: statistics-graph
+            entities:
+              - sensor.home_assistant_repl_live_server_data_sent
+            days_to_show: 7
+            period: day
+            chart_type: bar
+            stat_types:
+              - change
+      - type: grid
+        cards:
+          - type: heading
+            heading: Controls
+            heading_style: title
+          - type: tile
+            entity: button.home_assistant_repl_live_server_stop_running_code
+            name:
+              type: entity
+            show_entity_picture: true
+            hide_state: true
+            vertical: false
+            features:
+              - type: button
+            features_position: bottom
+          - type: tile
+            entity: switch.home_assistant_repl_live_server_expose_hass
+            name:
+              type: entity
+            vertical: false
+            features:
+              - type: toggle
+            features_position: bottom
+          - type: tile
+            entity: switch.home_assistant_repl_live_server_expose_sql
+            name:
+              type: entity
+            vertical: false
+            features:
+              - type: toggle
+            features_position: bottom
+      - type: grid
+        cards:
+          - type: heading
+            heading: Sessions
+            heading_style: title
+          - type: alert
+            entity: binary_sensor.home_assistant_repl_live_server_running_code
+            name:
+              type: entity
+            vertical: false
+          - type: tile
+            entity: sensor.home_assistant_repl_live_server_sessions
+            name:
+              type: entity
+            vertical: false
+            features_position: bottom
+          - type: tile
+            entity: sensor.home_assistant_repl_live_server_connected_since
+            name:
+              type: entity
+            vertical: false
+            features_position: bottom
+          - type: tile
+            entity: sensor.home_assistant_repl_live_server_last_command
+            name:
+              type: entity
+            vertical: false
+            features_position: bottom
+          - type: tile
+            entity: sensor.home_assistant_repl_live_server_last_command
+            name:
+              type: entity
+            state_content:
+              - command_type
+              - user
+              - session
+            vertical: false
+            features_position: bottom
+            grid_options:
+              rows: 1
+              columns: 12
+    badges:
+      - type: entity
+        entity: update.home_assistant_shell_update
+        show_name: true
+      - type: entity
+        entity: sensor.home_assistant_repl_live_server_connected_clients
+      - type: entity
+        show_name: true
+        show_state: true
+        show_icon: true
+        entity: sensor.home_assistant_repl_live_server_last_disconnected
+        name:
+          type: entity
+      - type: shortcut
+        text: Help
+        icon: mdi:help-box
+        tap_action:
+          action: url
+          name: Help
+          url_path: https://homeassistant-repl.rhizomatics.org.uk/help/
+    header:
+      card:
+        type: markdown
+        content: >-
+          Monitor and control usage of the Live Server for the `ha-repl`
+          developer shell.
+        title: Home Assistant REPL
+      layout: responsive
+      badges_position: bottom
+      badges_wrap: wrap
+    title: REPL Control
+    icon: mdi:console
+    cards: []
+    show_icon_and_title: true
