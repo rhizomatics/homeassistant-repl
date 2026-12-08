@@ -122,6 +122,7 @@ plugins:
         Reference:
           - usage/modes/live_mode.md: Installing the server component, the live shell, and which statements run locally or inside Home Assistant
           - usage/obj_tree.md: The `obj` object tree - path and entity id lookup, `find()` filters and `show()`
+          - usage/dashboard.md: The Live Server's dashboard - adding it from Home Assistant's Community dashboards, taking control to change it, and the same dashboard as YAML
           - usage/sql.md: The `sql` object for querying the Recorder database, and its result and table objects
           - usage/debug_console.md: How `ha-repl` compares with Home Assistant 2026.11's own browser Debug console, which suits what, and using `obj`, the registries, help and source links inside it
           - configuration/client_configuration.md: The client's `config.toml` - named servers, tokens from the environment or a command, which server is used, a repo's `.ha-repl` layered over home, and `ha-repl trust`
@@ -162,5 +163,7 @@ markdown_extensions:
   - toc:
       permalink: true
   - sane_lists
-  #- pymdownx.snippets:
-  #    check_paths: true
+  # the dashboard page's YAML, from the file it is also downloaded as
+  - pymdownx.snippets:
+      base_path: [docs/assets/dashboards]
+      check_paths: true

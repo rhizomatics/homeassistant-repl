@@ -170,3 +170,38 @@ async def test_unload_stops_nothing_if_its_platforms_wont_unload(
     await hass.async_block_till_done()
     with patch.object(hass.config_entries, "async_unload_platforms", return_value=False):
         assert not await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_dashboard_is_served_and_loaded_with_the_frontend(
+    recorder_mock, hass: HomeAssistant, enable_custom_integrations: None
+) -> None:
+    """With the frontend loaded, the dashboard strategy is served and added to
+    the modules every frontend loads, its URL carrying the version."""
+    from homeassistant.components.http import HomeAssistantHTTP
+    from homeassistant.setup import async_setup_component
+
+    from custom_components.ha_repl_server import DASHBOARD_JS, DASHBOARD_URL
+
+    hass.config.components.add("frontend")
+    with (
+        # websocket_api sets up http, which sets hass.http
+        patch.object(HomeAssistantHTTP, "async_register_static_paths") as register,
+        patch("custom_components.ha_repl_server.add_extra_js_url") as add_extra_js_url,
+    ):
+        assert await async_setup_component(hass, DOMAIN, {})
+    (paths,) = register.call_args.args
+    assert [(p.url_path, p.path) for p in paths] == [(DASHBOARD_URL, str(DASHBOARD_JS))]
+    assert DASHBOARD_JS.is_file()
+    (url,) = add_extra_js_url.call_args.args[1:]
+    assert url.startswith(f"{DASHBOARD_URL}?v=")
+
+
+async def test_no_dashboard_without_the_frontend(
+    recorder_mock, hass: HomeAssistant, enable_custom_integrations: None
+) -> None:
+    from homeassistant.setup import async_setup_component
+
+    assert "frontend" not in hass.config.components
+    with patch("custom_components.ha_repl_server.add_extra_js_url") as add_extra_js_url:
+        assert await async_setup_component(hass, DOMAIN, {})
+    add_extra_js_url.assert_not_called()
