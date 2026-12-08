@@ -126,12 +126,23 @@ views:
       card:
         type: markdown
         content: >-
-          Monitor and control usage of the Live Server for the `ha-repl`
-          developer shell.
+          <a href="https://homeassistant-repl.rhizomatics.org.uk"
+          target="_blank">
+            <img src="https://homeassistant-repl.rhizomatics.org.uk/assets/icon.png" width="96" height="96" style="object-fit: contain; vertical-align: middle; margin-right: 10px;"/>
+          </a> <span style="font-size: 2em; font-weight: bold; vertical-align:
+          middle;">Monitor and control usage of the Live Server for the
+          `ha-repl` developer shell.</span>
+        card_mod:
+          style: |
+            ha-card {
+              background: transparent;
+              box-shadow: none;
+              border: none;
+            }
         title: Home Assistant REPL
-      layout: responsive
+      layout: center
       badges_position: bottom
-      badges_wrap: wrap
+      badges_wrap: scroll
     title: REPL Control
     icon: mdi:console
     cards: []
