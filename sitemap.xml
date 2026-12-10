@@ -2,177 +2,177 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/changelog/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/examples/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/quick_start/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/configuration/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/configuration/alternative_integration/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/configuration/client_configuration/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/configuration/fnox/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/configuration/plugins/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/developer/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/developer/design_principles/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/developer/policies/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/developer/rfcs/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/developer/rfcs/0001-persistent-config/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/developer/rfcs/0002-auto-completed/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/developer/rfcs/0003-event-assistance/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/events/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/help/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/help/ai_help/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/help/faqs/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/help/privacy/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/help/roadmap/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/help/troubleshooting/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/usage/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/usage/agents/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/usage/dashboard/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/usage/debug_console/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/usage/obj_tree/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/usage/sql/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/usage/modes/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/usage/modes/api_mode/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
     <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/developer/coverage/</loc>
-        <lastmod>2026-12-08</lastmod>
+        <lastmod>2026-12-10</lastmod>
         <changefreq>daily</changefreq>
     </url>
 </urlset>
