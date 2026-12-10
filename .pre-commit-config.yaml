@@ -53,35 +53,18 @@ repos:
     hooks:
       - id: codespell
 
-  - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: 'v2.4.1'
+  - repo: local
     hooks:
+      # the project's own environment, so mypy sees the Home Assistant and test packages in uv.lock
+      # (and the docs group, for docs_hooks/)
       - id: mypy
-        args:
-          - --pretty
-          - --explicit-package-bases
-          - --show-error-codes
-          - --show-error-context
-          - --follow-untyped-imports
+        name: mypy
+        entry: uv run --frozen --group docs mypy --pretty --explicit-package-bases --show-error-codes --show-error-context --follow-untyped-imports
+        language: system
+        types_or: [python, pyi]
+        require_serial: true
         exclude: docgen/.*\.py
-        additional_dependencies:
-          - homeassistant-stubs
-          - pytest
-          - rich
-          - nanoarrow
-          - sqlparse
-          - types-PyYAML
-          - prompt_toolkit
-          - jedi
-          - niquests[ws]
-          - homeassistant_api
-          - properdocs
-          - types-PyYAML
-          - types-Pygments
-          - pytest_unordered
-          - pytest_mock
-          - pytest-homeassistant-custom-component
- 
+
   - repo: https://github.com/PyCQA/bandit
     rev: '1.9.4'
     hooks:
@@ -104,7 +87,7 @@ repos:
         # uv-lock above: `uv check` locks the project first, and would
         # otherwise write its settings into uv.lock. Keep --ty-version in
         # step with rev.
-        entry: env XDG_CONFIG_HOME=/dev/null uv check --quiet --preview-features=check-command --ty-version=0.0.101
+        entry: env XDG_CONFIG_HOME=/dev/null uv check --quiet --preview-features=check-command --ty-version=0.0.115
   - repo: https://github.com/sirosen/texthooks
     rev: 1.0.0
     hooks:

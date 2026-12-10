@@ -4,8 +4,12 @@ installed: pytest-homeassistant (`pytest_homeassistant`), published by Home Assi
 Home Assistant has the first, importing from `pytest_homeassistant` directly (same model as
 supernotify, hq-private#85)."""
 
-try:
-    from pytest_homeassistant.common import (  # type: ignore[import-not-found,unused-ignore]
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    # One declaration for type checkers, from the locked package: the fallback below would
+    # otherwise redefine every name (as in autoarm's tests/ha_testing.py)
+    from pytest_homeassistant.common import (
         MockConfigEntry,
         MockEntity,
         MockUser,
@@ -13,21 +17,28 @@ try:
         mock_restore_cache_with_extra_data,
         setup_test_component_platform,
     )
-    from pytest_homeassistant.components.recorder.common import (  # type: ignore[import-not-found,unused-ignore]
-        async_wait_recording_done,
-    )
-except ImportError:
-    from pytest_homeassistant_custom_component.common import (  # type: ignore[import-untyped,unused-ignore]
-        MockConfigEntry,
-        MockEntity,
-        MockUser,
-        async_fire_time_changed,
-        mock_restore_cache_with_extra_data,
-        setup_test_component_platform,
-    )
-    from pytest_homeassistant_custom_component.components.recorder.common import (  # type: ignore[import-untyped,unused-ignore]
-        async_wait_recording_done,
-    )
+    from pytest_homeassistant.components.recorder.common import async_wait_recording_done
+else:
+    try:
+        from pytest_homeassistant.common import (
+            MockConfigEntry,
+            MockEntity,
+            MockUser,
+            async_fire_time_changed,
+            mock_restore_cache_with_extra_data,
+            setup_test_component_platform,
+        )
+        from pytest_homeassistant.components.recorder.common import async_wait_recording_done
+    except ImportError:
+        from pytest_homeassistant_custom_component.common import (
+            MockConfigEntry,
+            MockEntity,
+            MockUser,
+            async_fire_time_changed,
+            mock_restore_cache_with_extra_data,
+            setup_test_component_platform,
+        )
+        from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
 
 __all__ = [
     "MockConfigEntry",
