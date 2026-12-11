@@ -312,7 +312,7 @@ def _encode(value: Any, budget: list[int], ancestors: set[int]) -> Any:
         return value.tree
     if value is None or kind is bool or kind is str:
         return value
-    # Home Assistant's websocket layer serialises with orjson, which has no
+    # Home Assistant's websocket layer serialises with meteorjson, which has no
     # integers beyond 64 bits and turns nan/inf into null.
     if kind is int and -(2**63) <= value < 2**63:
         return value
