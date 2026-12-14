@@ -15,6 +15,6 @@ description: Guiding principles for the design and implementation of Home Assist
    - In commercial environments, cloning - ideally CoW or zero-copy style - of
    production environments to development ones is a common way to get realistic
    or even repro environments accessible safely.
-5. What it isn't and won't attempt to convergeon:
+5. What it isn't and won't attempt to converge on:
 - Python debugger, though it may complement one
 - pyscript - it focuses on actual python even at expense of general usability or home assistance access, no script execution support outside of the repl
