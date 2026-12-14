@@ -22,7 +22,7 @@ Install via Marketplace (in the *Tools* page):
 
 ### If `sql` Can't Be Loaded
 
-`sql` needs two Python packages beyond Home Assistant itself, `nanoarrow` and `sqlparse`. They're installed when the integration starts rather than as its listed requirements, so if they can't be - no build of `nanoarrow` for the platform Home Assistant runs on, say - only `sql` is switched off. `hass`, `obj` and everything else still work, the log says why `sql` isn't there, and so does the shell when it starts.
+`sql` needs two Python packages beyond Home Assistant itself, `nanoarrow` and `sqlparse`, which are among the integration's listed requirements, so Home Assistant installs them with it. Should `nanoarrow` still fail to load - its native library broken, say - only `sql` is switched off. `hass`, `obj` and everything else still work, a repair issue and the log say why `sql` isn't there, and so does the shell when it starts.
 
 ### Limiting What Is Exposed
 
@@ -49,19 +49,21 @@ The integration's device has sensors on who is using it, to watch on a dashboard
 
 | Entity | What it shows |
 | --- | --- |
-| **Connected clients** | How many shells, `ha-repl exec` calls and editors are connected now. `users` lists who, and `clients` gives each one's user, address, when it connected, how many commands it has run and in which sessions, and its `bytes_in` and `bytes_out` |
+| **Connected clients** | How many shells, `ha-repl exec` calls and editors are connected now |
 | **Connected since** | When the client connected longest is connected since, or unknown with none |
-| **Last disconnected** | When a client last disconnected, with its `user` |
-| **Last command** | When code, a query, a stop or a reset last came, with the `user`, the `command_type` (`exec`, `sql`, `cancel`, `reset` or `stop`) and the `session` |
+| **Last disconnected** | When a client last disconnected |
+| **Last command** | When code, a query, a stop or a reset last came, with the `command_type` (`exec`, `sql`, `cancel`, `reset` or `stop`) and the `session` |
 | **Commands** | How many commands have come since Home Assistant started, from every client |
 | **Data received** | How much has come from clients since Home Assistant started, in KiB unless changed: every message, completions included |
 | **Data sent** | How much has gone back to clients since Home Assistant started |
 | **Running code** | On while code is running in any session - what **Stop running code** would stop - with the `sessions` running it |
 | **Sessions** | How many named sessions Home Assistant holds, with their `names` |
 
+Who - each client's user and address, when it connected, how many commands it has run and in which sessions, and its data in and out, and who last sent a command and last disconnected - isn't in these entities' attributes, since every Home Assistant user can read those, admin or not. Admins see it on the dashboard's **Who is connected** card, which asks the server for it with the admin-only `ha_repl_server/clients` websocket command. The log has it too.
+
 A client is counted from its first command until its connection closes. Completing as you type counts as connecting, but isn't a command. **Last command** and **Last disconnected** carry on through a restart. **Commands**, **Data received** and **Data sent** start again from nothing at a restart, but not at a reload, such as saving **Configure**; Home Assistant keeps their long-term statistics across restarts.
 
-Data sent is exact. Data received is close, a little over what came, as the server counts each message encoded again with its defaults filled in, rather than as it arrived. A change in data alone shows in these sensors and in `clients` at most every 10 seconds, so a burst of completions as you type doesn't write a state for each; a command, a connection or a disconnection shows at once.
+Data sent is exact. Data received is close, a little over what came, as the server counts each message encoded again with its defaults filled in, rather than as it arrived. A change in data alone shows in these sensors and on the **Who is connected** card at most every 10 seconds, so a burst of completions as you type doesn't write a state for each; a command, a connection or a disconnection shows at once.
 
 ### Stopping Code and the Log
 
@@ -85,6 +87,6 @@ The commands have that logger of their own, so this shows them without the rest 
 2. In **Settings → Devices & services → Home Assistant REPL**, open the three-dot menu and choose **Delete**. Any live sessions end, and the Stop button and the integration's device go with it
 3. In Marketplace, open *Home Assistant REPL* and choose **Remove**, then restart Home Assistant
 
-`nanoarrow` and `sqlparse`, installed for `sql`, stay in Home Assistant's Python environment until it is next rebuilt (as on an upgrade). Nothing uses them.
+`nanoarrow`, `pygments` and `sqlparse`, installed with the integration, stay in Home Assistant's Python environment until it is next rebuilt (as on an upgrade). Nothing uses them.
 
 See the [Known Limitations](../help/troubleshooting.md#known-limitations) for what the server can't do.

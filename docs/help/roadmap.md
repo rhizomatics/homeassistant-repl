@@ -14,9 +14,9 @@ Project aims are:
 
 This is primarily for developers of custom components, and their agents, though may be of interest for other folk tinkering with Home Assistant. It is a potentially sharp tool, so NOT appropriate for general Home Assistant users.
 
-## Back End
+## Back End [DONE]
 
-A Marketplace component that taps into the Home Assistant and acts as a session server over web sockets.
+A Marketplace component that taps into the Home Assistant and acts as a session server over web sockets: the Live Server, `ha_repl_server`.
 
 ## Object Browser
 
@@ -54,7 +54,7 @@ Physical
 
 ## REPL
 
-The REPL shell is a full Python REPL shell, (implemented as a VSCode NotebookController?), with multi-line editing, history etc, living inside an asyncio loop that exposes the live Home Assistant instance as
+The REPL shell is a full Python REPL shell, with multi-line editing, history etc, living inside an asyncio loop that exposes the live Home Assistant instance as
 
 * `hass` - the `HomeAssistant` class at the root of the Python API
 * `obj[]` - the object tree exposed as a dictionary object
@@ -85,13 +85,14 @@ This switch controls trade-off between shell convenience and ability to trial wo
 
 ### Enhancements
 - Drop down button to switch context between different Home Assistant instances
-  - Defined in the `ha-repl/config.toml`
+  - Defined in the `ha-repl/config.toml` [DONE, as named servers picked with `--server NAME`; no drop down]
 - Read-only Mode
   - Control to switch it off in the toolbar of the REPL. 
   - Caveat about side-effects of supposedly read-only calls and difficulty of knowing what's really read-only. Possibly blanket ban on calling actions.
 - Click thru from stacktrace to hass code
-- Intellisense, e.g. pop up attribute suggestions when pressing `.`
+- Intellisense, e.g. pop up attribute suggestions when pressing `.` [DONE]
 - Auto clone the source of current HA instance and keep tag aligned with release
+  - [PARTLY DONE: `thing??` links to its source on GitHub at the version running, without a clone]
   - On demand also for custom components, both this and core can be disabled for space constrained devices, with `inspect.getsource` as backup
 
 ## Improvements
@@ -104,9 +105,14 @@ This switch controls trade-off between shell convenience and ability to trial wo
     - Move it to a separate HTTP endpoint in the server component that streams raw Arrow record batches as binary, built chunk by chunk from the database cursor, so server memory stays at one chunk and nothing is base64 encoded
     - Registered as a Home Assistant HTTP view, it keeps what the websocket gave: same port, and Home Assistant's own token authentication
     - Client reads the batches as they arrive and hands them to polars without copying, opening the way to lazy or paged results
+    - Building the Arrow data and its base64 text now runs in an executor job rather than on Home Assistant's event loop [DONE]
 - Remove `rich` from the server side [DONE]
     - Tracebacks from inside Home Assistant are rendered there as rich text and shipped as a string; send the raw traceback data and render on the client instead ([debuglater](https://github.com/ploomber/debuglater) may be an option for serializing it)
     - Same for values and `help()` output, so `ha-repl --json exec` gets clean data from both sides
+- Ready for the Marketplace's default repository [DONE, in review]
+    - `nanoarrow` and `sqlparse` declared as manifest requirements, not installed at runtime
+    - Who is connected - user names, addresses, sessions - taken out of entity attributes, which every user can read, and served to admins only by the `ha_repl_server/clients` websocket command, shown on the dashboard's **Who is connected** card
+    - README links point at the documentation site, and the README says how to install and configure the Live Server
 
 ## Other Ideas
 - Work inside iPython [DONE]
@@ -124,8 +130,8 @@ This switch controls trade-off between shell convenience and ability to trial wo
   - `rich` formatting [DONE]
   - [iPython features](https://ipython.org/features/)
     - magic commands
-    - object introspection -`?` for help, `??` for source code
-  - bottom toolbar (prompt-toolkit supports)
+    - object introspection -`?` for help, `??` for source code [DONE]
+  - bottom toolbar (prompt-toolkit supports) [DONE]
 - User plugins/extensions [DONE]
   - python scripts in a directory
   - functions
@@ -135,22 +141,20 @@ This switch controls trade-off between shell convenience and ability to trial wo
   - Also hass.data which is the usual place to hide useful things
 - Notebook support, e.g. Marimo [DONE]
 - safe(r) mode - remove things like stop
+  - [PARTLY DONE: **Expose hass** and **Expose sql** switches, with time limits; only an admin can switch one on]
 - Event subscription and visualization
-- Auto-complete support
-  - `jedi`? an LSP?
+- Auto-complete support [DONE]
+  - `jedi`? an LSP? [`jedi`, plus a walk of the live object tree]
   - will require to augment rather than replace auto-complete for core python
 - Everything runs in the async loop, non async code wrapped as async in HA compatible way. Warn about blocking calls in non-strict
-- Persisting context across invocations
+- Persisting context across invocations [DONE: a named session inside Home Assistant keeps its variables until reset or restart]
 - Appdaemon support
-- Multiple sessions with a session switcher and optional names
+- Multiple sessions with a session switcher and optional names [DONE as `-s NAME`; no switcher]
 - Ability to reload custom component classes within the shell `reload(x)` for fast feedback debug/development
   - `jurigged`
 - Redirect log statements captured 
 - Tight authN / authZ / encryption
-
-## Limitations
-- NOT a debugger, but may do more to complement one
-- NOT pyscript, focuses on actual python even at expense of general usability or home assistance access, no script execution support outside of the repl
+  - [PARTLY DONE: every command admin only, over Home Assistant's own websocket and tokens]
 
 ## MVP [DONE]
 
@@ -169,9 +173,3 @@ This switch controls trade-off between shell convenience and ability to trial wo
   - admin-only websocket
   - clean up sessions after x hours
 
-## Development
-
-Layout:
-- `custom_components/ha_repl_server/`: the Marketplace integration (named `ha_repl_server` to distinguish it from the CLI below). `session.py` is the execution engine (no HA imports); `websocket_api.py` exposes the admin-only `ha_repl_server/exec`, `ha_repl_server/reset` and `ha_repl_server/sessions` commands.
-- `src/homeassistant_repl/`: the `ha-repl` CLI (`exec`, interactive REPL, `reset`, `sessions`).
-- `dev/`: a throwaway HA config with `demo:` entities, plus run and bootstrap scripts.

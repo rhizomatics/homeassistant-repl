@@ -43,9 +43,9 @@ rules:
   dependency-transparency:
     status: done
     comment: |
-      Manifest requirement pygments, and SQL_REQUIREMENTS (nanoarrow, sqlparse) installed at setup
-      through async_process_requirements so a missing wheel only switches sql off. All are on PyPI
-      under OSI licences, with public source and CI-built releases.
+      Manifest requirements nanoarrow, pygments and sqlparse, nothing installed at runtime. All are
+      on PyPI under OSI licences, with public source and CI-built releases; nanoarrow has wheels for
+      every platform Home Assistant supports (musllinux and manylinux, amd64 and aarch64).
   docs-actions:
     status: exempt
     comment: No service actions.
@@ -225,5 +225,4 @@ rules:
     comment: |
       Everything mypy --strict checks is on for custom_components.ha_repl_server in pyproject.toml,
       so the pre-commit hook enforces it. Of the libraries, sqlparse ships py.typed and pygments
-      (the one manifest requirement) has types-Pygments. nanoarrow has neither; it is installed
-      at runtime for sql only, not a manifest requirement, and its untyped calls are excluded.
+      has types-Pygments. nanoarrow has neither, and its untyped calls are excluded.

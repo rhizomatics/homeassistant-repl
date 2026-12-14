@@ -1,6 +1,6 @@
 """Websocket commands: ha_repl_server/exec, ha_repl_server/cancel,
 ha_repl_server/complete, ha_repl_server/reset, ha_repl_server/sessions, ha_repl_server/info,
-ha_repl_server/sql and ha_repl_server/sql_tables (all admin only).
+ha_repl_server/clients, ha_repl_server/sql and ha_repl_server/sql_tables (all admin only).
 
 Every command that runs or stops something - exec, cancel, reset and sql - is
 logged with the user who sent it, and how it went with its timing, on its own
@@ -9,13 +9,13 @@ unless changed, and higher when something went wrong (see activity.py).
 complete runs nothing, so is logged at DEBUG only. Each command also tells
 activity.py which connection it came on and how many bytes came and went,
 for the integration's sensors: so every reply goes through _send_result or
-_send_error, never the connection's own.
+_send_error, never the connection's own. The exception is clients, which a
+dashboard sends rather than a shell, and so isn't counted.
 """
 
 from __future__ import annotations
 
 import asyncio
-import base64
 import contextlib
 import logging
 import time
@@ -53,6 +53,7 @@ COMMANDS = frozenset({
     "reset",
     "sessions",
     "info",
+    "clients",
     "sql",
     "sql_tables",
 })
@@ -66,6 +67,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_reset)
     websocket_api.async_register_command(hass, ws_sessions)
     websocket_api.async_register_command(hass, ws_info)
+    websocket_api.async_register_command(hass, ws_clients)
     websocket_api.async_register_command(hass, ws_sql)
     websocket_api.async_register_command(hass, ws_sql_tables)
 
@@ -313,6 +315,21 @@ async def ws_info(hass: HomeAssistant, connection: websocket_api.ActiveConnectio
     _send_result(hass, connection, msg["id"], {"version": integration.version, "commands": sorted(COMMANDS)})
 
 
+@websocket_api.require_admin
+@websocket_api.websocket_command(cast(Any, {vol.Required("type"): "ha_repl_server/clients"}))
+@callback
+def ws_clients(hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]) -> None:
+    """Who is connected - user, address, when, commands and sessions - and
+    who last left and last sent a command: what the sensors count, with
+    the names and addresses they leave out, as their attributes are for
+    every user to read. Not counted as activity itself, so a dashboard
+    showing it isn't listed among the clients it shows."""
+    if not hass.config_entries.async_loaded_entries(DOMAIN):
+        connection.send_error(msg["id"], "not_loaded", "Home Assistant REPL integration is not loaded")
+        return
+    connection.send_result(msg["id"], activity(hass).describe())
+
+
 def _sql_manager(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> SessionManager | None:
@@ -380,7 +397,7 @@ async def ws_sql(hass: HomeAssistant, connection: websocket_api.ActiveConnection
         connection,
         msg["id"],
         {
-            "arrow": base64.b64encode(result.data).decode("ascii"),
+            "arrow": result.encoded,
             "truncated": result.truncated,
         },
     )

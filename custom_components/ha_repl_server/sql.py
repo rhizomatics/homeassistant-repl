@@ -33,6 +33,7 @@ own database and the database still does all the work of the query.
 
 from __future__ import annotations
 
+import base64
 import functools
 import inspect
 import io
@@ -388,14 +389,31 @@ def _fetch_rows(hass: HomeAssistant, query: str, max_rows: int | None) -> tuple[
 @dataclass(frozen=True)
 class ArrowResult:
     """One query's rows, already serialized: `data` is a single Arrow IPC
-    stream holding one struct-typed batch, one named field per column.
-    `truncated` isn't part of the Arrow data (it describes the query, not
-    the rows), so it travels alongside.
+    stream holding one struct-typed batch, one named field per column, and
+    `encoded` the same in base64, as the websocket API sends it. `truncated`
+    isn't part of the Arrow data (it describes the query, not the rows), so
+    it travels alongside.
     """
 
     data: bytes
+    encoded: str
     rowcount: int
     truncated: bool
+
+
+def _to_arrow(columns: list[str], rows: list[tuple[Any, ...]], truncated: bool, raw: bool) -> ArrowResult:
+    """The fetched rows as Arrow IPC bytes, and those in base64. In an
+    executor job: it touches every value fetched, which for a large result
+    would hold up all of Home Assistant on the event loop."""
+    column_values = list(zip(*rows, strict=True)) if rows else [() for _ in columns]
+    arrays = {name: _build_column(name, list(values), raw) for name, values in zip(columns, column_values, strict=True)}
+    schema = na.struct({name: arr.schema for name, arr in arrays.items()})
+    batch = na.c_array_from_buffers(schema, length=len(rows), buffers=[], children=list(arrays.values()))
+    buf = io.BytesIO()
+    with StreamWriter.from_writable(buf) as writer:
+        writer.write_stream(batch)
+    data = buf.getvalue()
+    return ArrowResult(data, base64.b64encode(data).decode("ascii"), len(rows), truncated)
 
 
 async def sql(
@@ -433,14 +451,9 @@ async def sql(
     columns, rows, truncated = await instance.async_add_executor_job(
         _fetch_rows, hass, _add_virtual_tables(query, instance.dialect_name), max_rows
     )
-    column_values = list(zip(*rows, strict=True)) if rows else [() for _ in columns]
-    arrays = {name: _build_column(name, list(values), raw) for name, values in zip(columns, column_values, strict=True)}
-    schema = na.struct({name: arr.schema for name, arr in arrays.items()})
-    batch = na.c_array_from_buffers(schema, length=len(rows), buffers=[], children=list(arrays.values()))
-    buf = io.BytesIO()
-    with StreamWriter.from_writable(buf) as writer:
-        writer.write_stream(batch)
-    return ArrowResult(buf.getvalue(), len(rows), truncated)
+    # Home Assistant's own executor, not the recorder's: it needs no database
+    # connection, so needn't keep the recorder from its work meanwhile.
+    return await hass.async_add_executor_job(_to_arrow, columns, rows, truncated, raw)
 
 
 @functools.cache

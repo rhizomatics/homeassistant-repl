@@ -31,7 +31,7 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.event import async_call_later
@@ -111,6 +111,26 @@ class Activity:
         self.level = LEVELS[DEFAULT_COMMAND_LOG_LEVEL]
         self._listeners: set[Callable[[], None]] = set()
         self._publish: CALLBACK_TYPE | None = None  # bytes waiting to reach the sensors
+
+    def describe(self) -> dict[str, Any]:
+        """Who is connected, from where and doing what, and who last left
+        and last sent a command: for admins only, as ha_repl_server/clients
+        gives it, never in an entity's attributes."""
+        last = self.last_command
+        return {
+            "clients": [c.as_dict() for c in self.clients.values()],
+            "last_disconnected": None
+            if self.last_disconnected is None
+            else {"at": self.last_disconnected.isoformat(), "user": self.last_disconnected_user},
+            "last_command": None
+            if last is None
+            else {
+                "at": last.at.isoformat(),
+                "user": last.user,
+                "command_type": last.command_type,
+                "session": last.session,
+            },
+        }
 
     @property
     def connected_since(self) -> datetime | None:
