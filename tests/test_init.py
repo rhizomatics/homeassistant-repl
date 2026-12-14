@@ -17,12 +17,10 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
-import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import issue_registry as ir
-from homeassistant.requirements import RequirementsNotFound
 
 from custom_components.ha_repl_server.const import DOMAIN
 from custom_components.ha_repl_server.diagnostics import (
@@ -80,31 +78,17 @@ async def test_setup_entry_respects_expose_hass_and_expose_sql_false(
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 
-@pytest.mark.parametrize(
-    ("target", "error"),
-    [
-        (
-            "custom_components.ha_repl_server.async_process_requirements",
-            RequirementsNotFound(DOMAIN, ["nanoarrow>=0.9.0"]),
-        ),
-        (
-            "custom_components.ha_repl_server.import_module",
-            ImportError("libnanoarrow.so: cannot open shared object file"),
-        ),
-    ],
-)
 async def test_sql_that_cannot_load_switches_off_only_sql(
     recorder_mock,
     hass: HomeAssistant,
     enable_custom_integrations: None,
     hass_ws_client,
     caplog,
-    target,
-    error,
 ) -> None:
+    error = ImportError("libnanoarrow.so: cannot open shared object file")
     entry = MockConfigEntry(domain=DOMAIN, data={})
     entry.add_to_hass(hass)
-    with patch(target, side_effect=error):
+    with patch("custom_components.ha_repl_server.import_module", side_effect=error):
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
 

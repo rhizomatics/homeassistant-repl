@@ -7,6 +7,8 @@ description: "The Home Assistant REPL dashboard: who is using the Live Server, i
 
 The [Live Server](../configuration/server_install.md) comes with a dashboard for its own entities: usage over the past week, the **Stop running code** button, the **Expose hass** and **Expose sql** switches, and who is connected and what they last ran.
 
+Who is connected - each client's user, address, commands, sessions and data - is on its **Who is connected** card, shown to admins only. The card is `custom:ha-repl-clients-card`, which the integration loads into the frontend along with the dashboard, so it can go on any dashboard too. Other users get no card on this dashboard, and the card itself only says it is for administrators, as the sensors' attributes leave who out.
+
 ![The Home Assistant REPL dashboard](../assets/screenshots/dashboard.png)
 
 ## Adding It

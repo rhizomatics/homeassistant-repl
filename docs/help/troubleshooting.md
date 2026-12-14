@@ -28,5 +28,4 @@ What the Live Server doesn't do, by design:
 - **One statement at a time per session.** A second command waits for the first to finish; completion still answers meanwhile
 - **Only plain data crosses between the shell and Home Assistant** - strings, numbers, and lists and dicts of them. See [What Runs Where](../usage/modes/live_mode.md#what-runs-where)
 - **The shell and the Live Server are released together.** Different versions may work with each other for point releases, but aren't tested that way
-- **`sql` needs a build of `nanoarrow` for the platform Home Assistant runs on.** Where there isn't one, `sql` is switched off and everything else works
 - **It isn't a debugger.** There are no breakpoints or stepping through code

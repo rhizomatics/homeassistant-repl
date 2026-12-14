@@ -98,12 +98,19 @@ views:
               type: entity
             state_content:
               - command_type
-              - user
               - session
             vertical: false
             features_position: bottom
             grid_options:
               rows: 1
+              columns: 12
+          - type: custom:ha-repl-clients-card
+            entities:
+              - sensor.home_assistant_repl_live_server_connected_clients
+              - sensor.home_assistant_repl_live_server_last_command
+              - sensor.home_assistant_repl_live_server_last_disconnected
+              - sensor.home_assistant_repl_live_server_data_received
+            grid_options:
               columns: 12
     badges:
       - type: entity

@@ -54,45 +54,73 @@ This is primarily for developers of custom components, and their LLM agents, tho
 - Multi-line editing, with a whole statement or block per history entry - Up brings back the complete `for` loop, to edit any line of it
 - Integrated with `rich` and `pygments` for pretty object printouts and stack traces
 - Reuses session and history features from `prompt-toolkit`
-- Access to all entities via an [Object Tree](./usage/obj_tree.md) dictionary like interface
+- Access to all entities via an [Object Tree](https://homeassistant-repl.rhizomatics.org.uk/usage/obj_tree/) dictionary like interface
 - Tab completion for objects, function signatures, entity IDs and Object Tree paths.
 - IPython style `thing?` help, and `thing??` for a link to its source on GitHub at the version running
 - Integrated with [homeassistant-api](https://pypi.org/project/HomeAssistant-API/) as `hass_api` object
 - Auto-awaits coroutines for easy shell use (can be switched off or overridden)
 - Dedicated shell that can be run without installation with `uv`
-- Add in your own [plugins](./configuration/plugins.md) or package up a plugin with your component to help other developers
+- Add in your own [plugins](https://homeassistant-repl.rhizomatics.org.uk/configuration/plugins/) or package up a plugin with your component to help other developers
 - Usable from inside `ipython` shell, Marimo notebooks or plain `python -m asyncio`
 
-All of the above works with standard Home Assistant APIs, referred to as [`api` mode](./usage/modes/api_mode.md).
+All of the above works with standard Home Assistant APIs, referred to as [`api` mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/api_mode/).
 
-Home Assistant REPL also has an advanced [`live` mode](./usage/modes/live_mode.md) that taps directly into a live Home Assistant using an optional server component available via the [Home Assistant Marketplace](https://www.home-assistant.io/integrations/marketplace/) where you have access to the central `hass` object.
+Home Assistant REPL also has an advanced [`live` mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/) that taps directly into a live Home Assistant using an optional server component available via the [Home Assistant Marketplace](https://www.home-assistant.io/integrations/marketplace/) where you have access to the central `hass` object.
 
-Get started with a single line at [Quick Start](./quick_start.md)
+Get started with a single line at [Quick Start](https://homeassistant-repl.rhizomatics.org.uk/quick_start/)
 
 ## Advanced Modes
 
-These modes require a custom component to be [installed](./configuration/server_install.md) on the target Home Assistant server via Marketplace, or use the supplied scripts to install on a local devcontainer. It adds:
+These modes require a custom component to be [installed](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/) on the target Home Assistant server via Marketplace, or use the supplied scripts to install on a local devcontainer. It adds:
 
 - Full access to the core Home Assistant Python API via `hass`
 - Read/write access to the actual objects, e.g. entities and their helpers
-- Agent friendly non-interactive mode using [Exec Mode](./usage/modes/exec_mode.md)
+- Agent friendly non-interactive mode using [Exec Mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/)
 - A frisson of danger
 
 
+## Installing the Live Server
+
+Live and exec modes need the Live Server integration on the Home Assistant they connect to; API mode doesn't. It's for
+Home Assistant 2026.8 or later, and lets admin users run any Python inside Home Assistant, so only install it where
+every admin account is fully trusted.
+
+1. In the Marketplace (HACS on older Home Assistant), search for *Home Assistant REPL* and choose **Download**. While
+   it isn't in the default repository, add `https://github.com/rhizomatics/homeassistant-repl` as a custom repository
+   first, from the top-right menu
+2. Restart Home Assistant
+3. Go to **Settings > Devices & services > Add integration**, choose **Home Assistant REPL Live Server**, and confirm
+   that you understand what it allows. There is nothing else to fill in
+
+Its options, under **Configure** on the integration's page:
+
+| Option | What it does |
+| --- | --- |
+| Expose `hass` | Gives live sessions `hass`, `ent_reg` and `dev_reg`. Off, they get only the read-only `obj` tree |
+| Expose `sql` | Lets the shell's `sql` run read-only `SELECT` queries on the recorder's database |
+| Switch off after (minutes) | A time limit for either of the above, after which it switches itself off again. Empty for no limit |
+| Log commands at | The log level each command is written at, with the user who sent it: `info` unless changed |
+| Limits | How many completions one answer can hold, and how long finding them may take: 500 and 500 ms unless changed |
+
+The integration's device also has a **Stop running code** button, **Expose hass** and **Expose sql** switches (only
+an admin can switch one on), and sensors counting clients, commands and data. Admins can see who is connected on the
+dashboard it adds to **Community dashboards**. See [Server Installation](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/)
+for the details, and for removing it.
+
 ## Future Developments
 
-See the [Roadmap](./help/roadmap.md) for where this might go, and your feedback welcome.
+See the [Roadmap](https://homeassistant-repl.rhizomatics.org.uk/help/roadmap/) for where this might go, and your feedback welcome.
 
 !!! note
     It is not intended to ever be a replacement for a Python debugger, although it may complement one. It also does not intend to replicate [PyScript](https://pyscript.net), instead focusing on standard python (PyScript uses MicroPython) even at expense of general usability or home assistance access, and not a general automation script execution service. For most non-developer cases, [homeassistant-cli](https://pypi.org/project/homeassistant-cli/) is a better choice, with pre-packaged access to devices, entities, services etc, or for occasional use the built-in [Debug Console](https://www.home-assistant.io/integrations/debug_console).
 
 ## Home Assistant's Debug Console
 
-Home Assistant 2026.11 added its own browser-based Python console, the [Debug console](https://www.home-assistant.io/integrations/debug_console/). See [Debug Console](./usage/debug_console.md) for how it compares, and which suits what.
+Home Assistant 2026.11 added its own browser-based Python console, the [Debug console](https://www.home-assistant.io/integrations/debug_console/). See [Debug Console](https://homeassistant-repl.rhizomatics.org.uk/usage/debug_console/) for how it compares, and which suits what.
 
 ## Agent Support
 
-For coding agents, there is [Exec Mode](./usage/modes/exec_mode.md) and a [marketplace skill](./usage/modes/exec_mode.md#agent-skill).
+For coding agents, there is [Exec Mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/) and a [marketplace skill](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/#agent-skill).
 
 To install the skill in Claude Code (2.1.275 or later) as a plugin:
 
@@ -101,10 +129,10 @@ To install the skill in Claude Code (2.1.275 or later) as a plugin:
 ```
 
 For other agents, `npx skills add https://github.com/rhizomatics/homeassistant-repl/tree/main/plugin/skills/ha-repl`; older Claude Code versions and the details are in
-[Agent Skill](./usage/modes/exec_mode.md#agent-skill).
+[Agent Skill](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/#agent-skill).
 
 **Privacy:** an agent using `ha-repl` can read anything in Home Assistant, including people's names, emails and
-locations, and sends what it reads to its model provider. See [Privacy](./help/privacy.md) before using it on the Home
+locations, and sends what it reads to its model provider. See [Privacy](https://homeassistant-repl.rhizomatics.org.uk/help/privacy/) before using it on the Home
 Assistant that runs your home.
 
 ## Other Python REPLs
@@ -112,7 +140,7 @@ Assistant that runs your home.
 These are all current with Python v3, there are others like dreampie that didn't make it past Python 2.
 
 ### Out of the Box
-- [Home Assistant Debug console](https://www.home-assistant.io/integrations/debug_console/) - browser console inside Home Assistant itself, from 2026.11 - see [comparison](./usage/debug_console.md)
+- [Home Assistant Debug console](https://www.home-assistant.io/integrations/debug_console/) - browser console inside Home Assistant itself, from 2026.11 - see [comparison](https://homeassistant-repl.rhizomatics.org.uk/usage/debug_console/)
 - [Python Interactive Mode](https://docs.python.org/3/tutorial/appendix.html#tut-interac) - Core python REPL, greatly enhanced in v3.13 with PyPi code, and now the default Python terminal experience.
 - [VSCode Python REPL](https://code.visualstudio.com/docs/python/run#_native-repl) - Notebook style with Intellisense, bundled with the standard Microsoft VSCode Python bundle 
 ### Classics

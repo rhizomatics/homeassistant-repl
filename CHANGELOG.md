@@ -4,6 +4,22 @@
     For live mode, generally the client and server component have to be on the same version. Different versions *might* work
     with each other for point releases
 
+# 1.4.0
+
+Changes asked for in the review for the Marketplace's default repository.
+
+## 🔒 Security
+- **Who is connected is for admins only**
+  - The sensors' attributes no longer hold user names, addresses or each client's details, since every Home Assistant user can read them, admin or not. Entities keep the counts and times, and *Last command* its `command_type` and `session`
+  - The detail comes from a new admin-only websocket command, `ha_repl_server/clients`, and is shown on the dashboard's new **Who is connected** card (`custom:ha-repl-clients-card`), which other users don't get
+  - Who sent the last command and who last disconnected still carry on through a restart, saved where only Home Assistant reads them rather than in attributes
+- **⚠️ Breaking:** automations or templates reading the `users` or `clients` attributes of *Connected clients*, or `user` on *Last command* or *Last disconnected*, need to change. See [Watching Who Uses It](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/#watching-who-uses-it)
+
+## ✨ Enhancements
+- **`sql` no longer holds up Home Assistant while it builds a large result**: the Arrow data and its encoding are made in an executor job, not on the event loop
+- **`nanoarrow` and `sqlparse` are now listed requirements of the Live Server**, installed by Home Assistant with it rather than by the integration when it starts
+- **README** links go to the documentation site, and it now says how to install and configure the Live Server
+
 # 1.3.1
 
 ## ✨ Enhancements

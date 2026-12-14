@@ -7,12 +7,6 @@ DEFAULT_SESSION = "default"
 # with `expose_<name>_until` (an ISO time) when it is on only for a while.
 CAPABILITIES = ("hass", "sql")
 
-# What `sql` needs, beyond Home Assistant itself. Not manifest requirements:
-# installed and imported at setup instead (see __init__.py's _load_sql), so
-# if they can't be - no wheel for this platform, say - only `sql` is lost,
-# not the whole integration.
-SQL_REQUIREMENTS = ["nanoarrow>=0.9.0", "sqlparse>=0.5.0"]
-
 # Rows a query gives back unless it says otherwise.
 DEFAULT_MAX_ROWS = 1000
 

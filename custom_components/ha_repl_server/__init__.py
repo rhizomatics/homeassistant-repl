@@ -25,7 +25,6 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import async_track_point_in_utc_time
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
-from homeassistant.requirements import RequirementsNotFound, async_process_requirements
 from homeassistant.util import dt as dt_util
 
 from . import websocket_api
@@ -36,7 +35,6 @@ from .const import (
     DEFAULT_COMPLETE_BUDGET_MS,
     DEFAULT_COMPLETE_LIMIT,
     DOMAIN,
-    SQL_REQUIREMENTS,
 )
 from .objtree import ObjTree
 from .session import HaReplConfigEntry, SessionManager
@@ -185,13 +183,14 @@ def _report_sql(hass: HomeAssistant, reason: str | None) -> None:
 
 
 async def _load_sql(hass: HomeAssistant) -> str | None:
-    """Install and import what `sql` needs. None if that worked, otherwise
-    why not - for `sql` alone to be switched off."""
+    """Import what `sql` needs: nanoarrow and sqlparse, manifest requirements
+    Home Assistant installed before setup. None if that worked, otherwise why
+    not - a native library that won't load, say - for `sql` alone to be
+    switched off."""
     try:
-        await async_process_requirements(hass, DOMAIN, SQL_REQUIREMENTS, is_built_in=False)
         # In the executor: an import reads files, which the loop mustn't.
         await hass.async_add_executor_job(import_module, f"{__package__}.sql")
-    except (RequirementsNotFound, ImportError) as err:
+    except ImportError as err:
         return f"{type(err).__name__}: {err}"
     return None
 

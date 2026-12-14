@@ -1,11 +1,16 @@
-"""Sensors on who is using the Live Server, to watch or automate on: how many
+"""Sensors on how the Live Server is used, to watch or automate on: how many
 clients are connected and since when, when the last one left, the last
-command that ran something and who sent it, the sessions held, and the
-commands and bytes in and out since Home Assistant started. See activity.py
-for what a client is, and what's counted.
+command that ran something, the sessions held, and the commands and bytes in
+and out since Home Assistant started. See activity.py for what a client is,
+and what's counted.
+
+Who - user names, addresses, each client's detail - is not in any entity's
+attributes, which every user can read, admin or not: it is served to admins
+only, by the ha_repl_server/clients websocket command.
 
 The last command and the last to leave are restored at a restart, which
-would otherwise forget them just when they might be wanted. The totals start
+would otherwise forget them just when they might be wanted: with who, kept
+in the restore state's extra data rather than an attribute. The totals start
 again from nothing, which `total_increasing` tells the statistics."""
 
 from __future__ import annotations
@@ -19,6 +24,7 @@ from homeassistant.components.sensor import (
     RestoreSensor,
     SensorDeviceClass,
     SensorEntityDescription,
+    SensorExtraStoredData,
     SensorStateClass,
 )
 from homeassistant.const import EntityCategory, UnitOfInformation
@@ -44,7 +50,18 @@ class HaReplSensorDescription(SensorEntityDescription):
 def _last_command(act: Activity, _manager: SessionManager) -> dict[str, Any]:
     if (command := act.last_command) is None:
         return {}
-    return {"user": command.user, "command_type": command.command_type, "session": command.session}
+    return {"command_type": command.command_type, "session": command.session}
+
+
+@dataclass
+class _StoredWithUser(SensorExtraStoredData):
+    """What RestoreSensor keeps, and who: the user who sent the last
+    command, or was last to leave."""
+
+    user: str | None = None
+
+    def as_dict(self) -> dict[str, Any]:
+        return {**super().as_dict(), "user": self.user}
 
 
 SENSORS = (
@@ -52,10 +69,6 @@ SENSORS = (
         key="clients",
         state_class=SensorStateClass.MEASUREMENT,
         value=lambda act, _m: len(act.clients),
-        attributes=lambda act, _m: {
-            "users": sorted({c.user for c in act.clients.values()}),
-            "clients": [c.as_dict() for c in act.clients.values()],
-        },
     ),
     HaReplSensorDescription(
         key="connected_since",
@@ -66,7 +79,6 @@ SENSORS = (
         key="last_disconnected",
         device_class=SensorDeviceClass.TIMESTAMP,
         value=lambda act, _m: act.last_disconnected,
-        attributes=lambda act, _m: {"user": act.last_disconnected_user} if act.last_disconnected_user else {},
     ),
     HaReplSensorDescription(
         key="last_command",
@@ -117,9 +129,6 @@ async def async_setup_entry(
 
 class HaReplSensor(ActivityEntity, RestoreSensor):
     entity_description: HaReplSensorDescription  # ty: ignore[incompatible-mutable-override]
-    # Each client's last command changes with every command: kept out of the
-    # recorder, which has who is connected in `users` already.
-    _unrecorded_attributes = frozenset({"clients"})
 
     def __init__(self, entry: HaReplConfigEntry, description: HaReplSensorDescription) -> None:
         super().__init__(entry, description.key)
@@ -141,16 +150,31 @@ class HaReplSensor(ActivityEntity, RestoreSensor):
             return
         data = await self.async_get_last_sensor_data()
         state = await self.async_get_last_state()
+        extra = await self.async_get_last_extra_data()
         if data is None or not isinstance(data.native_value, datetime) or state is None:
             return
         attrs = state.attributes
+        # Up to 1.3, who was an attribute
+        user = (extra.as_dict().get("user") if extra else None) or attrs.get("user")
         if key == "last_disconnected":
             act.last_disconnected = data.native_value
-            act.last_disconnected_user = attrs.get("user")
+            act.last_disconnected_user = user
         else:
             # 1.2.0 called `command_type` `command`
             command_type = attrs.get("command_type", attrs.get("command", ""))
-            act.last_command = Command(data.native_value, attrs.get("user", ""), command_type, attrs.get("session"))
+            act.last_command = Command(data.native_value, user or "", command_type, attrs.get("session"))
+
+    @property
+    def extra_restore_state_data(self) -> SensorExtraStoredData:
+        stored = super().extra_restore_state_data
+        key, act = self.entity_description.key, self._activity
+        if key == "last_disconnected":
+            user = act.last_disconnected_user
+        elif key == "last_command":
+            user = act.last_command.user if act.last_command else None
+        else:
+            return stored
+        return _StoredWithUser(stored.native_value, stored.native_unit_of_measurement, user)
 
     def _refresh(self) -> None:
         description = self.entity_description
