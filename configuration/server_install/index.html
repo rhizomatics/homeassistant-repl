@@ -2081,7 +2081,7 @@
 <li>Alternatively add <code>ha_repl_server:</code> to <code>configuration.yaml</code>, which is imported as a config entry) </li>
 </ul>
 <h3 id="if-sql-cant-be-loaded">If <code>sql</code> Can't Be Loaded<a class="headerlink" href="#if-sql-cant-be-loaded" title="Permanent link">&para;</a></h3>
-<p><code>sql</code> needs two Python packages beyond Home Assistant itself, <code>nanoarrow</code> and <code>sqlparse</code>. They're installed when the integration starts rather than as its listed requirements, so if they can't be - no build of <code>nanoarrow</code> for the platform Home Assistant runs on, say - only <code>sql</code> is switched off. <code>hass</code>, <code>obj</code> and everything else still work, the log says why <code>sql</code> isn't there, and so does the shell when it starts.</p>
+<p><code>sql</code> needs two Python packages beyond Home Assistant itself, <code>nanoarrow</code> and <code>sqlparse</code>, which are among the integration's listed requirements, so Home Assistant installs them with it. Should <code>nanoarrow</code> still fail to load - its native library broken, say - only <code>sql</code> is switched off. <code>hass</code>, <code>obj</code> and everything else still work, a repair issue and the log say why <code>sql</code> isn't there, and so does the shell when it starts.</p>
 <h3 id="limiting-what-is-exposed">Limiting What Is Exposed<a class="headerlink" href="#limiting-what-is-exposed" title="Permanent link">&para;</a></h3>
 <p><strong>Configure</strong>, on the integration's own page, has a switch for each of the two things a live session can reach: <code>hass</code>, and <code>sql</code>.</p>
 <p>Each switch has a time limit beside it, in minutes. Enter one and that capability is switched off again once the time is up, as if from the form - so it can be opened up for one piece of work without being left on. Leave the limit empty and it stays on.</p>
@@ -2111,7 +2111,7 @@
 <tbody>
 <tr>
 <td><strong>Connected clients</strong></td>
-<td>How many shells, <code>ha-repl exec</code> calls and editors are connected now. <code>users</code> lists who, and <code>clients</code> gives each one's user, address, when it connected, how many commands it has run and in which sessions, and its <code>bytes_in</code> and <code>bytes_out</code></td>
+<td>How many shells, <code>ha-repl exec</code> calls and editors are connected now</td>
 </tr>
 <tr>
 <td><strong>Connected since</strong></td>
@@ -2119,11 +2119,11 @@
 </tr>
 <tr>
 <td><strong>Last disconnected</strong></td>
-<td>When a client last disconnected, with its <code>user</code></td>
+<td>When a client last disconnected</td>
 </tr>
 <tr>
 <td><strong>Last command</strong></td>
-<td>When code, a query, a stop or a reset last came, with the <code>user</code>, the <code>command_type</code> (<code>exec</code>, <code>sql</code>, <code>cancel</code>, <code>reset</code> or <code>stop</code>) and the <code>session</code></td>
+<td>When code, a query, a stop or a reset last came, with the <code>command_type</code> (<code>exec</code>, <code>sql</code>, <code>cancel</code>, <code>reset</code> or <code>stop</code>) and the <code>session</code></td>
 </tr>
 <tr>
 <td><strong>Commands</strong></td>
@@ -2147,8 +2147,9 @@
 </tr>
 </tbody>
 </table>
+<p>Who - each client's user and address, when it connected, how many commands it has run and in which sessions, and its data in and out, and who last sent a command and last disconnected - isn't in these entities' attributes, since every Home Assistant user can read those, admin or not. Admins see it on the dashboard's <strong>Who is connected</strong> card, which asks the server for it with the admin-only <code>ha_repl_server/clients</code> websocket command. The log has it too.</p>
 <p>A client is counted from its first command until its connection closes. Completing as you type counts as connecting, but isn't a command. <strong>Last command</strong> and <strong>Last disconnected</strong> carry on through a restart. <strong>Commands</strong>, <strong>Data received</strong> and <strong>Data sent</strong> start again from nothing at a restart, but not at a reload, such as saving <strong>Configure</strong>; Home Assistant keeps their long-term statistics across restarts.</p>
-<p>Data sent is exact. Data received is close, a little over what came, as the server counts each message encoded again with its defaults filled in, rather than as it arrived. A change in data alone shows in these sensors and in <code>clients</code> at most every 10 seconds, so a burst of completions as you type doesn't write a state for each; a command, a connection or a disconnection shows at once.</p>
+<p>Data sent is exact. Data received is close, a little over what came, as the server counts each message encoded again with its defaults filled in, rather than as it arrived. A change in data alone shows in these sensors and on the <strong>Who is connected</strong> card at most every 10 seconds, so a burst of completions as you type doesn't write a state for each; a command, a connection or a disconnection shows at once.</p>
 <h3 id="stopping-code-and-the-log">Stopping Code and the Log<a class="headerlink" href="#stopping-code-and-the-log" title="Permanent link">&para;</a></h3>
 <p>The integration's device has a <strong>Stop running code</strong> button. Pressing it stops whatever is running in every live session - for when the shell that started it has gone, or from a dashboard or automation. Ctrl-C in the shell does the same for its own session.</p>
 <p>Every command a shell sends is written to the Home Assistant log, with the user who sent it: the code run and how it went (its value or error, and how long it took), each SQL query and how many rows it returned, and each stop and reset, as is each client connecting and disconnecting. <strong>Configure</strong> sets the level they're logged at, <code>info</code> unless changed, or <code>debug</code> or <code>warning</code>. Something that went wrong - code that raised an error or was stopped, a query that failed, a run cut off by its connection closing - is logged a level higher: at <code>warning</code>, or at <code>error</code> if the level chosen is <code>warning</code>.</p>
@@ -2164,7 +2165,7 @@
 <li>In <strong>Settings → Devices &amp; services → Home Assistant REPL</strong>, open the three-dot menu and choose <strong>Delete</strong>. Any live sessions end, and the Stop button and the integration's device go with it</li>
 <li>In Marketplace, open <em>Home Assistant REPL</em> and choose <strong>Remove</strong>, then restart Home Assistant</li>
 </ol>
-<p><code>nanoarrow</code> and <code>sqlparse</code>, installed for <code>sql</code>, stay in Home Assistant's Python environment until it is next rebuilt (as on an upgrade). Nothing uses them.</p>
+<p><code>nanoarrow</code>, <code>pygments</code> and <code>sqlparse</code>, installed with the integration, stay in Home Assistant's Python environment until it is next rebuilt (as on an upgrade). Nothing uses them.</p>
 <p>See the <a href="../../help/troubleshooting/#known-limitations">Known Limitations</a> for what the server can't do.</p>
 
 

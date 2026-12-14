@@ -38,33 +38,53 @@ This is primarily for developers of custom components, and their LLM agents, tho
 - Multi-line editing, with a whole statement or block per history entry - Up brings back the complete `for` loop, to edit any line of it
 - Integrated with `rich` and `pygments` for pretty object printouts and stack traces
 - Reuses session and history features from `prompt-toolkit`
-- Access to all entities via an [Object Tree](https://homeassistant-repl.rhizomatics.org.uk/usage/obj_tree/index.md) dictionary like interface
+- Access to all entities via an [Object Tree](https://homeassistant-repl.rhizomatics.org.uk/usage/obj_tree/) dictionary like interface
 - Tab completion for objects, function signatures, entity IDs and Object Tree paths.
 - IPython style `thing?` help, and `thing??` for a link to its source on GitHub at the version running
 - Integrated with [homeassistant-api](https://pypi.org/project/HomeAssistant-API/) as `hass_api` object
 - Auto-awaits coroutines for easy shell use (can be switched off or overridden)
 - Dedicated shell that can be run without installation with `uv`
-- Add in your own [plugins](https://homeassistant-repl.rhizomatics.org.uk/configuration/plugins/index.md) or package up a plugin with your component to help other developers
+- Add in your own [plugins](https://homeassistant-repl.rhizomatics.org.uk/configuration/plugins/) or package up a plugin with your component to help other developers
 - Usable from inside `ipython` shell, Marimo notebooks or plain `python -m asyncio`
 
-All of the above works with standard Home Assistant APIs, referred to as [`api` mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/api_mode/index.md).
+All of the above works with standard Home Assistant APIs, referred to as [`api` mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/api_mode/).
 
-Home Assistant REPL also has an advanced [`live` mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/index.md) that taps directly into a live Home Assistant using an optional server component available via the [Home Assistant Marketplace](https://www.home-assistant.io/integrations/marketplace/) where you have access to the central `hass` object.
+Home Assistant REPL also has an advanced [`live` mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/) that taps directly into a live Home Assistant using an optional server component available via the [Home Assistant Marketplace](https://www.home-assistant.io/integrations/marketplace/) where you have access to the central `hass` object.
 
-Get started with a single line at [Quick Start](https://homeassistant-repl.rhizomatics.org.uk/quick_start/index.md)
+Get started with a single line at [Quick Start](https://homeassistant-repl.rhizomatics.org.uk/quick_start/)
 
 ## Advanced Modes
 
-These modes require a custom component to be [installed](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/index.md) on the target Home Assistant server via Marketplace, or use the supplied scripts to install on a local devcontainer. It adds:
+These modes require a custom component to be [installed](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/) on the target Home Assistant server via Marketplace, or use the supplied scripts to install on a local devcontainer. It adds:
 
 - Full access to the core Home Assistant Python API via `hass`
 - Read/write access to the actual objects, e.g. entities and their helpers
-- Agent friendly non-interactive mode using [Exec Mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/index.md)
+- Agent friendly non-interactive mode using [Exec Mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/)
 - A frisson of danger
+
+## Installing the Live Server
+
+Live and exec modes need the Live Server integration on the Home Assistant they connect to; API mode doesn't. It's for Home Assistant 2026.8 or later, and lets admin users run any Python inside Home Assistant, so only install it where every admin account is fully trusted.
+
+1. In the Marketplace (HACS on older Home Assistant), search for *Home Assistant REPL* and choose **Download**. While it isn't in the default repository, add `https://github.com/rhizomatics/homeassistant-repl` as a custom repository first, from the top-right menu
+1. Restart Home Assistant
+1. Go to **Settings > Devices & services > Add integration**, choose **Home Assistant REPL Live Server**, and confirm that you understand what it allows. There is nothing else to fill in
+
+Its options, under **Configure** on the integration's page:
+
+| Option                     | What it does                                                                                                |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Expose `hass`              | Gives live sessions `hass`, `ent_reg` and `dev_reg`. Off, they get only the read-only `obj` tree            |
+| Expose `sql`               | Lets the shell's `sql` run read-only `SELECT` queries on the recorder's database                            |
+| Switch off after (minutes) | A time limit for either of the above, after which it switches itself off again. Empty for no limit          |
+| Log commands at            | The log level each command is written at, with the user who sent it: `info` unless changed                  |
+| Limits                     | How many completions one answer can hold, and how long finding them may take: 500 and 500 ms unless changed |
+
+The integration's device also has a **Stop running code** button, **Expose hass** and **Expose sql** switches (only an admin can switch one on), and sensors counting clients, commands and data. Admins can see who is connected on the dashboard it adds to **Community dashboards**. See [Server Installation](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/) for the details, and for removing it.
 
 ## Future Developments
 
-See the [Roadmap](https://homeassistant-repl.rhizomatics.org.uk/help/roadmap/index.md) for where this might go, and your feedback welcome.
+See the [Roadmap](https://homeassistant-repl.rhizomatics.org.uk/help/roadmap/) for where this might go, and your feedback welcome.
 
 Note
 
@@ -72,11 +92,11 @@ It is not intended to ever be a replacement for a Python debugger, although it m
 
 ## Home Assistant's Debug Console
 
-Home Assistant 2026.11 added its own browser-based Python console, the [Debug console](https://www.home-assistant.io/integrations/debug_console/). See [Debug Console](https://homeassistant-repl.rhizomatics.org.uk/usage/debug_console/index.md) for how it compares, and which suits what.
+Home Assistant 2026.11 added its own browser-based Python console, the [Debug console](https://www.home-assistant.io/integrations/debug_console/). See [Debug Console](https://homeassistant-repl.rhizomatics.org.uk/usage/debug_console/) for how it compares, and which suits what.
 
 ## Agent Support
 
-For coding agents, there is [Exec Mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/index.md) and a [marketplace skill](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/#agent-skill).
+For coding agents, there is [Exec Mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/) and a [marketplace skill](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/#agent-skill).
 
 To install the skill in Claude Code (2.1.275 or later) as a plugin:
 
@@ -86,7 +106,7 @@ To install the skill in Claude Code (2.1.275 or later) as a plugin:
 
 For other agents, `npx skills add https://github.com/rhizomatics/homeassistant-repl/tree/main/plugin/skills/ha-repl`; older Claude Code versions and the details are in [Agent Skill](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/#agent-skill).
 
-**Privacy:** an agent using `ha-repl` can read anything in Home Assistant, including people's names, emails and locations, and sends what it reads to its model provider. See [Privacy](https://homeassistant-repl.rhizomatics.org.uk/help/privacy/index.md) before using it on the Home Assistant that runs your home.
+**Privacy:** an agent using `ha-repl` can read anything in Home Assistant, including people's names, emails and locations, and sends what it reads to its model provider. See [Privacy](https://homeassistant-repl.rhizomatics.org.uk/help/privacy/) before using it on the Home Assistant that runs your home.
 
 ## Other Python REPLs
 
@@ -94,7 +114,7 @@ These are all current with Python v3, there are others like dreampie that didn't
 
 ### Out of the Box
 
-- [Home Assistant Debug console](https://www.home-assistant.io/integrations/debug_console/) - browser console inside Home Assistant itself, from 2026.11 - see [comparison](https://homeassistant-repl.rhizomatics.org.uk/usage/debug_console/index.md)
+- [Home Assistant Debug console](https://www.home-assistant.io/integrations/debug_console/) - browser console inside Home Assistant itself, from 2026.11 - see [comparison](https://homeassistant-repl.rhizomatics.org.uk/usage/debug_console/)
 - [Python Interactive Mode](https://docs.python.org/3/tutorial/appendix.html#tut-interac) - Core python REPL, greatly enhanced in v3.13 with PyPi code, and now the default Python terminal experience.
 - [VSCode Python REPL](https://code.visualstudio.com/docs/python/run#_native-repl) - Notebook style with Intellisense, bundled with the standard Microsoft VSCode Python bundle
 
@@ -1123,6 +1143,8 @@ An action has no area or label, so a search by either finds none.
 
 The [Live Server](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/index.md) comes with a dashboard for its own entities: usage over the past week, the **Stop running code** button, the **Expose hass** and **Expose sql** switches, and who is connected and what they last ran.
 
+Who is connected - each client's user, address, commands, sessions and data - is on its **Who is connected** card, shown to admins only. The card is `custom:ha-repl-clients-card`, which the integration loads into the frontend along with the dashboard, so it can go on any dashboard too. Other users get no card on this dashboard, and the card itself only says it is for administrators, as the sensors' attributes leave who out.
+
 ## Adding It
 
 With the Live Server installed and set up:
@@ -1254,12 +1276,19 @@ views:
               type: entity
             state_content:
               - command_type
-              - user
               - session
             vertical: false
             features_position: bottom
             grid_options:
               rows: 1
+              columns: 12
+          - type: custom:ha-repl-clients-card
+            entities:
+              - sensor.home_assistant_repl_live_server_connected_clients
+              - sensor.home_assistant_repl_live_server_last_command
+              - sensor.home_assistant_repl_live_server_last_disconnected
+              - sensor.home_assistant_repl_live_server_data_received
+            grid_options:
               columns: 12
     badges:
       - type: entity
@@ -1972,7 +2001,7 @@ Install via Marketplace (in the *Tools* page):
 
 ### If `sql` Can't Be Loaded
 
-`sql` needs two Python packages beyond Home Assistant itself, `nanoarrow` and `sqlparse`. They're installed when the integration starts rather than as its listed requirements, so if they can't be - no build of `nanoarrow` for the platform Home Assistant runs on, say - only `sql` is switched off. `hass`, `obj` and everything else still work, the log says why `sql` isn't there, and so does the shell when it starts.
+`sql` needs two Python packages beyond Home Assistant itself, `nanoarrow` and `sqlparse`, which are among the integration's listed requirements, so Home Assistant installs them with it. Should `nanoarrow` still fail to load - its native library broken, say - only `sql` is switched off. `hass`, `obj` and everything else still work, a repair issue and the log say why `sql` isn't there, and so does the shell when it starts.
 
 ### Limiting What Is Exposed
 
@@ -1996,21 +2025,23 @@ The same two switches are also entities on the integration's device, **Expose ha
 
 The integration's device has sensors on who is using it, to watch on a dashboard or to trigger an automation, such as a notification whenever someone connects. The integration comes with a [dashboard](https://homeassistant-repl.rhizomatics.org.uk/usage/dashboard/index.md) for them, added from Home Assistant's Community dashboards:
 
-| Entity                | What it shows                                                                                                                                                                                                                                   |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Connected clients** | How many shells, `ha-repl exec` calls and editors are connected now. `users` lists who, and `clients` gives each one's user, address, when it connected, how many commands it has run and in which sessions, and its `bytes_in` and `bytes_out` |
-| **Connected since**   | When the client connected longest is connected since, or unknown with none                                                                                                                                                                      |
-| **Last disconnected** | When a client last disconnected, with its `user`                                                                                                                                                                                                |
-| **Last command**      | When code, a query, a stop or a reset last came, with the `user`, the `command_type` (`exec`, `sql`, `cancel`, `reset` or `stop`) and the `session`                                                                                             |
-| **Commands**          | How many commands have come since Home Assistant started, from every client                                                                                                                                                                     |
-| **Data received**     | How much has come from clients since Home Assistant started, in KiB unless changed: every message, completions included                                                                                                                         |
-| **Data sent**         | How much has gone back to clients since Home Assistant started                                                                                                                                                                                  |
-| **Running code**      | On while code is running in any session - what **Stop running code** would stop - with the `sessions` running it                                                                                                                                |
-| **Sessions**          | How many named sessions Home Assistant holds, with their `names`                                                                                                                                                                                |
+| Entity                | What it shows                                                                                                                           |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **Connected clients** | How many shells, `ha-repl exec` calls and editors are connected now                                                                     |
+| **Connected since**   | When the client connected longest is connected since, or unknown with none                                                              |
+| **Last disconnected** | When a client last disconnected                                                                                                         |
+| **Last command**      | When code, a query, a stop or a reset last came, with the `command_type` (`exec`, `sql`, `cancel`, `reset` or `stop`) and the `session` |
+| **Commands**          | How many commands have come since Home Assistant started, from every client                                                             |
+| **Data received**     | How much has come from clients since Home Assistant started, in KiB unless changed: every message, completions included                 |
+| **Data sent**         | How much has gone back to clients since Home Assistant started                                                                          |
+| **Running code**      | On while code is running in any session - what **Stop running code** would stop - with the `sessions` running it                        |
+| **Sessions**          | How many named sessions Home Assistant holds, with their `names`                                                                        |
+
+Who - each client's user and address, when it connected, how many commands it has run and in which sessions, and its data in and out, and who last sent a command and last disconnected - isn't in these entities' attributes, since every Home Assistant user can read those, admin or not. Admins see it on the dashboard's **Who is connected** card, which asks the server for it with the admin-only `ha_repl_server/clients` websocket command. The log has it too.
 
 A client is counted from its first command until its connection closes. Completing as you type counts as connecting, but isn't a command. **Last command** and **Last disconnected** carry on through a restart. **Commands**, **Data received** and **Data sent** start again from nothing at a restart, but not at a reload, such as saving **Configure**; Home Assistant keeps their long-term statistics across restarts.
 
-Data sent is exact. Data received is close, a little over what came, as the server counts each message encoded again with its defaults filled in, rather than as it arrived. A change in data alone shows in these sensors and in `clients` at most every 10 seconds, so a burst of completions as you type doesn't write a state for each; a command, a connection or a disconnection shows at once.
+Data sent is exact. Data received is close, a little over what came, as the server counts each message encoded again with its defaults filled in, rather than as it arrived. A change in data alone shows in these sensors and on the **Who is connected** card at most every 10 seconds, so a burst of completions as you type doesn't write a state for each; a command, a connection or a disconnection shows at once.
 
 ### Stopping Code and the Log
 
@@ -2034,7 +2065,7 @@ The commands have that logger of their own, so this shows them without the rest 
 1. In **Settings → Devices & services → Home Assistant REPL**, open the three-dot menu and choose **Delete**. Any live sessions end, and the Stop button and the integration's device go with it
 1. In Marketplace, open *Home Assistant REPL* and choose **Remove**, then restart Home Assistant
 
-`nanoarrow` and `sqlparse`, installed for `sql`, stay in Home Assistant's Python environment until it is next rebuilt (as on an upgrade). Nothing uses them.
+`nanoarrow`, `pygments` and `sqlparse`, installed with the integration, stay in Home Assistant's Python environment until it is next rebuilt (as on an upgrade). Nothing uses them.
 
 See the [Known Limitations](https://homeassistant-repl.rhizomatics.org.uk/help/troubleshooting/#known-limitations) for what the server can't do.
 
@@ -2967,7 +2998,6 @@ What the Live Server doesn't do, by design:
 - **One statement at a time per session.** A second command waits for the first to finish; completion still answers meanwhile
 - **Only plain data crosses between the shell and Home Assistant** - strings, numbers, and lists and dicts of them. See [What Runs Where](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/#what-runs-where)
 - **The shell and the Live Server are released together.** Different versions may work with each other for point releases, but aren't tested that way
-- **`sql` needs a build of `nanoarrow` for the platform Home Assistant runs on.** Where there isn't one, `sql` is switched off and everything else works
 - **It isn't a debugger.** There are no breakpoints or stepping through code
 
 1. Safe-ish by default, full power for those who can handle it
@@ -2980,3 +3010,6 @@ What the Live Server doesn't do, by design:
    - Server side code is all regrettable, every dependency brings some extra risk to the running instance
 1. Agents are first-class users. They can benefit from real world feedback of code and ideas, so live mode is likely to be the most useful, and also the most dangerous unless restricted to devcontainer type environments.
    - In commercial environments, cloning - ideally CoW or zero-copy style - of production environments to development ones is a common way to get realistic or even repro environments accessible safely.
+1. What it isn't and won't attempt to convergeon:
+   - Python debugger, though it may complement one
+   - pyscript - it focuses on actual python even at expense of general usability or home assistance access, no script execution support outside of the repl

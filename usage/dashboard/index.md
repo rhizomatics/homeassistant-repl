@@ -2,6 +2,8 @@
 
 The [Live Server](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/index.md) comes with a dashboard for its own entities: usage over the past week, the **Stop running code** button, the **Expose hass** and **Expose sql** switches, and who is connected and what they last ran.
 
+Who is connected - each client's user, address, commands, sessions and data - is on its **Who is connected** card, shown to admins only. The card is `custom:ha-repl-clients-card`, which the integration loads into the frontend along with the dashboard, so it can go on any dashboard too. Other users get no card on this dashboard, and the card itself only says it is for administrators, as the sensors' attributes leave who out.
+
 ## Adding It
 
 With the Live Server installed and set up:
@@ -133,12 +135,19 @@ views:
               type: entity
             state_content:
               - command_type
-              - user
               - session
             vertical: false
             features_position: bottom
             grid_options:
               rows: 1
+              columns: 12
+          - type: custom:ha-repl-clients-card
+            entities:
+              - sensor.home_assistant_repl_live_server_connected_clients
+              - sensor.home_assistant_repl_live_server_last_command
+              - sensor.home_assistant_repl_live_server_last_disconnected
+              - sensor.home_assistant_repl_live_server_data_received
+            grid_options:
               columns: 12
     badges:
       - type: entity

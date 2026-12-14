@@ -8,3 +8,6 @@
    - Server side code is all regrettable, every dependency brings some extra risk to the running instance
 1. Agents are first-class users. They can benefit from real world feedback of code and ideas, so live mode is likely to be the most useful, and also the most dangerous unless restricted to devcontainer type environments.
    - In commercial environments, cloning - ideally CoW or zero-copy style - of production environments to development ones is a common way to get realistic or even repro environments accessible safely.
+1. What it isn't and won't attempt to convergeon:
+   - Python debugger, though it may complement one
+   - pyscript - it focuses on actual python even at expense of general usability or home assistance access, no script execution support outside of the repl

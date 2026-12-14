@@ -537,6 +537,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#installing-the-live-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Installing the Live Server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#future-developments" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2084,49 +2095,96 @@
 <li>Multi-line editing, with a whole statement or block per history entry - Up brings back the complete <code>for</code> loop, to edit any line of it</li>
 <li>Integrated with <code>rich</code> and <code>pygments</code> for pretty object printouts and stack traces</li>
 <li>Reuses session and history features from <code>prompt-toolkit</code></li>
-<li>Access to all entities via an <a href="usage/obj_tree/">Object Tree</a> dictionary like interface</li>
+<li>Access to all entities via an <a href="https://homeassistant-repl.rhizomatics.org.uk/usage/obj_tree/">Object Tree</a> dictionary like interface</li>
 <li>Tab completion for objects, function signatures, entity IDs and Object Tree paths.</li>
 <li>IPython style <code>thing?</code> help, and <code>thing??</code> for a link to its source on GitHub at the version running</li>
 <li>Integrated with <a href="https://pypi.org/project/HomeAssistant-API/" class="external">homeassistant-api</a> as <code>hass_api</code> object</li>
 <li>Auto-awaits coroutines for easy shell use (can be switched off or overridden)</li>
 <li>Dedicated shell that can be run without installation with <code>uv</code></li>
-<li>Add in your own <a href="configuration/plugins/">plugins</a> or package up a plugin with your component to help other developers</li>
+<li>Add in your own <a href="https://homeassistant-repl.rhizomatics.org.uk/configuration/plugins/">plugins</a> or package up a plugin with your component to help other developers</li>
 <li>Usable from inside <code>ipython</code> shell, Marimo notebooks or plain <code>python -m asyncio</code></li>
 </ul>
-<p>All of the above works with standard Home Assistant APIs, referred to as <a href="usage/modes/api_mode/"><code>api</code> mode</a>.</p>
-<p>Home Assistant REPL also has an advanced <a href="usage/modes/live_mode/"><code>live</code> mode</a> that taps directly into a live Home Assistant using an optional server component available via the <a href="https://www.home-assistant.io/integrations/marketplace/" class="external">Home Assistant Marketplace</a> where you have access to the central <code>hass</code> object.</p>
-<p>Get started with a single line at <a href="quick_start/">Quick Start</a></p>
+<p>All of the above works with standard Home Assistant APIs, referred to as <a href="https://homeassistant-repl.rhizomatics.org.uk/usage/modes/api_mode/"><code>api</code> mode</a>.</p>
+<p>Home Assistant REPL also has an advanced <a href="https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/"><code>live</code> mode</a> that taps directly into a live Home Assistant using an optional server component available via the <a href="https://www.home-assistant.io/integrations/marketplace/" class="external">Home Assistant Marketplace</a> where you have access to the central <code>hass</code> object.</p>
+<p>Get started with a single line at <a href="https://homeassistant-repl.rhizomatics.org.uk/quick_start/">Quick Start</a></p>
 <h2 id="advanced-modes">Advanced Modes<a class="headerlink" href="#advanced-modes" title="Permanent link">&para;</a></h2>
-<p>These modes require a custom component to be <a href="configuration/server_install/">installed</a> on the target Home Assistant server via Marketplace, or use the supplied scripts to install on a local devcontainer. It adds:</p>
+<p>These modes require a custom component to be <a href="https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/">installed</a> on the target Home Assistant server via Marketplace, or use the supplied scripts to install on a local devcontainer. It adds:</p>
 <ul>
 <li>Full access to the core Home Assistant Python API via <code>hass</code></li>
 <li>Read/write access to the actual objects, e.g. entities and their helpers</li>
-<li>Agent friendly non-interactive mode using <a href="usage/modes/exec_mode/">Exec Mode</a></li>
+<li>Agent friendly non-interactive mode using <a href="https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/">Exec Mode</a></li>
 <li>A frisson of danger</li>
 </ul>
+<h2 id="installing-the-live-server">Installing the Live Server<a class="headerlink" href="#installing-the-live-server" title="Permanent link">&para;</a></h2>
+<p>Live and exec modes need the Live Server integration on the Home Assistant they connect to; API mode doesn't. It's for
+Home Assistant 2026.8 or later, and lets admin users run any Python inside Home Assistant, so only install it where
+every admin account is fully trusted.</p>
+<ol>
+<li>In the Marketplace (HACS on older Home Assistant), search for <em>Home Assistant REPL</em> and choose <strong>Download</strong>. While
+   it isn't in the default repository, add <code>https://github.com/rhizomatics/homeassistant-repl</code> as a custom repository
+   first, from the top-right menu</li>
+<li>Restart Home Assistant</li>
+<li>Go to <strong>Settings &gt; Devices &amp; services &gt; Add integration</strong>, choose <strong>Home Assistant REPL Live Server</strong>, and confirm
+   that you understand what it allows. There is nothing else to fill in</li>
+</ol>
+<p>Its options, under <strong>Configure</strong> on the integration's page:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Expose <code>hass</code></td>
+<td>Gives live sessions <code>hass</code>, <code>ent_reg</code> and <code>dev_reg</code>. Off, they get only the read-only <code>obj</code> tree</td>
+</tr>
+<tr>
+<td>Expose <code>sql</code></td>
+<td>Lets the shell's <code>sql</code> run read-only <code>SELECT</code> queries on the recorder's database</td>
+</tr>
+<tr>
+<td>Switch off after (minutes)</td>
+<td>A time limit for either of the above, after which it switches itself off again. Empty for no limit</td>
+</tr>
+<tr>
+<td>Log commands at</td>
+<td>The log level each command is written at, with the user who sent it: <code>info</code> unless changed</td>
+</tr>
+<tr>
+<td>Limits</td>
+<td>How many completions one answer can hold, and how long finding them may take: 500 and 500 ms unless changed</td>
+</tr>
+</tbody>
+</table>
+<p>The integration's device also has a <strong>Stop running code</strong> button, <strong>Expose hass</strong> and <strong>Expose sql</strong> switches (only
+an admin can switch one on), and sensors counting clients, commands and data. Admins can see who is connected on the
+dashboard it adds to <strong>Community dashboards</strong>. See <a href="https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/">Server Installation</a>
+for the details, and for removing it.</p>
 <h2 id="future-developments">Future Developments<a class="headerlink" href="#future-developments" title="Permanent link">&para;</a></h2>
-<p>See the <a href="help/roadmap/">Roadmap</a> for where this might go, and your feedback welcome.</p>
+<p>See the <a href="https://homeassistant-repl.rhizomatics.org.uk/help/roadmap/">Roadmap</a> for where this might go, and your feedback welcome.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>It is not intended to ever be a replacement for a Python debugger, although it may complement one. It also does not intend to replicate <a href="https://pyscript.net" class="external">PyScript</a>, instead focusing on standard python (PyScript uses MicroPython) even at expense of general usability or home assistance access, and not a general automation script execution service. For most non-developer cases, <a href="https://pypi.org/project/homeassistant-cli/" class="external">homeassistant-cli</a> is a better choice, with pre-packaged access to devices, entities, services etc, or for occasional use the built-in <a href="https://www.home-assistant.io/integrations/debug_console" class="external">Debug Console</a>.</p>
 </div>
 <h2 id="home-assistants-debug-console">Home Assistant's Debug Console<a class="headerlink" href="#home-assistants-debug-console" title="Permanent link">&para;</a></h2>
-<p>Home Assistant 2026.11 added its own browser-based Python console, the <a href="https://www.home-assistant.io/integrations/debug_console/" class="external">Debug console</a>. See <a href="usage/debug_console/">Debug Console</a> for how it compares, and which suits what.</p>
+<p>Home Assistant 2026.11 added its own browser-based Python console, the <a href="https://www.home-assistant.io/integrations/debug_console/" class="external">Debug console</a>. See <a href="https://homeassistant-repl.rhizomatics.org.uk/usage/debug_console/">Debug Console</a> for how it compares, and which suits what.</p>
 <h2 id="agent-support">Agent Support<a class="headerlink" href="#agent-support" title="Permanent link">&para;</a></h2>
-<p>For coding agents, there is <a href="usage/modes/exec_mode/">Exec Mode</a> and a <a href="usage/modes/exec_mode/#agent-skill">marketplace skill</a>.</p>
+<p>For coding agents, there is <a href="https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/">Exec Mode</a> and a <a href="https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/#agent-skill">marketplace skill</a>.</p>
 <p>To install the skill in Claude Code (2.1.275 or later) as a plugin:</p>
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>/plugin<span class="w"> </span>install<span class="w"> </span>homeassistant-repl<span class="w"> </span>--marketplace<span class="w"> </span>rhizomatics/agent-plugins
 </span></code></pre></div>
 <p>For other agents, <code>npx skills add https://github.com/rhizomatics/homeassistant-repl/tree/main/plugin/skills/ha-repl</code>; older Claude Code versions and the details are in
-<a href="usage/modes/exec_mode/#agent-skill">Agent Skill</a>.</p>
+<a href="https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/#agent-skill">Agent Skill</a>.</p>
 <p><strong>Privacy:</strong> an agent using <code>ha-repl</code> can read anything in Home Assistant, including people's names, emails and
-locations, and sends what it reads to its model provider. See <a href="help/privacy/">Privacy</a> before using it on the Home
+locations, and sends what it reads to its model provider. See <a href="https://homeassistant-repl.rhizomatics.org.uk/help/privacy/">Privacy</a> before using it on the Home
 Assistant that runs your home.</p>
 <h2 id="other-python-repls">Other Python REPLs<a class="headerlink" href="#other-python-repls" title="Permanent link">&para;</a></h2>
 <p>These are all current with Python v3, there are others like dreampie that didn't make it past Python 2.</p>
 <h3 id="out-of-the-box">Out of the Box<a class="headerlink" href="#out-of-the-box" title="Permanent link">&para;</a></h3>
 <ul>
-<li><a href="https://www.home-assistant.io/integrations/debug_console/" class="external">Home Assistant Debug console</a> - browser console inside Home Assistant itself, from 2026.11 - see <a href="usage/debug_console/">comparison</a></li>
+<li><a href="https://www.home-assistant.io/integrations/debug_console/" class="external">Home Assistant Debug console</a> - browser console inside Home Assistant itself, from 2026.11 - see <a href="https://homeassistant-repl.rhizomatics.org.uk/usage/debug_console/">comparison</a></li>
 <li><a href="https://docs.python.org/3/tutorial/appendix.html#tut-interac" class="external">Python Interactive Mode</a> - Core python REPL, greatly enhanced in v3.13 with PyPi code, and now the default Python terminal experience.</li>
 <li><a href="https://code.visualstudio.com/docs/python/run#_native-repl" class="external">VSCode Python REPL</a> - Notebook style with Intellisense, bundled with the standard Microsoft VSCode Python bundle </li>
 </ul>
