@@ -29,6 +29,10 @@ uvx --from homeassistant-repl ha-repl --token=<insert token here>Home Assistant 
 
 > > > { e.original_device_class for e in ent_reg.entities.values() if e.platform=='home_connect'}{None, 'door', 'duration', 'connectivity', 'timestamp', 'temperature', 'light', 'enum'}
 
+Event Catalogue
+
+There's no good single source of Events in Home Assistant, so Home Assistant REPL provides one, every week analyzing the code base for core platform and all the integrations that ship with Home Assistant. The resulting [Event Catalogue](https://homeassistant-repl.rhizomatics.org.uk/events/) has a sortable table of events, shows ones being added or removed in the next release, and an RSS feed to keep up to date.
+
 If you're not already comfortable using Python tools to manipulate data on the fly, or better REPL shells in other languages, this is a great way to learn, and faster at the keyboard than clicking around Jupyter notebooks.
 
 This is primarily for developers of custom components, and their LLM agents, though may be of interest for other folk tinkering with Home Assistant. It is a potentially sharp tool, so NOT appropriate for general Home Assistant users.
