@@ -1,4 +1,5 @@
 ---
+title: Design Principles
 icon: material/compass-outline
 description: Guiding principles for the design and implementation of Home Assistant REPL, including what it intentionally not do.
 ---

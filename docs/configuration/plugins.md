@@ -4,7 +4,7 @@ A plugin is a plain Python file that is run at the start of every session. Use o
 
 Plugins live in a `plugins/` directory beside [`config.toml`](client_configuration.md):
 
-```
+```bash
 ~/.config/ha-repl/plugins/      # $XDG_CONFIG_HOME/ha-repl/plugins if that is set
   10-helpers.py
   20-bookmarks.py
@@ -51,7 +51,7 @@ Two variables are set before the plugins run, and stay available in the session:
 
 | Variable | Value |
 | -------- | ----- |
-| `MODE` | `"live"` in the live shell, `"exec"` in `ha-repl exec`, `"api"` in API client mode |
+| `MODE`   | `"live"` in the live shell, `"exec"` in `ha-repl exec`, `"api"` in API client mode |
 | `SERVER` | The name of the configured server, or `None` when connected by URL |
 
 One file can then serve every mode, without a warning in any. `hass` exists in `live` and `exec`, so test for `api` to decide whether it can be used:
