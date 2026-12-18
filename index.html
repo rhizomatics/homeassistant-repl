@@ -2142,9 +2142,9 @@
 <li>Browse tables and schemas, send SQL queries, extract dataframes, use the simplified virtual views</li>
 <li>A frisson of danger</li>
 </ul>
+<p>The live server also has entities, switches and a pre-built dashboard to make it easier to monitor and control, and all remote access is controlled by standard Home Assistant tokens.</p>
 <h2 id="installing-the-live-server">Installing the Live Server<a class="headerlink" href="#installing-the-live-server" title="Permanent link">&para;</a></h2>
-<p>Live and exec modes need the Live Server integration on the Home Assistant they connect to; API mode doesn't. It's for
-Home Assistant 2026.8 or later, and lets admin users run any Python inside Home Assistant, so only install it where
+<p>Requires Home Assistant 2026.8 or later, and since admin users can run any Python inside Home Assistant, only install it where
 every admin account is fully trusted.</p>
 <ol>
 <li>In the Marketplace (HACS on older Home Assistant), search for <em>Home Assistant REPL</em> and choose <strong>Download</strong>. It's in the default repository, so need to register a custom repo first.</li>
@@ -2194,7 +2194,7 @@ for the details, and for removing it.</p>
 <p>It is not intended to ever be a replacement for a Python debugger, although it may complement one. It also does not intend to replicate <a href="https://pyscript.net" class="external">PyScript</a>, instead focusing on standard python (PyScript uses MicroPython) even at expense of general usability or home assistance access, and not a general automation script execution service. For most non-developer cases, <a href="https://pypi.org/project/homeassistant-cli/" class="external">homeassistant-cli</a> is a better choice, with pre-packaged access to devices, entities, services etc, or for occasional use the built-in <a href="https://www.home-assistant.io/integrations/debug_console" class="external">Debug Console</a>.</p>
 </div>
 <h2 id="home-assistants-debug-console">Home Assistant's Debug Console<a class="headerlink" href="#home-assistants-debug-console" title="Permanent link">&para;</a></h2>
-<p>Home Assistant 2026.11 added its own browser-based Python console, the <a href="https://www.home-assistant.io/integrations/debug_console/" class="external">Debug console</a>. See <a href="https://homeassistant-repl.rhizomatics.org.uk/usage/debug_console/">Debug Console</a> for how it compares, and which suits what.</p>
+<p>Home Assistant 2026.11 added its own browser-based Python console, the <a href="https://www.home-assistant.io/integrations/debug_console/" class="external">Debug console</a>. See <a href="https://homeassistant-repl.rhizomatics.org.uk/usage/debug_console/">Debug Console</a> for how it compares, and which suits what, and how to use REPL features from inside Debug Console.</p>
 <h2 id="agent-support">Agent Support<a class="headerlink" href="#agent-support" title="Permanent link">&para;</a></h2>
 <p>For coding agents, there is <a href="https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/">Exec Mode</a> and a <a href="https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/#agent-skill">marketplace skill</a>.</p>
 <p>To install the skill in Claude Code (2.1.275 or later) as a plugin:</p>
