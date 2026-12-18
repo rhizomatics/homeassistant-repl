@@ -4,7 +4,7 @@ A plugin is a plain Python file that is run at the start of every session. Use o
 
 Plugins live in a `plugins/` directory beside [`config.toml`](https://homeassistant-repl.rhizomatics.org.uk/configuration/client_configuration/index.md):
 
-```text
+```bash
 ~/.config/ha-repl/plugins/      # $XDG_CONFIG_HOME/ha-repl/plugins if that is set
   10-helpers.py
   20-bookmarks.py

@@ -903,7 +903,7 @@
   <span class="md-ellipsis">
     
   
-    Design principles
+    Design Principles
   
 
     
@@ -958,6 +958,8 @@
       
         
           
+        
+      
         
       
         
@@ -1022,6 +1024,36 @@
           </label>
           <ul class="md-nav__list">
             
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer/rfcs/0000-proposal/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18.1 4.8c-.1-.5-.5-.8-1-.8H13l.2 3h-2.4l.2-3H6.8c-.5 0-.9.4-1 .8l-2.7 14c-.1.6.4 1.2 1 1.2H10l.3-5h3.4l.3 5h5.8c.6 0 1.1-.6 1-1.2zM10.4 13l.2-4h2.6l.2 4z"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+    0000 proposal
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
               
             
               
@@ -1437,17 +1469,18 @@
     <ul class="md-nav__list" data-md-component="toc">
       
         <li class="md-nav__item">
-  <a href="#back-end-done" class="md-nav__link">
+  <a href="#ide-interface" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Back End [DONE]
+        IDE Interface
       
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
+    <nav class="md-nav" aria-label="IDE Interface">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
   <a href="#object-browser" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1456,8 +1489,7 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Object Browser">
-      <ul class="md-nav__list">
+</li>
         
           <li class="md-nav__item">
   <a href="#enhancements" class="md-nav__link">
@@ -1476,18 +1508,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#repl" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        REPL
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="REPL">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
   <a href="#strict-mode" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1497,20 +1517,15 @@
   </a>
   
 </li>
-        
-          <li class="md-nav__item">
-  <a href="#enhancements_1" class="md-nav__link">
+      
+        <li class="md-nav__item">
+  <a href="#other-enhancements" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Enhancements
+        Other Enhancements
       
     </span>
   </a>
-  
-</li>
-        
-      </ul>
-    </nav>
   
 </li>
       
@@ -1537,10 +1552,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#mvp-done" class="md-nav__link">
+  <a href="#already-done" class="md-nav__link">
     <span class="md-ellipsis">
       
-        MVP [DONE]
+        Already Done
       
     </span>
   </a>
@@ -2090,18 +2105,11 @@
 
 
 <h1 id="roadmap">Roadmap<a class="headerlink" href="#roadmap" title="Permanent link">&para;</a></h1>
-<p>Project aims are:</p>
-<ul>
-<li>exploring of the APIs in context of a live working instance</li>
-<li>trialling out snippets of code</li>
-<li>debugging code</li>
-<li>hotfixing issues that don't have built in support to do so from existing components.</li>
-</ul>
-<p>This is primarily for developers of custom components, and their agents, though may be of interest for other folk tinkering with Home Assistant. It is a potentially sharp tool, so NOT appropriate for general Home Assistant users.</p>
-<h2 id="back-end-done">Back End [DONE]<a class="headerlink" href="#back-end-done" title="Permanent link">&para;</a></h2>
-<p>A Marketplace component that taps into the Home Assistant and acts as a session server over web sockets: the Live Server, <code>ha_repl_server</code>.</p>
-<h2 id="object-browser">Object Browser<a class="headerlink" href="#object-browser" title="Permanent link">&para;</a></h2>
-<p>All of the objects in Home Assistant - entities, devices, actions, areas, labels etc - are represented live in an Object Explorer, a tree structure, nested by the "." split name and with the object type and integration_key at the root. The properties of objects can be inspected. </p>
+<p>Offer a convenient environment for developers to explore and debug Home Assistant integrations, and for agents to get first-hand fast feedback on new components and troubleshooting existing ones, with as many safeguards as can be without compromising core capabilities.</p>
+<h2 id="ide-interface">IDE Interface<a class="headerlink" href="#ide-interface" title="Permanent link">&para;</a></h2>
+<p>Offer an interface beyond a basic shell, possibly as a VSCode extension.</p>
+<h3 id="object-browser">Object Browser<a class="headerlink" href="#object-browser" title="Permanent link">&para;</a></h3>
+<p>Visualize the <code>objtree</code> and the properties of any of its nodes in a UI panel - all of the objects in Home Assistant - entities, devices, actions, areas, labels etc - represented live in an Object Explorer, a tree structure, nested by the "." split name and with the object type and integration_key at the root. The properties of objects can be inspected. </p>
 <p>Logical
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a> - &lt;integration&gt;
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>   - &lt;domain&gt;
@@ -2127,20 +2135,9 @@
 <li>Filter by area/label/floor/category/platform/domain/free text</li>
 <li>Handle legacy yaml entities without a <code>unique_id</code></li>
 <li>Actions that don't live in integrations, and other orphans</li>
+<li>A <code>this</code> var in the REPL that is the currently highlighted object in the Browser</li>
 </ul>
-<h2 id="repl">REPL<a class="headerlink" href="#repl" title="Permanent link">&para;</a></h2>
-<p>The REPL shell is a full Python REPL shell, with multi-line editing, history etc, living inside an asyncio loop that exposes the live Home Assistant instance as</p>
-<ul>
-<li><code>hass</code> - the <code>HomeAssistant</code> class at the root of the Python API</li>
-<li><code>obj[]</code> - the object tree exposed as a dictionary object</li>
-</ul>
-<p>So I can write code at the command line like:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">pir</span> <span class="o">=</span> <span class="n">obj</span><span class="p">[</span><span class="s2">"/rflink/binary_sensor/hall_pir"</span><span class="p">]</span>
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">pir</span><span class="o">.</span><span class="n">state</span> <span class="o">=</span> <span class="s2">"on"</span>  <span class="c1"># non-strict mode, sets entity state with repl as context</span>
-</span></code></pre></div>
-<p>The return value of the object is returned to the shell, value printed and available to Python code as <code>_</code>. Tracebacks are printed also, as if they were local (in general everything feels like its local)</p>
-<p>There is another special object, <code>this</code> which is the object currently highlighted in the Object Browser.</p>
-<h3 id="strict-mode">Strict Mode<a class="headerlink" href="#strict-mode" title="Permanent link">&para;</a></h3>
+<h2 id="strict-mode">Strict Mode<a class="headerlink" href="#strict-mode" title="Permanent link">&para;</a></h2>
 <p>This switch controls trade-off between shell convenience and ability to trial working code for a component.</p>
 <ul>
 <li>Control to switch it off in the toolbar of the REPL. </li>
@@ -2152,33 +2149,57 @@
 <li>if method can't be found looks for <code>async_</code> instead (could even strip all those off)</li>
 <li>'RegistryEntity<code>and</code>Entity<code>merged,</code>.hass` stripped</li>
 </ul>
-<h3 id="enhancements_1">Enhancements<a class="headerlink" href="#enhancements_1" title="Permanent link">&para;</a></h3>
+<h2 id="other-enhancements">Other Enhancements<a class="headerlink" href="#other-enhancements" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Drop down button to switch context between different Home Assistant instances</li>
 <li>Defined in the <code>ha-repl/config.toml</code> [DONE, as named servers picked with <code>--server NAME</code>; no drop down]</li>
 <li>Read-only Mode</li>
 <li>Control to switch it off in the toolbar of the REPL. </li>
 <li>Caveat about side-effects of supposedly read-only calls and difficulty of knowing what's really read-only. Possibly blanket ban on calling actions.</li>
-<li>Click thru from stacktrace to hass code</li>
-<li>Intellisense, e.g. pop up attribute suggestions when pressing <code>.</code> [DONE]</li>
-<li>Auto clone the source of current HA instance and keep tag aligned with release</li>
+<li>
+<p>Click thru from stacktrace to hass code</p>
+</li>
+<li>
+<p>Auto clone the source of current HA instance and keep tag aligned with release</p>
+</li>
 <li>[PARTLY DONE: <code>thing??</code> links to its source on GitHub at the version running, without a clone]</li>
 <li>On demand also for custom components, both this and core can be disabled for space constrained devices, with <code>inspect.getsource</code> as backup</li>
 </ul>
 <h2 id="improvements">Improvements<a class="headerlink" href="#improvements" title="Permanent link">&para;</a></h2>
 <ul>
-<li>Make the main package more unique and HA specific than <code>dev_shell</code> [DONE]</li>
-<li><code>homeassistant-repl</code></li>
-<li>Allow it to be set up easily inside any python code (async compatibility)? [DONE]</li>
-<li><code>homeassistant_repl.connect()</code></li>
 <li>Efficient transfer of large <code>sql</code> results<ul>
 <li>Today a result is built whole in Home Assistant's memory several times over (fetched rows, Arrow arrays, Arrow IPC bytes, base64 text) and sent as one JSON websocket message, about a third larger than the data. <code>max_rows</code> is the only protection for a large recorder database</li>
 <li>Move it to a separate HTTP endpoint in the server component that streams raw Arrow record batches as binary, built chunk by chunk from the database cursor, so server memory stays at one chunk and nothing is base64 encoded</li>
 <li>Registered as a Home Assistant HTTP view, it keeps what the websocket gave: same port, and Home Assistant's own token authentication</li>
 <li>Client reads the batches as they arrive and hands them to polars without copying, opening the way to lazy or paged results</li>
-<li>Building the Arrow data and its base64 text now runs in an executor job rather than on Home Assistant's event loop [DONE]</li>
 </ul>
 </li>
+</ul>
+<h2 id="other-ideas">Other Ideas<a class="headerlink" href="#other-ideas" title="Permanent link">&para;</a></h2>
+<ul>
+<li>VSCode extension</li>
+<li>http caching, using <code>niquests-cache</code></li>
+<li>Way to grep the method names or attributes to find where something is hidden</li>
+<li>Also hass.data which is the usual place to hide useful things</li>
+<li>safe(r) mode - remove things like stop</li>
+<li>Event subscription and visualization</li>
+<li>Everything runs in the async loop, non async code wrapped as async in HA compatible way. Warn about blocking calls in non-strict</li>
+<li>Persisting context across invocations [DONE: a named session inside Home Assistant keeps its variables until reset or restart]</li>
+<li>Appdaemon support</li>
+<li>Ability to reload custom component classes within the shell <code>reload(x)</code> for fast feedback debug/development</li>
+<li><code>jurigged</code></li>
+<li>Redirect log statements captured </li>
+<li>Tighter authN / authZ / encryption</li>
+<li>Session swithcer</li>
+</ul>
+<h2 id="already-done">Already Done<a class="headerlink" href="#already-done" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Intellisense, e.g. pop up attribute suggestions when pressing <code>.</code> [DONE]</li>
+<li>Work inside iPython [DONE]</li>
+<li>Make the main package more unique and HA specific than <code>dev_shell</code> [DONE]</li>
+<li><code>homeassistant-repl</code></li>
+<li>Allow it to be set up easily inside any python code (async compatibility)? [DONE]</li>
+<li><code>homeassistant_repl.connect()</code></li>
 <li>Remove <code>rich</code> from the server side [DONE]<ul>
 <li>Tracebacks from inside Home Assistant are rendered there as rich text and shipped as a string; send the raw traceback data and render on the client instead (<a href="https://github.com/ploomber/debuglater" class="external">debuglater</a> may be an option for serializing it)</li>
 <li>Same for values and <code>help()</code> output, so <code>ha-repl --json exec</code> gets clean data from both sides</li>
@@ -2190,24 +2211,9 @@
 <li>README links point at the documentation site, and the README says how to install and configure the Live Server</li>
 </ul>
 </li>
-</ul>
-<h2 id="other-ideas">Other Ideas<a class="headerlink" href="#other-ideas" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Work inside iPython [DONE]</li>
-<li>VSCode extension</li>
-<li>http caching, using <code>niquests-cache</code></li>
-<li>API Mode</li>
-<li>API access only, also no need of Marketplace components [DONE]</li>
-<li>TBD: whether actions/services get folded into the object tree, or left separate</li>
-<li>Other bindings</li>
-<li>sql() for the sqlite DB [DONE]<ul>
-<li>or support for a client-side sql client ui</li>
-</ul>
-</li>
-<li>api() shortcuts for HA APIs [DONE]<ul>
-<li>https://developers.home-assistant.io/docs/api/rest/</li>
-</ul>
-</li>
+<li>Auto-complete support [DONE]</li>
+<li><code>jedi</code>? an LSP? [<code>jedi</code>, plus a walk of the live object tree]</li>
+<li>will require to augment rather than replace auto-complete for core python</li>
 <li>REPL improvements</li>
 <li><code>rich</code> formatting [DONE]</li>
 <li><a href="https://ipython.org/features/" class="external">iPython features</a><ul>
@@ -2223,41 +2229,24 @@
 <li>common shortcuts, e.g. to a sensor or set of entities</li>
 </ul>
 </li>
-<li>Way to grep the method names or attributes to find where something is hidden</li>
-<li>Also hass.data which is the usual place to hide useful things</li>
 <li>Notebook support, e.g. Marimo [DONE]</li>
-<li>safe(r) mode - remove things like stop</li>
-<li>[PARTLY DONE: <strong>Expose hass</strong> and <strong>Expose sql</strong> switches, with time limits; only an admin can switch one on]</li>
-<li>Event subscription and visualization</li>
-<li>Auto-complete support [DONE]</li>
-<li><code>jedi</code>? an LSP? [<code>jedi</code>, plus a walk of the live object tree]</li>
-<li>will require to augment rather than replace auto-complete for core python</li>
-<li>Everything runs in the async loop, non async code wrapped as async in HA compatible way. Warn about blocking calls in non-strict</li>
-<li>Persisting context across invocations [DONE: a named session inside Home Assistant keeps its variables until reset or restart]</li>
-<li>Appdaemon support</li>
-<li>Multiple sessions with a session switcher and optional names [DONE as <code>-s NAME</code>; no switcher]</li>
-<li>Ability to reload custom component classes within the shell <code>reload(x)</code> for fast feedback debug/development</li>
-<li><code>jurigged</code></li>
-<li>Redirect log statements captured </li>
-<li>Tight authN / authZ / encryption</li>
-<li>[PARTLY DONE: every command admin only, over Home Assistant's own websocket and tokens]</li>
+<li>Other bindings</li>
+<li>sql() for the sqlite DB [DONE]<ul>
+<li>or support for a client-side sql client ui</li>
 </ul>
-<h2 id="mvp-done">MVP [DONE]<a class="headerlink" href="#mvp-done" title="Permanent link">&para;</a></h2>
-<ul>
-<li>Basic REPL</li>
-<li>strict mode only</li>
-<li><code>hass</code> binding only (entities accessible via usual hass calls)</li>
-<li>packaged as CLI with <code>exec</code> and interactive mode, session name and session reset flag and <code>HASS_SERVER</code></li>
-<li>Object browser</li>
-<li>out of scope</li>
-<li>so also no <code>this</code> or <code>obj[]</code></li>
-<li>VSCode integration</li>
-<li>out of scope</li>
-<li>Marketplace (HACS) Component</li>
-<li>server side session management (session reused indefinitely until reset)</li>
-<li>stdout and traceback reflection to shell</li>
-<li>admin-only websocket</li>
-<li>clean up sessions after x hours</li>
+</li>
+<li>api() shortcuts for HA APIs [DONE]<ul>
+<li>https://developers.home-assistant.io/docs/api/rest/</li>
+</ul>
+</li>
+<li>API Mode</li>
+<li>API access only, also no need of Marketplace components [DONE]</li>
+<li>Multiple sessions with  optional names [DONE as <code>-s NAME</code>]</li>
+<li><strong>Expose hass</strong> and <strong>Expose sql</strong> switches, with time limits; only an admin can switch one on</li>
+<li>Tighten AuthN/AuthZ</li>
+<li>Every command admin only, over Home Assistant's own websocket and tokens</li>
+<li>SQL Builder improvements</li>
+<li>Building the Arrow data and its base64 text now runs in an executor job rather than on Home Assistant's event loop [DONE]</li>
 </ul>
 
 

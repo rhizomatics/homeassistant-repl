@@ -32,5 +32,5 @@ Home Assistant REPL is a Python shell for developers of Home Assistant custom co
 - [Examples](https://homeassistant-repl.rhizomatics.org.uk/examples/index.md): Worked examples in API and live modes - the object tree, registries, `hass`, and SQL queries on states, events and statistics
 - [Frequently Asked Questions](https://homeassistant-repl.rhizomatics.org.uk/help/faqs/index.md): The common error messages - integration not installed or loaded, unauthorized, `sql` missing, Home Assistant not responding, lost session variables - and what to do
 - [Troubleshooting](https://homeassistant-repl.rhizomatics.org.uk/help/troubleshooting/index.md): Known limitations, and how to report a problem with the server component
-- [Design principles](https://homeassistant-repl.rhizomatics.org.uk/developer/design_principles/index.md): Design principles behind the client/server split
+- [Design Principles](https://homeassistant-repl.rhizomatics.org.uk/developer/design_principles/index.md): Design principles behind the client/server split
 

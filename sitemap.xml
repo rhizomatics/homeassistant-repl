@@ -71,6 +71,11 @@
         <changefreq>daily</changefreq>
     </url>
     <url>
+        <loc>https://homeassistant-repl.rhizomatics.org.uk/developer/rfcs/0000-proposal/</loc>
+        <lastmod>2026-12-18</lastmod>
+        <changefreq>daily</changefreq>
+    </url>
+    <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/developer/rfcs/0001-persistent-config/</loc>
         <lastmod>2026-12-18</lastmod>
         <changefreq>daily</changefreq>
