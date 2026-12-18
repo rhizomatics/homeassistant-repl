@@ -617,7 +617,7 @@ def _resolve(
                 return None
             try:
                 return _Value(found.obj[index])
-            except Exception:  # noqa: BLE001 - a missing key is just nothing to complete
+            except Exception:  # ruff: ignore[catch-exception-or-base-exception] - a missing key is just nothing to complete
                 return _ABSENT
         case ast.Call(func=func):
             found = _resolve(func, namespace, bound)
@@ -812,7 +812,7 @@ def _attribute(found: _Value | _Type, name: str) -> _Found | None:
         if _inspectable(obj):
             try:
                 return _Value(getattr(obj, name))
-            except Exception:  # noqa: BLE001 - not there is nothing to complete
+            except Exception:  # ruff: ignore[catch-exception-or-base-exception]
                 return _ABSENT
         raw = inspect.getattr_static(obj, name, _MISSING)
         owner = obj if isinstance(obj, type) else type(obj)
@@ -884,7 +884,7 @@ def _own(obj: Any, name: str) -> Any:
     without running anything. _MISSING if it hasn't one."""
     try:
         # Past any __getattribute__ of the object's own class.
-        own = object.__getattribute__(obj, "__dict__")  # noqa: PLC2801
+        own = object.__getattribute__(obj, "__dict__")  # ruff: ignore[unnecessary-dunder-call]
     except AttributeError:
         own = None
     if type(own) is dict and name in own:
@@ -937,7 +937,7 @@ def _annotations(obj: Any) -> dict[str, str]:
     """Annotations as written, as strings - without evaluating them."""
     try:
         return annotationlib.get_annotations(obj, format=annotationlib.Format.STRING)
-    except Exception:  # noqa: BLE001 - no annotations to go by
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception]
         return {}
 
 
@@ -1002,7 +1002,7 @@ def _members(found: _Value | _Type) -> dict[str, Item]:
         classes = obj.__mro__ if isinstance(obj, type) else type(obj).__mro__
         try:
             # Past any __getattribute__ of the object's own class.
-            own = object.__getattribute__(obj, "__dict__")  # noqa: PLC2801
+            own = object.__getattribute__(obj, "__dict__")  # ruff: ignore[unnecessary-dunder-call]
         except AttributeError:
             own = {}
     else:

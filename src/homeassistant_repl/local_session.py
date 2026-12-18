@@ -63,7 +63,7 @@ class LocalSession:
             # Cancellation of the caller (a timeout) must propagate, not be
             # reported as the snippet's own error.
             raise
-        except BaseException as err:  # noqa: BLE001 - report everything, incl. SystemExit
+        except BaseException as err:  # ruff: ignore[catch-exception-or-base-exception] - report everything, incl. SystemExit
             _print_error(err)
             return False
         if value is not None and echo:

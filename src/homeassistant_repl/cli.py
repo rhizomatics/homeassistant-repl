@@ -239,7 +239,7 @@ async def _dispatch(args: argparse.Namespace, connection: Connection) -> int:
 async def _exec(client: Client, args: argparse.Namespace) -> int:
     if args.file:
         # One-shot CLI read, not a hot path - a threaded read would be overkill.
-        with open(args.file, encoding="utf-8") as fp:  # noqa: ASYNC230
+        with open(args.file, encoding="utf-8") as fp:  # ruff: ignore[blocking-open-call-in-async-function]
             code = fp.read()
     elif args.code in (None, "-"):
         if args.code is None and sys.stdin.isatty():

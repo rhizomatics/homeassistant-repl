@@ -338,7 +338,7 @@ class LiveSession:
                     value = await self.local.evaluate(source, echo=echo)
             except asyncio.CancelledError:
                 raise
-            except BaseException as err:  # noqa: BLE001 - report everything, incl. SystemExit
+            except BaseException as err:  # ruff: ignore[catch-exception-or-base-exception] - report everything, incl. SystemExit
                 self.capture.error = format_error(err)
                 ok = False
             else:
@@ -574,7 +574,7 @@ def _ship(name: str, value: Any) -> str | None:
         text = repr(value)
         if len(text) > _MAX_SHIPPED_CHARS or ast.literal_eval(text) != value:
             return None
-    except Exception:  # noqa: BLE001 - any failure just means "can't be copied"
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception] - any failure just means "can't be copied"
         return None
     return f"{name} = {template.format(text)}"
 

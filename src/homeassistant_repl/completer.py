@@ -152,7 +152,7 @@ class HaCompleter(Completer):
                 source=expression,
                 cursor=len(expression),
             )
-        except Exception:  # noqa: BLE001 - not answered, for whatever reason
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception] - not answered, for whatever reason
             return None
         return answer.get(kind)
 
@@ -250,7 +250,7 @@ class HaCompleter(Completer):
                 given=dict(given),
             )
             items = [Item(**item) for item in answer.get("strings") or []]
-        except Exception:  # noqa: BLE001 - not answered: nothing to offer, and not asked again until the next command
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception] - not answered: nothing to offer, and not asked again until the next command
             items = []
         self._strings[slot] = items
 
@@ -277,7 +277,7 @@ class HaCompleter(Completer):
         try:
             script = jedi.Interpreter(bare.text, [self.namespace])
             found = script.complete(bare.cursor_position_row + 1, bare.cursor_position_col)
-        except Exception:  # noqa: BLE001 - jedi failing is nothing to complete
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception] - jedi failing is nothing to complete
             return []
         found = sorted(
             (c for c in found if matches(c.name, typed)),
@@ -339,7 +339,7 @@ class HaCompleter(Completer):
             if err.code == "unknown_command":
                 self.remote = False
             return None
-        except Exception:  # noqa: BLE001 - a lost connection is no completions
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception] - a lost connection is no completions
             return None
         if keep:
             self._answers[source] = answer
@@ -456,7 +456,7 @@ class SignatureHelp:
                 source=key,
                 cursor=len(key),
             )
-        except Exception:  # noqa: BLE001 - remembered, so not asked again on every redraw
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception] - remembered, so not asked again on every redraw
             answer = {"signature": None}
         finally:
             self._asking.discard(key)

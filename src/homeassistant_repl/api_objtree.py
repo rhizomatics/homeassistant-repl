@@ -124,7 +124,7 @@ class OrderedItemsView(_OrderedView, ItemsView, Sequence):  # type: ignore[misc]
     pass
 
 
-class ApiPlatform(str):  # noqa: FURB189 - has to be a real str: compared, printed, sent as JSON
+class ApiPlatform(str):  # -  has to be a real str: compared, printed, sent as JSON  # ruff: ignore[subclass-builtin]
     """The integration an entity belongs to. A plain string - "mqtt" - that
     can also be read the way a live entity's `platform` is, as
     `platform.platform_name` and `platform.domain`, so the same expression
@@ -148,7 +148,7 @@ class ApiPlatform(str):  # noqa: FURB189 - has to be a real str: compared, print
         return str(self)
 
 
-class ApiRegistryEntry(dict[str, Any]):  # noqa: FURB189 - has to be a real dict, as above
+class ApiRegistryEntry(dict[str, Any]):  # has to be a real dict, as above  # ruff: ignore[subclass-builtin]
     """An entity's registry entry. A dict, that can also be read the way a
     live entity's `registry_entry` is - `registry_entry.unique_id` - so the
     same expression works on an ApiEntity and on a real Entity."""
@@ -498,7 +498,7 @@ class Cache:
                 category="services",
             )
             translations = reply.get("resources", {})
-        except Exception:  # noqa: BLE001 - actions are just less well described without
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception] - actions are just less well described without
             translations = {}
         self.actions = {
             (domain, service): _to_action(self.client, domain, service, described, translations)

@@ -134,7 +134,7 @@ def _attributes(thing: Any, *, private: bool, methods: bool) -> list[tuple[str, 
             continue
         try:
             attr = getattr(thing, name)
-        except Exception as err:  # noqa: BLE001 - a property can raise anything
+        except Exception as err:  # ruff: ignore[catch-exception-or-base-exception] - a property can raise anything
             attr = _Text(f"<{type(err).__name__}: {err}>")
         if inspect.isroutine(attr) or inspect.isclass(attr):
             if not methods:
@@ -187,7 +187,7 @@ def _summary(thing: Any, width: int) -> Text:
     if is_class:
         section("Create:", [_wrap(f"  {cls.__qualname__}{_signature(cls)}", width)])
     else:
-        call = getattr(cls, "__call__", None)  # noqa: B004 - the method itself is wanted
+        call = getattr(cls, "__call__", None)  #  the method itself is wanted  # ruff: ignore[unreliable-callable-check]
         if inspect.isfunction(call):
             sig = _signature(call, drop_self=True)
             section("Call it:", [_wrap(f"  {_name_of(thing)}{sig}", width)])

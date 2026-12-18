@@ -445,7 +445,7 @@ async def test_api_platform_and_registry_entry_are_their_plain_types_too():
     entry = ApiRegistryEntry({"unique_id": "u1", "not an identifier": 1})
     assert entry.unique_id == "u1"
     with pytest.raises(AttributeError, match="nope"):
-        entry.nope  # noqa: B018 - the attribute read is what's tested
+        entry.nope  # the attribute read is what's tested  # ruff: ignore[useless-expression]
     assert "unique_id" in dir(entry)
     assert "not an identifier" not in dir(entry)
 

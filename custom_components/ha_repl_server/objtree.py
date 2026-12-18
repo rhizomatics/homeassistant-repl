@@ -137,7 +137,7 @@ def _require_str(value: Any, what: str = "path") -> str:
     return value
 
 
-class ApiPlatform(str):  # noqa: FURB189 - has to be a real str: compared, printed, sent as JSON
+class ApiPlatform(str):  # ruff: ignore[subclass-builtin]
     """The integration an entity belongs to. A plain string - "mqtt" - that
     can also be read the way a live entity's `platform` is, as
     `platform.platform_name` and `platform.domain`, so the same expression
@@ -164,7 +164,7 @@ class ApiPlatform(str):  # noqa: FURB189 - has to be a real str: compared, print
         return str(self)
 
 
-class ApiRegistryEntry(dict[str, Any]):  # noqa: FURB189 - has to be a real dict, as above
+class ApiRegistryEntry(dict[str, Any]):  # ruff: ignore[subclass-builtin]
     """An entity's registry entry. A dict, that can also be read the way a
     live entity's `registry_entry` is - `registry_entry.unique_id` - so the
     same expression works on an ApiEntity and on a real Entity.

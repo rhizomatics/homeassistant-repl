@@ -380,7 +380,7 @@ async def ws_sql(hass: HomeAssistant, connection: websocket_api.ActiveConnection
     start = time.perf_counter()
     try:
         result = await sql(hass, msg["query"], max_rows=msg["max_rows"], raw=msg["raw"])
-    except Exception as err:  # noqa: BLE001 - a bad query is the caller's to see, whatever the driver raised
+    except Exception as err:  # ruff: ignore[catch-exception-or-base-exception] - a bad query is the caller's to see, whatever the driver raised
         message = str(err) if isinstance(err, SqlError) else f"{type(err).__name__}: {err}"
         act.log("%s's query failed in %.3fs: %s", who, time.perf_counter() - start, message, problem=True)
         _send_error(hass, connection, msg["id"], "sql_error", message)

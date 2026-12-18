@@ -180,7 +180,7 @@ class Session:
                 if current is not None and current.cancelling():
                     raise
                 result.error = _format_error(err)
-            except BaseException as err:  # noqa: BLE001 - report everything, incl. SystemExit
+            except BaseException as err:  # ruff: ignore[catch-exception-or-base-exception] - report everything, incl. SystemExit
                 result.error = _format_error(err)
             finally:
                 self._running = None
@@ -249,7 +249,7 @@ def _plain_text(value: Any, *, width: int) -> str:
     shows instead, and what `ha-repl --json` reports."""
     try:
         return pprint.pformat(value, width=width, sort_dicts=False)
-    except Exception as err:  # noqa: BLE001 - a broken __repr__ can raise anything
+    except Exception as err:  # ruff: ignore[catch-exception-or-base-exception] - a broken __repr__ can raise anything
         return f"<repr-error {str(err)!r}>"
 
 
@@ -322,7 +322,7 @@ def _encode(value: Any, budget: list[int], ancestors: set[int]) -> Any:
         return {"t": "repr", "r": "..."}
     try:
         parts = _parts(value, kind)
-    except Exception:  # noqa: BLE001 - a property or descriptor can raise anything
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception] - a property or descriptor can raise anything
         parts = None
     if parts is None:
         return {"t": "repr", "r": _encode_repr(value, budget)}
@@ -347,7 +347,7 @@ def _encode(value: Any, budget: list[int], ancestors: set[int]) -> Any:
 def _encode_repr(value: Any, budget: list[int]) -> str:
     try:
         text = repr(value)
-    except Exception as err:  # noqa: BLE001 - a broken __repr__ can raise anything
+    except Exception as err:  # ruff: ignore[catch-exception-or-base-exception] - a broken __repr__ can raise anything
         text = f"<repr-error {str(err)!r}>"
     budget[0] -= len(text)
     if budget[0] < 0:
@@ -499,7 +499,7 @@ class _Look:
             return _cut("...")
         try:
             parts = _parts(value, kind)
-        except Exception:  # noqa: BLE001 - a property or descriptor can raise anything
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception] - a property or descriptor can raise anything
             parts = None
         if parts is None:
             # What show() was given is always opened up, whatever the depth.
@@ -542,7 +542,7 @@ class _Look:
     def _repr(self, value: Any) -> Any:
         try:
             text = repr(value)
-        except Exception as err:  # noqa: BLE001 - a broken __repr__ can raise anything
+        except Exception as err:  # ruff: ignore[catch-exception-or-base-exception] - a broken __repr__ can raise anything
             text = f"<repr-error {str(err)!r}>"
         if len(text) > self.max_string:
             text = f"{text[: self.max_string]}...+{len(text) - self.max_string}"
@@ -552,7 +552,7 @@ class _Look:
     def _attributes(self, value: Any) -> list[tuple[str, Any]]:
         try:
             names = dir(value)
-        except Exception:  # noqa: BLE001 - a __dir__ of its own can raise anything
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception] - a __dir__ of its own can raise anything
             names = []
         found: list[tuple[str, Any]] = []
         for name in names:
@@ -560,7 +560,7 @@ class _Look:
                 continue
             try:
                 attr = getattr(value, name)
-            except Exception as err:  # noqa: BLE001 - a property can raise anything
+            except Exception as err:  # ruff: ignore[catch-exception-or-base-exception] - a property can raise anything
                 attr = _Shown(f"<{type(err).__name__}: {err}>")
             if inspect.isroutine(attr) or inspect.isclass(attr):
                 if not self.methods:
@@ -697,7 +697,7 @@ async def _outcome(run: Any) -> tuple[Any, BaseException | None]:
         return await run, None
     except asyncio.CancelledError:
         raise
-    except BaseException as err:  # noqa: BLE001 - handed back, to be reported
+    except BaseException as err:  # ruff: ignore[catch-exception-or-base-exception] - handed back, to be reported
         return None, err
 
 
@@ -883,7 +883,7 @@ def _attribute_types(thing: Any, cls: type, *, skip: set[str]) -> dict[str, str]
     for klass in reversed(cls.__mro__):
         try:
             annotations = annotationlib.get_annotations(klass, format=annotationlib.Format.STRING)
-        except Exception:  # noqa: BLE001 - a class's __annotate__ can raise anything
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception] - a class's __annotate__ can raise anything
             annotations = {}
         for name, annotation in annotations.items():
             if not name.startswith("_") and name not in skip:
@@ -936,12 +936,12 @@ def _format_signature(target: Any, *, drop_self: bool = False, drop_return: tupl
     if _FORWARDREF_FORMAT is not None:
         try:
             sig = inspect.signature(target, annotation_format=_FORWARDREF_FORMAT)
-        except Exception:  # noqa: BLE001 - fall through to the attempts below
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception] - fall through to the attempts below
             sig = None
     if sig is None:
         try:
             sig = inspect.signature(target, eval_str=True)
-        except Exception:  # noqa: BLE001 - unresolvable forward refs can raise almost
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception] - unresolvable forward refs can raise almost
             # anything (NameError, AttributeError, ...); a signature with raw/partial
             # annotations is still better than losing the method entirely.
             try:
@@ -965,7 +965,7 @@ def _message(err: BaseException) -> str:
     __str__ is broken - which mustn't stop the error being reported."""
     try:
         return str(err)
-    except Exception:  # noqa: BLE001 - a broken __str__ can raise anything
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception] - a broken __str__ can raise anything
         return "<exception str() failed>"
 
 

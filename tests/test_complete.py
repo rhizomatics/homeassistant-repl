@@ -938,7 +938,7 @@ class Annotated:
         return []
 
 
-class OwnValues(dict):  # noqa: FURB189 - a dict with a method of its own is what's tested
+class OwnValues(dict):  # a dict with a method of its own is what's tested  # ruff: ignore[subclass-builtin]
     def values(self):
         touched.append("call")
         return super().values()

@@ -348,7 +348,7 @@ async def test_entity_reads_like_a_live_entity(tree: ApiObjTree):
     assert entry.platform == entry["platform"] == "hue"
     assert entity.unique_id == entry.get("unique_id")
     with pytest.raises(AttributeError):
-        entry.no_such_field  # noqa: B018
+        entry.no_such_field  # ruff: ignore[useless-expression]
 
     assert entity.available is True
     assert entity.enabled is True
