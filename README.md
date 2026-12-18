@@ -88,11 +88,11 @@ API Mode with standard Home Assistant REST and WebSocket APIs, find out more at 
   - Browse tables and schemas, send SQL queries, extract dataframes, use the simplified virtual views
 - A frisson of danger
 
+The live server also has entities, switches and a pre-built dashboard to make it easier to monitor and control, and all remote access is controlled by standard Home Assistant tokens.
 
 ## Installing the Live Server
 
-Live and exec modes need the Live Server integration on the Home Assistant they connect to; API mode doesn't. It's for
-Home Assistant 2026.8 or later, and lets admin users run any Python inside Home Assistant, so only install it where
+Requires Home Assistant 2026.8 or later, and since admin users can run any Python inside Home Assistant, only install it where
 every admin account is fully trusted.
 
 1. In the Marketplace (HACS on older Home Assistant), search for *Home Assistant REPL* and choose **Download**. It's in the default repository, so need to register a custom repo first.
@@ -124,7 +124,7 @@ See the [Roadmap](https://homeassistant-repl.rhizomatics.org.uk/help/roadmap/) f
 
 ## Home Assistant's Debug Console
 
-Home Assistant 2026.11 added its own browser-based Python console, the [Debug console](https://www.home-assistant.io/integrations/debug_console/). See [Debug Console](https://homeassistant-repl.rhizomatics.org.uk/usage/debug_console/) for how it compares, and which suits what.
+Home Assistant 2026.11 added its own browser-based Python console, the [Debug console](https://www.home-assistant.io/integrations/debug_console/). See [Debug Console](https://homeassistant-repl.rhizomatics.org.uk/usage/debug_console/) for how it compares, and which suits what, and how to use REPL features from inside Debug Console.
 
 ## Agent Support
 
