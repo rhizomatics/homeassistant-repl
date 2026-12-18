@@ -1,6 +1,6 @@
 # Home Assistant REPL
 
-[![Rhizomatics Open Source](https://img.shields.io/badge/rhizomatics%20open%20source-lightseagreen)](https://github.com/rhizomatics) [![managed by hq](https://raw.githubusercontent.com/rhizomatics/hq/main/assets/badge-managed-by-hq.svg)](https://hq.rhizomatics.org.uk/) [![Quality scale: Platinum (self-assessed)](https://img.shields.io/badge/quality%20scale-platinum%20(self--assessed)-e5e4e2)](https://github.com/rhizomatics/homeassistant-repl/blob/main/custom_components/ha_repl_server/quality_scale.yaml)
+[![Rhizomatics Open Source](https://img.shields.io/badge/rhizomatics%20open%20source-lightseagreen)](https://github.com/rhizomatics) [![managed by hq](https://raw.githubusercontent.com/rhizomatics/hq/main/assets/badge-managed-by-hq.svg)](https://hq.rhizomatics.org.uk/) [![Home Assistant Marketplace][marketplacebadge]][marketplace] [![Quality scale: Platinum (self-assessed)](https://img.shields.io/badge/quality%20scale-platinum%20(self--assessed)-e5e4e2)](https://github.com/rhizomatics/homeassistant-repl/blob/main/custom_components/ha_repl_server/quality_scale.yaml)
 <!-- ha-marketplace:exclude-start -->
 ![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/rhizomatics/homeassistant-repl/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/homeassistant-repl)](https://pypi.org/project/homeassistant-repl/)
@@ -85,9 +85,7 @@ Live and exec modes need the Live Server integration on the Home Assistant they 
 Home Assistant 2026.8 or later, and lets admin users run any Python inside Home Assistant, so only install it where
 every admin account is fully trusted.
 
-1. In the Marketplace (HACS on older Home Assistant), search for *Home Assistant REPL* and choose **Download**. While
-   it isn't in the default repository, add `https://github.com/rhizomatics/homeassistant-repl` as a custom repository
-   first, from the top-right menu
+1. In the Marketplace (HACS on older Home Assistant), search for *Home Assistant REPL* and choose **Download**. It's in the default repository, so need to register a custom repo first.
 2. Restart Home Assistant
 3. Go to **Settings > Devices & services > Add integration**, choose **Home Assistant REPL Live Server**, and confirm
    that you understand what it allows. There is nothing else to fill in
@@ -154,3 +152,6 @@ These are all current with Python v3, there are others like dreampie that didn't
 ### Other Home Assistant CLIs
 - [ha-tool](https://github.com/szsolt/ha-tool) - Query tool for entities and history
 - [homeassistant-cli](https://pypi.org/project/homeassistant-cli/) - Simplified API calls for command line use
+
+[marketplace]: https://www.home-assistant.io/integrations/marketplace
+[marketplacebadge]: https://img.shields.io/badge/Home%20Assistant-Marketplace-blue.svg

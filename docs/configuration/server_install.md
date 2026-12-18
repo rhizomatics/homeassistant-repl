@@ -11,9 +11,8 @@ A Home Assistant Marketplace (HACS on older versions of Home Assistant) componen
 
 Needed for `live` mode only, since `api` mode only uses standard Home Assistant APIs.
 
-Install via Marketplace (in the *Tools* page):
+Install via Marketplace (in the *Tools* page), its one of the built-in repos, so can be found in the main catalogue:
 
- - it's not in the default Marketplace repository, so you'll have to add `https://github.com/rhizomatics/homeassistant-repl` as a Custom Repository from the top-right dot menu first
  - Search for *Home Assistant REPL* in the Marketplace menu and choose *Download*
  - Restart Home Assistant for it to recognize the new custom component available
  - From **Settings → Devices & services → Add integration** find **Home Assistant REPL Server** in the list and install, there's no further config needed
