@@ -1942,7 +1942,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from typing import Any
 
-    from homeassistant_repl.plugin import MODE, hass, obj  # noqa: TC004
+    from homeassistant_repl.plugin import MODE, hass, obj
 ```
 
 The `noqa` is for Ruff, which otherwise points out that the names are used at run time. The module only declares the names and binds none of them, so importing from it outside `TYPE_CHECKING` fails.
