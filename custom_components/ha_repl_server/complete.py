@@ -812,7 +812,7 @@ def _attribute(found: _Value | _Type, name: str) -> _Found | None:
         if _inspectable(obj):
             try:
                 return _Value(getattr(obj, name))
-            except Exception:  # ruff: ignore[catch-exception-or-base-exception]
+            except Exception:  # ruff: ignore[catch-exception-or-base-exception] - not there is nothing to complete
                 return _ABSENT
         raw = inspect.getattr_static(obj, name, _MISSING)
         owner = obj if isinstance(obj, type) else type(obj)
@@ -937,7 +937,7 @@ def _annotations(obj: Any) -> dict[str, str]:
     """Annotations as written, as strings - without evaluating them."""
     try:
         return annotationlib.get_annotations(obj, format=annotationlib.Format.STRING)
-    except Exception:  # ruff: ignore[catch-exception-or-base-exception]
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception] - no annotations to go by
         return {}
 
 
