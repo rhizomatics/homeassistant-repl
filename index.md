@@ -57,7 +57,7 @@ These modes require a custom component to be [installed](https://homeassistant-r
 
 Live and exec modes need the Live Server integration on the Home Assistant they connect to; API mode doesn't. It's for Home Assistant 2026.8 or later, and lets admin users run any Python inside Home Assistant, so only install it where every admin account is fully trusted.
 
-1. In the Marketplace (HACS on older Home Assistant), search for *Home Assistant REPL* and choose **Download**. While it isn't in the default repository, add `https://github.com/rhizomatics/homeassistant-repl` as a custom repository first, from the top-right menu
+1. In the Marketplace (HACS on older Home Assistant), search for *Home Assistant REPL* and choose **Download**. It's in the default repository, so need to register a custom repo first.
 1. Restart Home Assistant
 1. Go to **Settings > Devices & services > Add integration**, choose **Home Assistant REPL Live Server**, and confirm that you understand what it allows. There is nothing else to fill in
 
