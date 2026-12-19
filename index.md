@@ -2,7 +2,7 @@
 
 A REPL shell designed for Home Assistant custom component developers, tinkerers and native Python speakers. Makes it easy as pie!
 
-It is an opinionated REPL ([Read-Eval-Print-Loop](https://en.wikipedia.org/wiki/Read%E2%80%93eval%E2%80%93print_loop)) shell, with an optional Live Server on Home Assistant Marketplace, that aims are to make it easier without any configuration to:
+It is an opinionated REPL ([Read-Eval-Print-Loop](https://en.wikipedia.org/wiki/Read%E2%80%93eval%E2%80%93print_loop)) shell, with an optional Live Server on Home Assistant Marketplace, makes it easier to:
 
 - Explore APIs in context of a live working instance
 - Trial snippets of code
