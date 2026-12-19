@@ -14,14 +14,14 @@
 
 <img src="https://homeassistant-repl.rhizomatics.org.uk/assets/icon.png" width="128" height="128" align="left" alt="A slice of cherry pie, drawn like a 1990s Visual Basic icon">
 
-A REPL shell custom designed for Home Assistant custom component developers, tinkerers and native Python speakers. Makes it easy as pie!
+A REPL shell designed for Home Assistant custom component developers, tinkerers and native Python speakers. Makes it easy as pie!
 
 It is an opinionated REPL ([Read-Eval-Print-Loop](https://en.wikipedia.org/wiki/Read–eval–print_loop)) shell, with an optional Live Server on Home Assistant Marketplace, that aims are to make it easier without any configuration to:
 
-- Exploring of the APIs in context of a live working instance
-- Trialling out snippets of code
-- Debugging code (but see note below)
-- Hotfixing issues that don't have built in support to do so from existing components.
+- Explore APIs in context of a live working instance
+- Trial snippets of code
+- Debug code (but see note below)
+- Hotfix issues that don't have built in support to do so from existing components.
 
 <!-- termynal -->
 ```bash
