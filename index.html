@@ -2127,13 +2127,13 @@
 <!-- ha-marketplace:exclude-end -->
 
 <p><img src="https://homeassistant-repl.rhizomatics.org.uk/assets/icon.png" width="128" height="128" align="left" alt="A slice of cherry pie, drawn like a 1990s Visual Basic icon"></p>
-<p>A REPL shell custom designed for Home Assistant custom component developers, tinkerers and native Python speakers. Makes it easy as pie!</p>
+<p>A REPL shell designed for Home Assistant custom component developers, tinkerers and native Python speakers. Makes it easy as pie!</p>
 <p>It is an opinionated REPL (<a href="https://en.wikipedia.org/wiki/Read–eval–print_loop" class="external">Read-Eval-Print-Loop</a>) shell, with an optional Live Server on Home Assistant Marketplace, that aims are to make it easier without any configuration to:</p>
 <ul>
-<li>Exploring of the APIs in context of a live working instance</li>
-<li>Trialling out snippets of code</li>
-<li>Debugging code (but see note below)</li>
-<li>Hotfixing issues that don't have built in support to do so from existing components.</li>
+<li>Explore APIs in context of a live working instance</li>
+<li>Trial snippets of code</li>
+<li>Debug code (but see note below)</li>
+<li>Hotfix issues that don't have built in support to do so from existing components.</li>
 </ul>
 <div class="termy" data-termynal data-ty-macos data-ty-title="bash"><span data-ty="input" data-ty-prompt="$">uvx --from homeassistant-repl ha-repl --token=&lt;insert token here&gt;</span><span data-ty>Home Assistant REPL (API client mode) connected to ws://homeassistant.local:8123/api/websocket. `obj` only, read-only - no `hass`. Ctrl-D to exit.</span><span data-ty="input" data-ty-prompt="&gt;&gt;&gt;">obj[&quot;/mqtt/binary_sensor/kitchen_terrace_window_tilt&quot;].state</span><span data-ty>'off'</span><span data-ty="input" data-ty-prompt="&gt;&gt;&gt;">[o.name for o in obj[&quot;/rflink/binary_sensor&quot;].values() if o.state=='unavailable']</span><span data-ty>['Shed Intruder Alarm', 'Panic Keyfob']</span><span data-ty="input" data-ty-prompt="&gt;&gt;&gt;">{(o.entity_id, o.state) for o in obj.find(domain=&quot;binary_sensor&quot;,platform=&quot;mqtt&quot;)}</span><span data-ty>{<br>    ('binary_sensor.terrace_pir_occupancy', 'unavailable'),<br>    ('binary_sensor.scullery_smoke_alarm_battery_low', 'off'),<br>    ('binary_sensor.kitchen_terrace_window_tweaked', 'off'),<br>    ('binary_sensor.scullery_water_detector_water_leak', 'dry'),<br>    ('binary_sensor.boiler_co_detector_battery_low', 'off'),<br>    ('binary_sensor.pantry_sensor_occupancy', 'off')<br>}<br>&gt;&gt;&gt;</span><span data-ty="input" data-ty-prompt="&gt;&gt;&gt;">{ e.original_device_class for e in ent_reg.entities.values() if e.platform=='home_connect'}</span><span data-ty>{None, 'door', 'duration', 'connectivity', 'timestamp', 'temperature', 'light', 'enum'}<br></span></div>
 
