@@ -2109,7 +2109,9 @@
 <h2 id="ide-interface">IDE Interface<a class="headerlink" href="#ide-interface" title="Permanent link">&para;</a></h2>
 <p>Offer an interface beyond a basic shell, possibly as a VSCode extension.</p>
 <h3 id="object-browser">Object Browser<a class="headerlink" href="#object-browser" title="Permanent link">&para;</a></h3>
-<p>Visualize the <code>objtree</code> and the properties of any of its nodes in a UI panel - all of the objects in Home Assistant - entities, devices, actions, areas, labels etc - represented live in an Object Explorer, a tree structure, nested by the "." split name and with the object type and integration_key at the root. The properties of objects can be inspected. </p>
+<p>Built: the object tree itself, <code>obj</code> at the prompt in API and live modes, with <code>obj[]</code> lookup by path or entity id,
+<code>find()</code> and <code>show()</code> (see <a href="../../usage/obj_tree/">The Object Tree</a>).</p>
+<p>Ideas, not started: visualize the <code>objtree</code> and the properties of any of its nodes in a UI panel - all of the objects in Home Assistant - entities, devices, actions, areas, labels etc - represented live in an Object Explorer, a tree structure, nested by the "." split name and with the object type and integration_key at the root. The properties of objects can be inspected. </p>
 <p>Logical
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a> - &lt;integration&gt;
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>   - &lt;domain&gt;
@@ -2189,7 +2191,7 @@
 <li>Ability to reload custom component classes within the shell <code>reload(x)</code> for fast feedback debug/development</li>
 <li><code>jurigged</code></li>
 <li>Redirect log statements captured </li>
-<li>Tighter authN / authZ / encryption</li>
+<li>Encryption of the connection beyond Home Assistant's own (authN and authZ are done, see below)</li>
 <li>Session swithcer</li>
 </ul>
 <h2 id="already-done">Already Done<a class="headerlink" href="#already-done" title="Permanent link">&para;</a></h2>
@@ -2242,9 +2244,10 @@
 <li>API Mode</li>
 <li>API access only, also no need of Marketplace components [DONE]</li>
 <li>Multiple sessions with  optional names [DONE as <code>-s NAME</code>]</li>
-<li><strong>Expose hass</strong> and <strong>Expose sql</strong> switches, with time limits; only an admin can switch one on</li>
-<li>Tighten AuthN/AuthZ</li>
+<li><strong>Expose hass</strong> and <strong>Expose sql</strong> switches, with time limits; only an admin can switch one on [DONE]</li>
+<li>Tighten AuthN/AuthZ [DONE]</li>
 <li>Every command admin only, over Home Assistant's own websocket and tokens</li>
+<li>Who is connected shown to admins only; activity sensors and a chosen log level for remote commands</li>
 <li>SQL Builder improvements</li>
 <li>Building the Arrow data and its base64 text now runs in an executor job rather than on Home Assistant's event loop [DONE]</li>
 </ul>
