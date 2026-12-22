@@ -7,6 +7,7 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
+from homeassistant_repl import repl as repl_module
 from homeassistant_repl.client import HaReplError
 from homeassistant_repl.local_session import LocalSession
 from homeassistant_repl.repl import Captured, LiveSession, Plan, is_quit_call
@@ -635,3 +636,58 @@ async def test_a_local_ha_repl_error_is_a_line_not_a_traceback(capsys):
     assert not await LocalSession({"sql": sql}).run("sql('select 1')")
     err = capsys.readouterr().err
     assert err == "ha-repl: Cannot connect to ws://example\n"
+
+
+async def test_an_import_home_assistant_has_and_this_python_does_not_runs_there(monkeypatch):
+    monkeypatch.setattr(repl_module, "_installed", lambda package: False)
+    client = FakeClient()
+    live = _live(client)
+
+    assert await live.run("from homeassistant.helpers import entity_registry as er\nimport json")
+    assert await live.run("er.async_get")
+
+    assert client.executed == ["from homeassistant.helpers import entity_registry as er", "er.async_get"]
+    assert "json" in live.local.globals_
+
+
+async def test_an_import_of_home_assistant_installed_here_stays_local(monkeypatch):
+    monkeypatch.setattr(repl_module, "_installed", lambda package: True)
+    client = FakeClient()
+    live = _live(client)
+
+    assert await live.run("from homeassistant.const import STATE_ON")
+
+    assert client.executed == []
+    assert live.local.globals_["STATE_ON"] == "on"
+
+
+def test_an_import_is_only_moved_whole(monkeypatch):
+    # `os` would otherwise become Home Assistant's, unasked.
+    monkeypatch.setattr(repl_module, "_installed", lambda package: False)
+    live = _live(FakeClient())
+    assert live.plan("import os, homeassistant.core") == Plan(("local",))
+    assert live.plan("import homeassistant.core, custom_components") == Plan(("HA",))
+    assert live.plan("import homeassistant_api") == Plan(("local",))
+
+
+async def test_what_a_star_import_assigned_is_asked_of_home_assistant(monkeypatch):
+    monkeypatch.setattr(repl_module, "_installed", lambda package: False)
+    client = FakeClient(["hass", "STATE_ON"])
+    live = _live(client)
+
+    assert await live.run("from homeassistant.const import *")
+
+    assert live.plan("STATE_ON") == Plan(("HA",))
+
+
+def test_a_local_value_sharing_a_line_with_an_import_there_is_refused_with_a_reason(monkeypatch):
+    monkeypatch.setattr(repl_module, "_installed", lambda package: False)
+    live = LiveSession(FakeClient(), "default", LocalSession({"thing": object()}))
+    plan = live.plan("thing; from homeassistant.core import State")
+    assert plan is not None and plan.refusal is not None
+    assert "it uses an import from Home Assistant" in plan.refusal
+
+
+def test_installed_looks_without_importing():
+    assert repl_module._installed("json")
+    assert not repl_module._installed("no_such_package_here")

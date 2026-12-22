@@ -71,6 +71,7 @@ The value of the last expression is printed, as at a Python prompt. `await` work
 | `-t SECONDS`, `--timeout SECONDS` | Give up after this long |
 | `--reset` | Clear the session inside Home Assistant before running |
 | `-f FILE` | Read the snippet from a file |
+| `--max-output N` | With `--json`, cut each of `stdout`, `value` and the error's text to `N` characters - see [Limiting the Output](#limiting-the-output) |
 
 The exit status is `0` on success, `1` if the snippet raised or timed out, and `2` if Home Assistant could not be reached or the arguments were wrong.
 
@@ -103,13 +104,23 @@ ha-repl --json exec 'sql("select * from states_meta", max_rows=2)'
 | `value` | The last expression, or `null` if the snippet ended in a statement |
 | `error` | `null`, or an object with `type`, `message` and `traceback` |
 | `duration` | Seconds the snippet took |
-| `truncated` | `true` if output from inside Home Assistant was cut at its size limit |
+| `truncated` | `true` if output from inside Home Assistant was cut at its size limit, or anything was cut by `--max-output` |
 
 What `value` holds depends on where the last expression ran:
 
 - A `sql` result is its data: `columns`, `rows` (one list per row), `rowcount`, and its own `truncated`, which is `true` when the query hit `max_rows` and there were more rows to fetch.
 - Any other local value that is already JSON-shaped (numbers, strings, lists, dicts) is passed through as it is. Anything else is its `repr()`.
 - A value from inside Home Assistant follows the same rule when it is plain data, so `hass.states.get("sun.sun").state` gives `"below_horizon"`. Anything else - a state object, or a list containing one - is a string holding its `repr()`, so shape the answer into plain data inside the snippet.
+
+### Limiting the Output
+
+Up to a million characters can come back from inside Home Assistant, far more than an agent has a use for. `--max-output N` cuts each of `stdout`, `value` and the error's text to `N` characters, with a note of how many were left out, and sets `truncated`:
+
+```bash
+ha-repl --json exec --max-output 20000 'hass.states.async_all()'
+```
+
+The end of a traceback is kept, since that's where the error is, and the start of everything else. A `value` that is too long arrives as a string holding the start of its JSON, as it can't be cut and still be the same data.
 
 ## What Runs Where
 
@@ -129,11 +140,13 @@ Each `exec` call starts a new local Python process, so local variables and impor
 ```bash
 ha-repl exec 'entry = hass.config_entries.async_entries("sun")[0]'
 ha-repl exec 'entry.state'          # still there
-ha-repl sessions                    # list sessions and their variables
+ha-repl sessions                    # list sessions, their variables and types
 ha-repl reset                       # clear the default session
 ```
 
 Give each agent, or each task, its own `--session` name if several run against the same instance, so they don't overwrite each other's variables.
+
+Something set going in one call carries on after it, so a listener can collect events for later calls to read. The [agent skill](#agent-skill) has a [recipe for it](https://github.com/rhizomatics/homeassistant-repl/blob/main/plugin/skills/ha-repl/SKILL.md#watching-something-for-a-while). Stop the listener before resetting the session, or it runs until Home Assistant restarts.
 
 ## Errors
 
@@ -161,6 +174,7 @@ A rejected query raises `SqlError`. Only a single `SELECT` statement is accepted
 
 ## Tips for Agents
 
+- Run `ha-repl --json doctor` first, to check the connection, token and Live Server - see [Checking the Setup](../../help/troubleshooting.md#checking-the-setup).
 - Use `--json`, and send the snippet on standard input.
 - Always set `-t`. A snippet that waits on something that never happens otherwise blocks forever.
 - Keep `max_rows` small while exploring. The default is 1000 rows; `sql.tables` lists the tables and their columns without running a query.

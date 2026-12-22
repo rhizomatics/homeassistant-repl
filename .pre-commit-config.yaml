@@ -33,7 +33,7 @@ repos:
       - id: check-shebang-scripts-are-executable
         name: Check shell scripts are executable
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 0.13.14
+    rev: 0.13.15
     hooks:
       - id: uv-lock
         # Lock as CI does, without ~/.config/uv/uv.toml: its settings (an

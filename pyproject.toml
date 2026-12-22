@@ -1,9 +1,9 @@
 [project]
 name = "homeassistant-repl"
-version = "1.4.0"
+version = "1.5.0"
 description = "Home Assistant REPL - the powerful developer shell for custom component developers"
 readme = "README.md"
-requires-python = ">=3.14.2"
+requires-python = ">=3.14.4"
 dependencies = [
     "homeassistant-api>=6.1.0",
     "jedi>=0.20.1",
@@ -49,9 +49,9 @@ ha-repl = "homeassistant_repl.cli:main"
 
 [dependency-groups]
 dev = [
-    "homeassistant>=2026.12.2",
+    "homeassistant>=2026.12.3",
     "types-Pygments",
-    "pytest-homeassistant>=2026.12.2",
+    "pytest-homeassistant>=2026.12.3",
     "ruff>=0.15.0",
     "pytest>=9.0.0",
     "pytest-mock>=3.15.0",

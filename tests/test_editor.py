@@ -6,7 +6,7 @@ import time
 import pytest
 from prompt_toolkit.application import create_app_session
 from prompt_toolkit.input import create_pipe_input
-from prompt_toolkit.output import DummyOutput
+from prompt_toolkit.output import ColorDepth, DummyOutput
 
 from homeassistant_repl.editor import (
     is_complete,
@@ -14,7 +14,7 @@ from homeassistant_repl.editor import (
     python_prompt,
     run_interruptibly,
 )
-from homeassistant_repl.local_session import LocalSession
+from homeassistant_repl.local_session import LocalSession, no_color
 
 UP = "\x1b[A"
 
@@ -133,3 +133,24 @@ async def test_ctrl_c_handling_is_put_back_afterwards():
     before = signal.getsignal(signal.SIGINT)
     await run_interruptibly(asyncio.sleep(0))
     assert signal.getsignal(signal.SIGINT) is before
+
+
+@pytest.mark.parametrize(
+    ("env", "expected"),
+    [
+        ({}, False),
+        ({"NO_COLOR": "1"}, True),
+        ({"NO_COLOR": ""}, False),
+        ({"PYTHON_COLORS": "0"}, True),
+        ({"PYTHON_COLORS": "1"}, False),
+    ],
+)
+def test_colour_is_turned_off_by_the_environment(monkeypatch, tmp_path, env, expected):
+    for name in ("NO_COLOR", "PYTHON_COLORS"):
+        monkeypatch.delenv(name, raising=False)
+    for name, value in env.items():
+        monkeypatch.setenv(name, value)
+    assert no_color() is expected
+    with create_pipe_input() as pipe, create_app_session(input=pipe, output=DummyOutput()):
+        prompt = python_prompt(tmp_path / "history")
+        assert (prompt.color_depth is ColorDepth.DEPTH_1_BIT) is expected

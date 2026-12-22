@@ -295,6 +295,19 @@ def resolve_connection(server: str | None, token: str | None, config: Config) ->
     return Connection(resolve_url(entry.url), token or entry.resolve_token(), target)
 
 
+def token_source(connection: Connection, token: str | None, config: Config) -> str:
+    """Where the token resolve_connection() found came from - never the
+    token itself. `token` is as it was given there."""
+    if token:
+        return "--token"
+    if connection.name:
+        return f"config.toml's `{config.servers[connection.name].token_source}`"
+    for name in ("HASS_TOKEN", "SUPERVISOR_TOKEN"):
+        if os.environ.get(name):
+            return f"${name}"
+    return "HASS_TOKEN in .env"
+
+
 def _known(config: Config) -> str:
     if not config.servers:
         return f" - none are configured in {display_path(home_dir() / 'config.toml')}"

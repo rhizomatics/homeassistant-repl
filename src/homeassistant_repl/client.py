@@ -24,6 +24,8 @@ import niquests
 # restarted, a proxy or the network dropped it - as against a command
 # that failed. call() makes the connection again on one of these.
 CONNECTION_LOST = "connection_lost"
+# ...and for a token Home Assistant didn't accept.
+AUTH_FAILED = "auth_failed"
 
 # Commands that do something when they run, so may not be sent twice: one
 # that was in flight when the connection went may or may not have run.
@@ -178,7 +180,7 @@ class Client:
         await self._send({"type": "auth", "access_token": self._token})
         msg = await self._recv(probe=False)
         if msg.get("type") != "auth_ok":
-            raise HaReplError(f"Authentication failed: {msg.get('message', msg)}")
+            raise HaReplError(f"Authentication failed: {msg.get('message', msg)}", code=AUTH_FAILED)
         return self
 
     async def close(self) -> None:

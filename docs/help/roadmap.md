@@ -14,7 +14,10 @@ Offer an interface beyond a basic shell, possibly as a VSCode extension.
 
 ### Object Browser
 
-Visualize the `objtree` and the properties of any of its nodes in a UI panel - all of the objects in Home Assistant - entities, devices, actions, areas, labels etc - represented live in an Object Explorer, a tree structure, nested by the "." split name and with the object type and integration_key at the root. The properties of objects can be inspected. 
+Built: the object tree itself, `obj` at the prompt in API and live modes, with `obj[]` lookup by path or entity id,
+`find()` and `show()` (see [The Object Tree](../usage/obj_tree.md)).
+
+Ideas, not started: visualize the `objtree` and the properties of any of its nodes in a UI panel - all of the objects in Home Assistant - entities, devices, actions, areas, labels etc - represented live in an Object Explorer, a tree structure, nested by the "." split name and with the object type and integration_key at the root. The properties of objects can be inspected. 
 
 Logical
 ```
@@ -95,8 +98,8 @@ This switch controls trade-off between shell convenience and ability to trial wo
 - Ability to reload custom component classes within the shell `reload(x)` for fast feedback debug/development
   - `jurigged`
 - Redirect log statements captured 
-- Tighter authN / authZ / encryption
-- Session swithcer
+- Encryption of the connection beyond Home Assistant's own (authN and authZ are done, see below)
+- Session switcher
 
 
 ## Already Done
@@ -137,8 +140,9 @@ This switch controls trade-off between shell convenience and ability to trial wo
 - API Mode
   - API access only, also no need of Marketplace components [DONE]
 - Multiple sessions with  optional names [DONE as `-s NAME`]
--  **Expose hass** and **Expose sql** switches, with time limits; only an admin can switch one on
-- Tighten AuthN/AuthZ
+- **Expose hass** and **Expose sql** switches, with time limits; only an admin can switch one on [DONE]
+- Tighten AuthN/AuthZ [DONE]
   - Every command admin only, over Home Assistant's own websocket and tokens
+  - Who is connected shown to admins only; activity sensors and a chosen log level for remote commands
 - SQL Builder improvements
   - Building the Arrow data and its base64 text now runs in an executor job rather than on Home Assistant's event loop [DONE]

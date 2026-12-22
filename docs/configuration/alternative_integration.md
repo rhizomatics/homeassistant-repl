@@ -18,6 +18,8 @@ $ python -m asyncio
 ['light.kitchen_lights', 'light.shed']
 ```
 
+Python's own shell highlights what you type, and completes imports and the attributes of `obj` - `obj.fi` and Tab - but not the paths or entity ids inside `obj["`, which need `ha-repl`, IPython, Jupyter or Marimo.
+
 Or pass the URL/token explicitly rather than via environment variables, and use it in a script with `asyncio.run`:
 
 ```python
