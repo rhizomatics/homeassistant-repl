@@ -20,6 +20,7 @@ import builtins
 import inspect
 import itertools
 import linecache
+import os
 import sys
 import traceback
 from dataclasses import dataclass
@@ -34,8 +35,15 @@ from .local_help import make_help, show
 
 _cell_counter = itertools.count(1)
 
-console = Console()
-error_console = Console(stderr=True)
+
+def no_color() -> bool:
+    """Whether the environment asks for no colour: with NO_COLOR, or the way
+    Python's own shell, tracebacks and `--help` are told, PYTHON_COLORS=0."""
+    return bool(os.environ.get("NO_COLOR")) or os.environ.get("PYTHON_COLORS") == "0"
+
+
+console = Console(no_color=no_color())
+error_console = Console(stderr=True, no_color=no_color())
 
 
 @dataclass

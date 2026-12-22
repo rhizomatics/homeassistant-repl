@@ -99,7 +99,7 @@ This switch controls trade-off between shell convenience and ability to trial wo
   - `jurigged`
 - Redirect log statements captured 
 - Encryption of the connection beyond Home Assistant's own (authN and authZ are done, see below)
-- Session swithcer
+- Session switcher
 
 
 ## Already Done

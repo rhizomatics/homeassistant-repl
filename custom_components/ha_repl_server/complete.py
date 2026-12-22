@@ -58,10 +58,21 @@ ACTIONS = frozenset({"service", "action"})
 ENTRY_IDS = frozenset({"entry_id", "config_entry_id"})
 HA_STRINGS = ENTITY_IDS | DOMAINS | ACTIONS | ENTRY_IDS
 
+# The packages Home Assistant always has, and the shell's own Python often
+# doesn't: imports from them are completed, and run, over there if so.
+HA_PACKAGES = frozenset({"homeassistant", "custom_components"})
+
 _IDENTIFIER_END = re.compile(r"\w*$")
 _DICT_KEY = re.compile(r"""(["'])(\w+)\1\s*:$""")
 _KEYWORD = re.compile(r"\b(\w+)\s*=$")
 _IMPORTING = re.compile(r"(^|[\s;])(import|from)\s[\w.,\s]*$")
+# The end of an import statement, typed as far as a name in a module, or a
+# module's own name
+_FROM_IMPORT = re.compile(
+    r"(?:^|[\n;:])[ \t]*from[ \t]+([\w.]+)[ \t]+import"
+    r"(?:[ \t]*\((?:[\w\s]*,)*\s*\w*|[ \t]+(?:[\w \t]*,)*[ \t]*\w*)$"
+)
+_IMPORT_MODULE = re.compile(r"(?:^|[\n;:])[ \t]*(?:from[ \t]+|import[ \t]+(?:[\w. \t]*,)*[ \t]*)([\w.]*)$")
 # A loop or comprehension binding one name, and what ends its iterable
 _FOR = re.compile(r"\bfor\s+([A-Za-z_]\w*)\s+in\b")
 _CLAUSE = re.compile(r"\s+(?:if|for|async)\b")
@@ -220,6 +231,22 @@ def kind_at(text: str) -> str:
     return "attribute" if text[: context_start(text)].endswith(".") else "name"
 
 
+def import_at(text: str) -> tuple[str, bool] | None:
+    """The module whose contents complete the import being typed at the end
+    of `text` - "" for any at the top level - and whether the names in it do
+    as well as its submodules, as after `from module import`. None if it
+    isn't an import, or is a relative one."""
+    if (found := _FROM_IMPORT.search(text)) is not None:
+        module, members = found.group(1), True
+    elif (found := _IMPORT_MODULE.search(text)) is not None:
+        module, members = found.group(1), False
+    else:
+        return None
+    if module.startswith(".") or string_at(text) is not None:
+        return None
+    return (module, True) if members else (module.rpartition(".")[0], False)
+
+
 def complete(
     source: str,
     cursor: int,
@@ -275,7 +302,7 @@ def _complete(
         if isinstance(found, _Absent):
             return Completions()
         return _matching(_members(found), prefix, limit, clock)
-    if _IMPORTING.search(before.rsplit("\n", 1)[-1]):
+    if _IMPORTING.search(before.rsplit("\n", 1)[-1]) or import_at(text) is not None:
         return None
     names = _keywords(text, namespace) | _names(namespace)
     return _matching(names, prefix, limit, clock)
@@ -387,11 +414,25 @@ def _param(param: inspect.Parameter) -> Param:
     if param.annotation is not param.empty:
         text += f": {param.annotation}"
     if param.default is not param.empty:
-        default = param.default
-        # Only a value whose repr can't run anything is shown as itself.
-        plain = default is None or type(default) in (str, int, float, bool, bytes)
-        text += f" = {default!r}" if plain else f" = <{type(default).__name__}>"
+        text += f" = {_default(param.default)!r}"
     return Param(param.name, text, param.kind.name)
+
+
+class _Default:
+    """Stands in for a parameter's default, shown as its type."""
+
+    def __init__(self, kind: type) -> None:
+        self.kind = kind
+
+    def __repr__(self) -> str:
+        return f"<{self.kind.__name__}>"
+
+
+def _default(value: Any) -> Any:
+    """A default to show: itself only if its repr can't run anything."""
+    if value is None or type(value) in (str, int, float, bool, bytes):
+        return value
+    return _Default(type(value))
 
 
 def _keywords(text: str, namespace: Mapping[str, Any]) -> dict[str, Item]:
@@ -616,6 +657,10 @@ def _resolve(
             if not _subscriptable(found.obj):
                 return None
             try:
+                if isinstance(found.obj, dict) and not _inspectable(found.obj):
+                    # Not `[index]`: a defaultdict adds a key that's missing.
+                    value = dict.get(found.obj, index, _MISSING)
+                    return _ABSENT if value is _MISSING else _Value(value)
                 return _Value(found.obj[index])
             except Exception:  # ruff: ignore[catch-exception-or-base-exception] - a missing key is just nothing to complete
                 return _ABSENT
@@ -1048,7 +1093,10 @@ def _item(name: str, raw: Any) -> Item:
 def _signature(func: Any, *, full: bool = False) -> str:
     if (inspected := _inspect_signature(func)) is None:
         return ""
-    text = inspected.format(quote_annotation_strings=False)
+    params = [
+        p if p.default is p.empty else p.replace(default=_default(p.default)) for p in inspected.parameters.values()
+    ]
+    text = inspected.replace(parameters=params).format(quote_annotation_strings=False)
     return text if full or len(text) <= 80 else text[:77] + "..."
 
 

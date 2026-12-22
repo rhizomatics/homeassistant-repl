@@ -21,6 +21,7 @@ import ast
 import asyncio
 import contextlib
 import copy
+import importlib.util
 import io
 import json
 import sys
@@ -35,7 +36,7 @@ from rich.console import Console
 
 from .cli import display_options, print_result
 from .client import Client, HaReplError, client_version
-from .complete import context_start
+from .complete import HA_PACKAGES, context_start, import_at
 from .completer import HaCompleter, names_read
 from .config import display_path
 from .editor import python_prompt, run_interruptibly
@@ -112,8 +113,10 @@ class LiveSession:
     A statement runs on the server if it reads a name that lives there:
     `hass`, `obj`, or a variable an earlier server-side statement assigned
     (`s = hass.states.get("sun.sun")`, then `s.state`). A function or
-    lambda with a `hass` or `obj` parameter counts as reading it. Everything
-    else runs locally. A name lives wherever it was last assigned.
+    lambda with a `hass` or `obj` parameter counts as reading it. So does an
+    import from `homeassistant` or `custom_components`, where that package
+    isn't installed locally - it could only fail here. Everything else runs
+    locally. A name lives wherever it was last assigned.
 
     The two namespaces are otherwise separate, and only plain data
     (strings, numbers, lists/dicts of them) crosses between them. Local ->
@@ -226,7 +229,9 @@ class LiveSession:
         try:
             body = ast.parse(source).body
         except SyntaxError, ValueError:
-            return Plan(("HA",) if names_read(source) & remote else ("local",))
+            imported = import_at(source)
+            there = names_read(source) & remote or (imported is not None and self.imports_there(imported[0]))
+            return Plan(("HA",) if there else ("local",))
         if not body:
             return None
         sides: list[str] = []
@@ -254,6 +259,7 @@ class LiveSession:
         local value that can't be copied over."""
         local_names = self._local_names()
         via = ", ".join(f"`{n}`" for n in sorted(names.loaded & (REMOTE_ONLY | self.remote_names)))
+        via = via or "an import from Home Assistant"
         local_only = sorted(names.loaded & self.shared & local_names)
         if local_only:
             return (
@@ -302,7 +308,7 @@ class LiveSession:
         for stmt in body:
             names = _Names()
             names.visit(stmt)
-            is_remote = bool(names.loaded & remote)
+            is_remote = bool(names.loaded & remote) or self._is_import_there(stmt)
             start = min([
                 stmt.lineno,
                 *(d.lineno for d in getattr(stmt, "decorator_list", [])),
@@ -327,6 +333,19 @@ class LiveSession:
             remote -= names.assigned
         assert chunk is not None
         return chunk
+
+    def imports_there(self, module: str) -> bool:
+        """Whether an import of `module` runs in Home Assistant: it's one
+        of Home Assistant's own, and isn't installed here."""
+        package = module.partition(".")[0]
+        return package in HA_PACKAGES and not _installed(package)
+
+    def _is_import_there(self, stmt: ast.stmt) -> bool:
+        # All of `import os, homeassistant.core` or none: `os` isn't moved
+        # to Home Assistant by what it shares a statement with.
+        if isinstance(stmt, ast.ImportFrom):
+            return not stmt.level and self.imports_there(stmt.module or "")
+        return isinstance(stmt, ast.Import) and all(self.imports_there(alias.name) for alias in stmt.names)
 
     async def _run_local(self, source: str, *, echo: bool) -> bool:
         if self.capture is None:
@@ -374,6 +393,10 @@ class LiveSession:
         for name, tree in (returned or {}).items():
             self.local.globals_[name] = decode_value(tree)
             self.remote_names.discard(name)
+        if names.star:
+            # Only Home Assistant knows what an `import *` assigned.
+            with contextlib.suppress(HaReplError):
+                await self.refresh_remote_names()
         if echo:
             # `_` is whichever side answered last.
             self.local.globals_.pop("_", None)
@@ -452,6 +475,8 @@ class LiveSession:
         """Whether what's being typed at the end of `text` belongs to Home
         Assistant: the input so far reads something that lives there, as
         run() would decide - leaving out the word still being typed."""
+        if (imported := import_at(text)) is not None:
+            return self.imports_there(imported[0])
         return bool(names_read(text[: context_start(text)]) & self.remote_names_now())
 
     def _local_names(self) -> set[str]:
@@ -474,12 +499,14 @@ class _Names(ast.NodeVisitor):
         self.loaded: set[str] = set()
         self.bound: set[str] = set()
         self.assigned: set[str] = set()
+        self.star = False  # an `import *`, which could assign anything
         self._depth = 0
 
     def merge(self, other: _Names) -> None:
         self.loaded |= other.loaded
         self.bound |= other.bound
         self.assigned |= other.assigned
+        self.star |= other.star
 
     def _bind(self, name: str) -> None:
         self.bound.add(name)
@@ -493,7 +520,9 @@ class _Names(ast.NodeVisitor):
             self._bind(node.id)
 
     def visit_alias(self, node: ast.alias) -> None:
-        if node.name != "*":
+        if node.name == "*":
+            self.star = True
+        else:
             self._bind((node.asname or node.name).partition(".")[0])
 
     def visit_arg(self, node: ast.arg) -> None:
@@ -530,6 +559,14 @@ class _Names(ast.NodeVisitor):
     visit_FunctionDef = visit_AsyncFunctionDef = visit_ClassDef = _visit_def
     visit_Lambda = visit_ListComp = visit_SetComp = visit_DictComp = _visit_scope
     visit_GeneratorExp = _visit_scope
+
+
+def _installed(package: str) -> bool:
+    """Whether a top-level package can be imported here, without doing so."""
+    try:
+        return importlib.util.find_spec(package) is not None
+    except ValueError:  # loaded, by something that left it no __spec__
+        return True
 
 
 def _jsonable(value: Any) -> Any:

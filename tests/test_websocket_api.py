@@ -326,6 +326,28 @@ async def test_ws_complete_gives_strings_by_name_for_a_statement_run_locally(
     assert await strings("path") is None
 
 
+async def test_ws_complete_gives_what_an_import_can_have(
+    recorder_mock, hass: HomeAssistant, enable_custom_integrations: None, hass_ws_client
+):
+    await _setup(hass)
+    client = await hass_ws_client(hass)
+
+    async def answer(msg_id: int, source: str) -> Any:
+        await client.send_json({
+            "id": msg_id,
+            "type": "ha_repl_server/complete",
+            "source": source,
+            "cursor": len(source),
+        })
+        return (await client.receive_json())["result"]
+
+    found = await answer(1, "from homeassistant.helpers import entity_reg")
+    assert found["resolved"]
+    assert [item["label"] for item in found["items"]] == ["entity_registry"]
+    # Anything not Home Assistant's own is left to the shell's own Python.
+    assert not (await answer(2, "from json import du"))["resolved"]
+
+
 async def test_ws_complete_answers_while_code_runs_and_sees_its_variables(
     recorder_mock, hass: HomeAssistant, enable_custom_integrations: None, hass_ws_client
 ):

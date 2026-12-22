@@ -1001,3 +1001,84 @@ def test_loop_variables_that_cannot_be_followed_are_none(ns):
 def test_a_signature_is_found_for_a_loop_variables_method():
     found = signature("[e for e in nums if e.to_bytes(", 31, {"nums": [1]})
     assert found is not None and found.name == "to_bytes"
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("import ", ("", False)),
+        ("import homeass", ("", False)),
+        ("from homeass", ("", False)),
+        ("import homeassistant.helpers.ent", ("homeassistant.helpers", False)),
+        ("import os, homeassistant.co", ("homeassistant", False)),
+        ("import os as o, homeassistant.co", ("homeassistant", False)),
+        ("from homeassistant.helpers.", ("homeassistant.helpers", False)),
+        ("from homeassistant.core import ", ("homeassistant.core", True)),
+        ("from homeassistant.core import State, Ho", ("homeassistant.core", True)),
+        ("from homeassistant.core import State as S, Ho", ("homeassistant.core", True)),
+        ("from homeassistant.core import (\n    State,\n    Ho", ("homeassistant.core", True)),
+        ("x = 1\nif x:\n    from homeassistant.core import Ho", ("homeassistant.core", True)),
+        ("x = 1; from homeassistant.core import Ho", ("homeassistant.core", True)),
+        # Not an import, or not the part of one that's completed
+        ("", None),
+        ("important", None),
+        ("from homeassistant.core import", None),
+        ("from homeassistant.core import State as S", None),
+        ("from homeassistant.core import State\nSt", None),
+        ("from . import x", None),
+        ("from .core import x", None),
+        ("yield from homeass", None),
+        ('text = """\nfrom homeassistant.co', None),
+    ],
+)
+def test_import_at(text, expected):
+    assert complete_module.import_at(text) == expected
+
+
+class Filling(dict):  # a dict that adds to itself is what's tested  # ruff: ignore[subclass-builtin]
+    """Makes up what's missing, as defaultdict does, and keeps it."""
+
+    def __missing__(self, key):
+        self[key] = State()
+        return self[key]
+
+
+@pytest.mark.parametrize("filling", [lambda: collections.defaultdict(State), Filling])
+@pytest.mark.parametrize("source", ['d["typo"].', 'd["typo"]["', 'for e in d["typo"]:\n    e.', 'd["typo"].get('])
+def test_a_missing_key_is_not_added_by_looking(filling, source):
+    # Home Assistant's registries index their entries with defaultdicts.
+    d = filling()
+    d["real"] = State()
+    complete(source, len(source), {"d": d})
+    signature(source, len(source), {"d": d})
+    assert complete_module.describe('d["typo"]', {"d": d}) is None
+    assert complete_module.source('d["typo"]', {"d": d}, {}) is None
+    assert list(d) == ["real"]
+    # What's there is still followed.
+    assert "entity_id" in labels('d["real"].', {"d": d})
+
+
+def test_an_unhashable_key_completes_nothing():
+    assert labels('d[["a"]].', {"d": {"a": 1}}) == []
+
+
+def test_listing_or_describing_a_function_does_not_repr_its_defaults():
+    ran = []
+
+    class Default:
+        def __repr__(self) -> str:
+            ran.append("repr")
+            return "ran"
+
+    default = Default()
+
+    def function(a: int, b: Any = default, c: str = "x", d: Any = None) -> int:
+        return a
+
+    result = complete("func", 4, {"function": function})
+    assert result is not None
+    assert result.items[0].detail == "(a: int, b: Any = <Default>, c: str = 'x', d: Any = None) -> int"
+    described = complete_module.describe("function", {"function": function})
+    assert described is not None
+    assert described.signature == result.items[0].detail
+    assert ran == []

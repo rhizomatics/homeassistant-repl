@@ -28,8 +28,9 @@ from homeassistant.helpers.json import json_bytes
 from homeassistant.loader import async_get_integration
 
 from .activity import activity
-from .complete import Completions, complete, describe, signature, source
+from .complete import Completions, complete, describe, import_at, signature, source
 from .const import DEFAULT_MAX_ROWS, DEFAULT_SESSION, DOMAIN
+from .imports import complete_import
 from .objtree import async_load_action_descriptions
 from .providers import ha_strings
 from .session import SessionManager
@@ -224,7 +225,9 @@ async def ws_complete(hass: HomeAssistant, connection: websocket_api.ActiveConne
     complete.py. Runs nothing, so it takes no lock and answers while an
     exec is running, and on the event loop, where the registries the
     object tree reads can be read. `resolved` is False when the expression
-    before the cursor couldn't be followed without running something.
+    before the cursor couldn't be followed without running something. An
+    import from Home Assistant is completed from the modules here, by
+    imports.py, without importing any.
 
     With `kind: "signature"`, the signature of the call the cursor is in
     instead, or None. With `kind: "source"`, where the source of what
@@ -257,15 +260,19 @@ async def ws_complete(hass: HomeAssistant, connection: websocket_api.ActiveConne
         found = signature(msg["source"], msg["cursor"], namespace)
         _send_result(hass, connection, msg["id"], {"signature": found.as_dict() if found else None})
         return
-    result = complete(
-        msg["source"],
-        msg["cursor"],
-        namespace,
-        limit=manager.complete_limit,
-        budget=manager.complete_budget,
-        strings=ha_strings(hass),
-    )
-    _LOGGER.debug("%s completes %r", _who(connection), msg["source"][: msg["cursor"]])
+    text = msg["source"][: msg["cursor"]]
+    if import_at(text) is not None:
+        result = await hass.async_add_executor_job(complete_import, text, manager.complete_limit)
+    else:
+        result = complete(
+            msg["source"],
+            msg["cursor"],
+            namespace,
+            limit=manager.complete_limit,
+            budget=manager.complete_budget,
+            strings=ha_strings(hass),
+        )
+    _LOGGER.debug("%s completes %r", _who(connection), text)
     if result is None:
         _send_result(hass, connection, msg["id"], {**Completions().as_dict(), "resolved": False})
         return

@@ -61,7 +61,8 @@ left out.
 | `sql` | `sql("select ...", max_rows=N)` queries the recorder and gives a local result object; `sql.tables` lists tables and columns | Local |
 | `hass_api` | A `homeassistant-api` REST client | Local |
 
-A statement that uses `hass` or `obj` is sent to Home Assistant and run there. Everything else
+A statement that uses `hass` or `obj` is sent to Home Assistant and run there. So is an import from
+`homeassistant` or `custom_components`, if that package isn't installed locally. Everything else
 runs in the local `ha-repl` process.
 
 Only plain data crosses between the two: strings, numbers, `None`, and lists, tuples, sets and

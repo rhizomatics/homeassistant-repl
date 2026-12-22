@@ -44,6 +44,7 @@ from prompt_toolkit.formatted_text import StyleAndTextTuples
 
 from .client import HaReplError, client_version
 from .complete import (
+    HA_PACKAGES,
     HA_STRINGS,
     Doc,
     Item,
@@ -54,6 +55,7 @@ from .complete import (
     complete,
     context_start,
     describe,
+    import_at,
     kind_at,
     matches,
     rank,
@@ -286,11 +288,15 @@ class HaCompleter(Completer):
         return [Completion(c.name_with_symbols, -len(typed), display_meta=c.type) for c in found]
 
     def _remote_names(self, text: str) -> Iterator[Completion]:
-        """A bare name can be one living in Home Assistant too."""
+        """A bare name can be one living in Home Assistant too - or, in an
+        import, one of its packages that isn't installed here."""
         if self.live is None:
             return
         typed = _typed(text)
-        for name in sorted(self.live.remote_names_now() - set(self.namespace)):
+        names = self.live.remote_names_now() - set(self.namespace)
+        if (imported := import_at(text)) is not None:
+            names = set() if any(imported) else {p for p in HA_PACKAGES if self.live.imports_there(p)}
+        for name in sorted(names):
             if matches(name, typed):
                 yield Completion(name, -len(typed), display_meta="HA")
 

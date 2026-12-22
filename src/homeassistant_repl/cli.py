@@ -51,7 +51,7 @@ from .config import (
     resolve_connection,
     trust,
 )
-from .local_session import console, error_console
+from .local_session import console, error_console, no_color
 from .render import decode_value, remote_traceback
 
 
@@ -356,7 +356,7 @@ def display_options() -> dict[str, Any]:
     and stdout here might be piped (a script, a redirected log) rather than a
     person watching it live.
     """
-    color = sys.stdout.isatty() and not os.environ.get("NO_COLOR")
+    color = sys.stdout.isatty() and not no_color()
     width = shutil.get_terminal_size((88, 24)).columns
     return {"color": color, "width": width}
 
