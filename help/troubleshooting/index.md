@@ -1,5 +1,28 @@
 # Troubleshooting
 
+## Checking the Setup
+
+`ha-repl doctor` checks everything `ha-repl` needs, in order, and says what to do about anything that's wrong:
+
+```bash
+$ ha-repl doctor
+ok       configuration  1 named server
+ok       server         dev (ws://localhost:8123/api/websocket), token from config.toml's `token_command`
+ok       connection     Home Assistant answers
+ok       token          accepted
+ok       live server    v1.5.0
+ok       versions       client and Live Server match
+ok       hass           switched on
+warning  sql            switched off in the Live Server's options, perhaps on purpose
+                        Its owner can switch on Expose sql
+```
+
+It takes the same `--server` and `--token` as any other command. It runs no code or plugins inside Home Assistant, and says where the token comes from without showing it. It does show the server's address, so check before posting the output anywhere.
+
+The exit status is `1` if any check failed. A warning, for something that may well be intended, leaves it at `0`. With `ha-repl --json doctor` the result is an object with `ok`, and `checks`, each with a `name`, `status`, `message` and `hint`.
+
+API mode needs only the first four: without the Live Server, that check fails but `ha-repl api` still works.
+
 ## Reporting a Problem with Server Integration
 
 Download the diagnostics from the entry's menu (⋮ > **Download diagnostics**) and attach them to an [issue](https://github.com/rhizomatics/homeassistant-repl/issues). Check the contents of the diagnostic bundle to make sure the integration has correctly removed or redacted any information that shouldn't be shared.

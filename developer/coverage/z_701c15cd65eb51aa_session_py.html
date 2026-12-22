@@ -55,8 +55,8 @@
             </div>
         </aside>
         <h2>
-            <span class="text">640 statements &nbsp;</span>
-            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">627<span class="text"> run</span></button>
+            <span class="text">642 statements &nbsp;</span>
+            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">629<span class="text"> run</span></button>
             <button type="button" class="mis show_mis button_toggle_mis" value="mis" data-shortcut="m" title="Toggle lines missing">13<span class="text"> missing</span></button>
             <button type="button" class="exc show_exc button_toggle_exc" value="exc" data-shortcut="x" title="Toggle lines excluded">0<span class="text"> excluded</span></button>
             <button type="button" class="par run show_par button_toggle_par" value="par" data-shortcut="p" title="Toggle lines partially run">4<span class="text"> partial</span></button>
@@ -67,7 +67,7 @@
             <a id="nextFileLink" class="nav" href="z_701c15cd65eb51aa_sql_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-21 16:38 +0000
+            created at 2026-12-22 23:05 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -1221,18 +1221,26 @@
     <p class="run run2"><span class="n"><a id="t1137" href="#t1137">1137</a></span><span class="t">                <span class="str">&quot;created&quot;</span><span class="op">:</span> <span class="nam">s</span><span class="op">.</span><span class="nam">created</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t1138" href="#t1138">1138</a></span><span class="t">                <span class="str">&quot;last_used&quot;</span><span class="op">:</span> <span class="nam">s</span><span class="op">.</span><span class="nam">last_used</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t1139" href="#t1139">1139</a></span><span class="t">                <span class="str">&quot;executions&quot;</span><span class="op">:</span> <span class="nam">s</span><span class="op">.</span><span class="nam">executions</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t1140" href="#t1140">1140</a></span><span class="t">                <span class="str">&quot;variables&quot;</span><span class="op">:</span> <span class="nam">sorted</span><span class="op">(</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t1141" href="#t1141">1141</a></span><span class="t">                    <span class="nam">k</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t1142" href="#t1142">1142</a></span><span class="t">                    <span class="key">for</span> <span class="nam">k</span> <span class="key">in</span> <span class="nam">s</span><span class="op">.</span><span class="nam">globals_</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t1143" href="#t1143">1143</a></span><span class="t">                    <span class="key">if</span> <span class="key">not</span> <span class="nam">k</span><span class="op">.</span><span class="nam">startswith</span><span class="op">(</span><span class="str">&quot;__&quot;</span><span class="op">)</span> <span class="key">and</span> <span class="nam">k</span> <span class="key">not</span> <span class="key">in</span> <span class="op">(</span><span class="str">&quot;print&quot;</span><span class="op">,</span> <span class="str">&quot;help&quot;</span><span class="op">,</span> <span class="str">&quot;show&quot;</span><span class="op">,</span> <span class="str">&quot;_maybe_await&quot;</span><span class="op">,</span> <span class="str">&quot;unawait&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t1144" href="#t1144">1144</a></span><span class="t">                <span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t1145" href="#t1145">1145</a></span><span class="t">            <span class="op">}</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t1146" href="#t1146">1146</a></span><span class="t">            <span class="key">for</span> <span class="nam">s</span> <span class="key">in</span> <span class="nam">self</span><span class="op">.</span><span class="nam">_sessions</span><span class="op">.</span><span class="nam">values</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t1147" href="#t1147">1147</a></span><span class="t">        <span class="op">]</span>&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t1148" href="#t1148">1148</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t1149" href="#t1149">1149</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
-    <p class="pln"><span class="n"><a id="t1150" href="#t1150">1150</a></span><span class="t"><span class="com"># The config entry, with its SessionManager as runtime_data while it&#x27;s loaded.</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t1151" href="#t1151">1151</a></span><span class="t"><span class="key">type</span> <span class="nam">HaReplConfigEntry</span> <span class="op">=</span> <span class="nam">ConfigEntry</span><span class="op">[</span><span class="nam">SessionManager</span><span class="op">]</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t1140" href="#t1140">1140</a></span><span class="t">                <span class="str">&quot;variables&quot;</span><span class="op">:</span> <span class="nam">sorted</span><span class="op">(</span><span class="nam">types</span><span class="op">)</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t1141" href="#t1141">1141</a></span><span class="t">                <span class="str">&quot;types&quot;</span><span class="op">:</span> <span class="nam">types</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t1142" href="#t1142">1142</a></span><span class="t">            <span class="op">}</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t1143" href="#t1143">1143</a></span><span class="t">            <span class="key">for</span> <span class="nam">s</span> <span class="key">in</span> <span class="nam">self</span><span class="op">.</span><span class="nam">_sessions</span><span class="op">.</span><span class="nam">values</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t1144" href="#t1144">1144</a></span><span class="t">            <span class="key">for</span> <span class="nam">types</span> <span class="key">in</span> <span class="op">[</span><span class="nam">_variable_types</span><span class="op">(</span><span class="nam">s</span><span class="op">.</span><span class="nam">globals_</span><span class="op">)</span><span class="op">]</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t1145" href="#t1145">1145</a></span><span class="t">        <span class="op">]</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t1146" href="#t1146">1146</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t1147" href="#t1147">1147</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t1148" href="#t1148">1148</a></span><span class="t"><span class="key">def</span> <span class="nam">_variable_types</span><span class="op">(</span><span class="nam">globals_</span><span class="op">:</span> <span class="nam">dict</span><span class="op">[</span><span class="nam">str</span><span class="op">,</span> <span class="nam">Any</span><span class="op">]</span><span class="op">)</span> <span class="op">-&gt;</span> <span class="nam">dict</span><span class="op">[</span><span class="nam">str</span><span class="op">,</span> <span class="nam">str</span><span class="op">]</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t1149" href="#t1149">1149</a></span><span class="t">    <span class="str">&quot;&quot;&quot;The type of each of a session&#x27;s variables, by name - leaving out</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t1150" href="#t1150">1150</a></span><span class="t"><span class="str">    what the shell itself puts there.&quot;&quot;&quot;</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t1151" href="#t1151">1151</a></span><span class="t">    <span class="key">return</span> <span class="op">{</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t1152" href="#t1152">1152</a></span><span class="t">        <span class="nam">name</span><span class="op">:</span> <span class="nam">type</span><span class="op">(</span><span class="nam">value</span><span class="op">)</span><span class="op">.</span><span class="nam">__name__</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t1153" href="#t1153">1153</a></span><span class="t">        <span class="key">for</span> <span class="nam">name</span><span class="op">,</span> <span class="nam">value</span> <span class="key">in</span> <span class="nam">globals_</span><span class="op">.</span><span class="nam">items</span><span class="op">(</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t1154" href="#t1154">1154</a></span><span class="t">        <span class="key">if</span> <span class="key">not</span> <span class="nam">name</span><span class="op">.</span><span class="nam">startswith</span><span class="op">(</span><span class="str">&quot;__&quot;</span><span class="op">)</span> <span class="key">and</span> <span class="nam">name</span> <span class="key">not</span> <span class="key">in</span> <span class="op">(</span><span class="str">&quot;print&quot;</span><span class="op">,</span> <span class="str">&quot;help&quot;</span><span class="op">,</span> <span class="str">&quot;show&quot;</span><span class="op">,</span> <span class="str">&quot;_maybe_await&quot;</span><span class="op">,</span> <span class="str">&quot;unawait&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t1155" href="#t1155">1155</a></span><span class="t">    <span class="op">}</span>&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t1156" href="#t1156">1156</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t1157" href="#t1157">1157</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
+    <p class="pln"><span class="n"><a id="t1158" href="#t1158">1158</a></span><span class="t"><span class="com"># The config entry, with its SessionManager as runtime_data while it&#x27;s loaded.</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t1159" href="#t1159">1159</a></span><span class="t"><span class="key">type</span> <span class="nam">HaReplConfigEntry</span> <span class="op">=</span> <span class="nam">ConfigEntry</span><span class="op">[</span><span class="nam">SessionManager</span><span class="op">]</span>&nbsp;</span><span class="r"></span></p>
 </main>
 <footer>
     <div class="content">
@@ -1242,7 +1250,7 @@
             <a class="nav" href="z_701c15cd65eb51aa_sql_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2026-12-21 16:38 +0000
+            created at 2026-12-22 23:05 +0000
         </p>
     </div>
 </footer>

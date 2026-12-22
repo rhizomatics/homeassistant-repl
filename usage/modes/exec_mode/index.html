@@ -1937,6 +1937,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="JSON Output">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#limiting-the-output" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limiting the Output
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2205,6 +2222,10 @@
 <td><code>-f FILE</code></td>
 <td>Read the snippet from a file</td>
 </tr>
+<tr>
+<td><code>--max-output N</code></td>
+<td>With <code>--json</code>, cut each of <code>stdout</code>, <code>value</code> and the error's text to <code>N</code> characters - see <a href="#limiting-the-output">Limiting the Output</a></td>
+</tr>
 </tbody>
 </table>
 <p>The exit status is <code>0</code> on success, <code>1</code> if the snippet raised or timed out, and <code>2</code> if Home Assistant could not be reached or the arguments were wrong.</p>
@@ -2251,7 +2272,7 @@
 </tr>
 <tr>
 <td><code>truncated</code></td>
-<td><code>true</code> if output from inside Home Assistant was cut at its size limit</td>
+<td><code>true</code> if output from inside Home Assistant was cut at its size limit, or anything was cut by <code>--max-output</code></td>
 </tr>
 </tbody>
 </table>
@@ -2261,6 +2282,11 @@
 <li>Any other local value that is already JSON-shaped (numbers, strings, lists, dicts) is passed through as it is. Anything else is its <code>repr()</code>.</li>
 <li>A value from inside Home Assistant follows the same rule when it is plain data, so <code>hass.states.get("sun.sun").state</code> gives <code>"below_horizon"</code>. Anything else - a state object, or a list containing one - is a string holding its <code>repr()</code>, so shape the answer into plain data inside the snippet.</li>
 </ul>
+<h3 id="limiting-the-output">Limiting the Output<a class="headerlink" href="#limiting-the-output" title="Permanent link">&para;</a></h3>
+<p>Up to a million characters can come back from inside Home Assistant, far more than an agent has a use for. <code>--max-output N</code> cuts each of <code>stdout</code>, <code>value</code> and the error's text to <code>N</code> characters, with a note of how many were left out, and sets <code>truncated</code>:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>ha-repl<span class="w"> </span>--json<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--max-output<span class="w"> </span><span class="m">20000</span><span class="w"> </span><span class="s1">'hass.states.async_all()'</span>
+</span></code></pre></div>
+<p>The end of a traceback is kept, since that's where the error is, and the start of everything else. A <code>value</code> that is too long arrives as a string holding the start of its JSON, as it can't be cut and still be the same data.</p>
 <h2 id="what-runs-where">What Runs Where<a class="headerlink" href="#what-runs-where" title="Permanent link">&para;</a></h2>
 <p>A snippet is ordinary Python running in the <code>ha-repl</code> process, with whatever is installed there. Statements that use <code>hass</code> or <code>obj</code> are the exception: they are sent to Home Assistant and run inside it. The rules are the same as the interactive shell and are described in full under <a href="../live_mode/#what-runs-where">What Runs Where</a>. The points that matter most for a script:</p>
 <ul>
@@ -2272,31 +2298,33 @@
 <p><a href="../live_mode/#mixing-both-sides">Mixing Both Sides</a> has the details and worked examples.</p>
 <h2 id="state-between-calls">State Between Calls<a class="headerlink" href="#state-between-calls" title="Permanent link">&para;</a></h2>
 <p>Each <code>exec</code> call starts a new local Python process, so local variables and imports do not carry over. Variables inside Home Assistant do: they live in the named session until it is reset or Home Assistant restarts.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>ha-repl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s1">'entry = hass.config_entries.async_entries("sun")[0]'</span>
-</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>ha-repl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s1">'entry.state'</span><span class="w">          </span><span class="c1"># still there</span>
-</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>ha-repl<span class="w"> </span>sessions<span class="w">                    </span><span class="c1"># list sessions and their variables</span>
-</span><span id="__span-7-4"><a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>ha-repl<span class="w"> </span>reset<span class="w">                       </span><span class="c1"># clear the default session</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>ha-repl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s1">'entry = hass.config_entries.async_entries("sun")[0]'</span>
+</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>ha-repl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s1">'entry.state'</span><span class="w">          </span><span class="c1"># still there</span>
+</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>ha-repl<span class="w"> </span>sessions<span class="w">                    </span><span class="c1"># list sessions, their variables and types</span>
+</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>ha-repl<span class="w"> </span>reset<span class="w">                       </span><span class="c1"># clear the default session</span>
 </span></code></pre></div>
 <p>Give each agent, or each task, its own <code>--session</code> name if several run against the same instance, so they don't overwrite each other's variables.</p>
+<p>Something set going in one call carries on after it, so a listener can collect events for later calls to read. The <a href="#agent-skill">agent skill</a> has a <a href="https://github.com/rhizomatics/homeassistant-repl/blob/main/plugin/skills/ha-repl/SKILL.md#watching-something-for-a-while" class="external">recipe for it</a>. Stop the listener before resetting the session, or it runs until Home Assistant restarts.</p>
 <h2 id="errors">Errors<a class="headerlink" href="#errors" title="Permanent link">&para;</a></h2>
 <p>Without <code>--json</code>, a traceback goes to standard error and the exit status is <code>1</code>. With <code>--json</code>, <code>error</code> is filled in and <code>stdout</code> still holds whatever was printed before the failure:</p>
-<div class="language-json highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="p">{</span>
-</span><span id="__span-8-2"><a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span><span class="nt">"stdout"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span>
-</span><span id="__span-8-3"><a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">  </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
-</span><span id="__span-8-4"><a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">  </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-</span><span id="__span-8-5"><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ZeroDivisionError"</span><span class="p">,</span>
-</span><span id="__span-8-6"><a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">    </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"division by zero"</span><span class="p">,</span>
-</span><span id="__span-8-7"><a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">    </span><span class="nt">"traceback"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Traceback (most recent call last):\n  File \"/ha_repl/api_cell_1\", line 1, in &lt;module&gt;\n    x = 1/0\n        ~^~\nZeroDivisionError: division by zero\n"</span>
-</span><span id="__span-8-8"><a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="w">  </span><span class="p">},</span>
-</span><span id="__span-8-9"><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="w">  </span><span class="nt">"duration"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.001</span><span class="p">,</span>
-</span><span id="__span-8-10"><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">  </span><span class="nt">"truncated"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
-</span><span id="__span-8-11"><a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="p">}</span>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="p">{</span>
+</span><span id="__span-9-2"><a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="nt">"stdout"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span>
+</span><span id="__span-9-3"><a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">  </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span>
+</span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">  </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ZeroDivisionError"</span><span class="p">,</span>
+</span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">    </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"division by zero"</span><span class="p">,</span>
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">    </span><span class="nt">"traceback"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Traceback (most recent call last):\n  File \"/ha_repl/api_cell_1\", line 1, in &lt;module&gt;\n    x = 1/0\n        ~^~\nZeroDivisionError: division by zero\n"</span>
+</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">  </span><span class="p">},</span>
+</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">  </span><span class="nt">"duration"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.001</span><span class="p">,</span>
+</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">  </span><span class="nt">"truncated"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
+</span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="p">}</span>
 </span></code></pre></div>
 <p>A snippet stops at the first statement that fails. Statements before it have already run, including any that changed something inside Home Assistant.</p>
 <p>For an error raised inside Home Assistant, <code>type</code> and <code>message</code> are plain, but <code>traceback</code> is formatted for a terminal with box-drawing characters. Rely on <code>type</code> and <code>message</code> when parsing.</p>
 <p>A rejected query raises <code>SqlError</code>. Only a single <code>SELECT</code> statement is accepted.</p>
 <h2 id="tips-for-agents">Tips for Agents<a class="headerlink" href="#tips-for-agents" title="Permanent link">&para;</a></h2>
 <ul>
+<li>Run <code>ha-repl --json doctor</code> first, to check the connection, token and Live Server - see <a href="../../../help/troubleshooting/#checking-the-setup">Checking the Setup</a>.</li>
 <li>Use <code>--json</code>, and send the snippet on standard input.</li>
 <li>Always set <code>-t</code>. A snippet that waits on something that never happens otherwise blocks forever.</li>
 <li>Keep <code>max_rows</code> small while exploring. The default is 1000 rows; <code>sql.tables</code> lists the tables and their columns without running a query.</li>

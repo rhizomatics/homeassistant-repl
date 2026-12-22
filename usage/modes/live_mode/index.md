@@ -56,6 +56,16 @@ A function or lambda that takes a `hass` or `obj` parameter is defined inside Ho
 >>> config_files(hass)
 ```
 
+An import from `homeassistant` or `custom_components` also runs inside Home Assistant if that package isn't installed in your own Python, as it isn't when `ha-repl` is run with `uvx`. What it imports lives there, like any other variable:
+
+```python
+>>> from homeassistant.helpers import entity_registry as er    # runs inside Home Assistant
+>>> len(er.async_get(hass).entities)
+412
+```
+
+If you do have `homeassistant` installed locally, the import is local, as for any other package. An import of several modules at once, such as `import os, homeassistant.core`, is local unless all of them are Home Assistant's: use a line for each.
+
 ## Looking Inside Objects
 
 Most of what `hass` holds - the config, a registry, an entity, a config entry - prints as little more than its class name, since the object itself can't leave Home Assistant. `show()` looks inside one, and prints its attributes and their values in colour, one to a line:
@@ -234,6 +244,7 @@ Tab completes names, attributes, keys and strings, and a menu opens by itself af
   - `service` or `action`: the actions of the domain already given - `hass.services.async_call("light", "`
   - `entry_id` or `config_entry_id`: config entry ids, with their integration and title
 - Inside `sql("` (or `sql("""` over several lines), table names complete after `from` and `join`, a table's columns after its name or alias and a `.`, and elsewhere the columns of the tables the query names so far. `sql.table("` completes table names. This is local, from `sql.tables`
+- Imports complete the modules and names in your own Python. Those from `homeassistant` and `custom_components` are completed by Home Assistant, at the version running and with your custom components, if you don't have them installed locally. No module is imported to find them. This needs the server at 1.5.0 or later
 - Enter on a completion picked from the menu just takes it, without running the line
 - Completion inside Home Assistant needs the server at 0.14.0 or later. Without it, the shell completes only what's local, and says so when it starts
 
