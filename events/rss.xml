@@ -6,7 +6,14 @@
     <description>Event types Home Assistant core fires, as they're added, removed and changed in its releases and on its dev branch.</description>
     <language>en</language>
     <atom:link href="https://homeassistant-repl.rhizomatics.org.uk/events/rss.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Mon, 07 Dec 2026 17:46:47 +0000</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 23:06:21 +0000</lastBuildDate>
+    <item>
+      <title>Home Assistant 2026.12.3: 1 upcoming</title>
+      <link>https://homeassistant-repl.rhizomatics.org.uk/events/</link>
+      <description>&lt;h3&gt;Upcoming, on the dev branch&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;code&gt;knx_state_changed&lt;/code&gt; - KNX (EVENT_KNX_STATE_CHANGED)&lt;/li&gt;&lt;/ul&gt;</description>
+      <pubDate>Tue, 22 Dec 2026 23:06:21 +0000</pubDate>
+      <guid isPermaLink="false">event-catalogue-6298129db95df1ff687de7626f9e586577c12d9c</guid>
+    </item>
     <item>
       <title>Home Assistant 2026.12.0: 6 new, 5 removed, 1 upcoming</title>
       <link>https://homeassistant-repl.rhizomatics.org.uk/events/</link>

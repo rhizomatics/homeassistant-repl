@@ -22,7 +22,7 @@ Home Assistant core only
 
 Only Home Assistant itself and the integrations that ship with it are covered. Events fired by Marketplace integrations, or any other custom component, aren't in the catalogue, though they share the same event bus.
 
-As of Home Assistant **2026.12.0**, the latest release that changed it: 129 events, 26 event entity types, and 56 constants not yet decided. On the dev branch, for an upcoming release: 1 upcoming, and 0 going.
+As of Home Assistant **2026.12.3**, the latest release that changed it: 129 events, 26 event entity types, and 56 constants not yet decided. On the dev branch, for an upcoming release: 2 upcoming, and 0 going.
 
 Download: [CSV, for a spreadsheet](https://homeassistant-repl.rhizomatics.org.uk/events/events.csv) · [JSON](https://homeassistant-repl.rhizomatics.org.uk/events/events.json) · Follow: [RSS feed](https://homeassistant-repl.rhizomatics.org.uk/events/rss.xml) of events new, removed, upcoming, going and changed, each time the catalogue is updated
 
@@ -110,6 +110,7 @@ Standard events and entity events only, without links to their source. Every ent
 | `keyboard_remote_connected`            | Standard     | Keyboard Remote                 | `EVENT_KEYBOARD_REMOTE_CONNECTED`            | fired                                                                                                                        |
 | `keyboard_remote_disconnected`         | Standard     | Keyboard Remote                 | `EVENT_KEYBOARD_REMOTE_DISCONNECTED`         | fired                                                                                                                        |
 | `knx_event`                            | Standard     | KNX                             |                                              | fired as a string, with no constant                                                                                          |
+| `knx_state_changed` upcoming           | Standard     | KNX                             | `EVENT_KNX_STATE_CHANGED`                    | fired                                                                                                                        |
 | `kodi.turn_off`                        | Standard     | Kodi                            | `EVENT_TURN_OFF`                             | fired                                                                                                                        |
 | `kodi.turn_on`                         | Standard     | Kodi                            | `EVENT_TURN_ON`                              | fired                                                                                                                        |
 | `kodi_call_method_result`              | Standard     | Kodi                            | `EVENT_KODI_CALL_METHOD_RESULT`              | fired                                                                                                                        |

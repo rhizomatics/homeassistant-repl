@@ -1,8 +1,8 @@
 {
- "home_assistant": "2026.12.0",
- "source_url": "https://github.com/home-assistant/core/blob/2026.12.0/{path}#L{line}",
- "dev": "862a1b760eadbb2693b34d615385d23a9e1ad0a5",
- "dev_source_url": "https://github.com/home-assistant/core/blob/862a1b760eadbb2693b34d615385d23a9e1ad0a5/{path}#L{line}",
+ "home_assistant": "2026.12.3",
+ "source_url": "https://github.com/home-assistant/core/blob/2026.12.3/{path}#L{line}",
+ "dev": "bd8b6c17be172908efb7d397bfa6641f5064f039",
+ "dev_source_url": "https://github.com/home-assistant/core/blob/bd8b6c17be172908efb7d397bfa6641f5064f039/{path}#L{line}",
  "counts": {
   "event": 129,
   "entity_event_type": 26,
@@ -11,7 +11,7 @@
   "unknown": 56
  },
  "dev_counts": {
-  "upcoming": 1,
+  "upcoming": 2,
   "going": 0
  },
  "events": [
@@ -961,6 +961,21 @@
    "module": "homeassistant.components.knx.knx_module",
    "line": 352,
    "path": "homeassistant/components/knx/knx_module.py"
+  },
+  {
+   "event_type": "knx_state_changed",
+   "kind": "event",
+   "certain": true,
+   "evidence": [
+    "fired"
+   ],
+   "domain": "knx",
+   "integration": "KNX",
+   "module": "homeassistant.components.knx.const",
+   "line": 108,
+   "constant": "EVENT_KNX_STATE_CHANGED",
+   "path": "homeassistant/components/knx/const.py",
+   "upcoming": true
   },
   {
    "event_type": "kodi.turn_off",
@@ -2855,7 +2870,7 @@
    "domain": "sonos",
    "integration": "Sonos",
    "module": "homeassistant.components.sonos.speaker",
-   "line": 77,
+   "line": 78,
    "constant": "EVENT_CHARGING",
    "path": "homeassistant/components/sonos/speaker.py"
   },
