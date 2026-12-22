@@ -1137,14 +1137,22 @@ class SessionManager:
                 "created": s.created,
                 "last_used": s.last_used,
                 "executions": s.executions,
-                "variables": sorted(
-                    k
-                    for k in s.globals_
-                    if not k.startswith("__") and k not in ("print", "help", "show", "_maybe_await", "unawait")
-                ),
+                "variables": sorted(types),
+                "types": types,
             }
             for s in self._sessions.values()
+            for types in [_variable_types(s.globals_)]
         ]
+
+
+def _variable_types(globals_: dict[str, Any]) -> dict[str, str]:
+    """The type of each of a session's variables, by name - leaving out
+    what the shell itself puts there."""
+    return {
+        name: type(value).__name__
+        for name, value in globals_.items()
+        if not name.startswith("__") and name not in ("print", "help", "show", "_maybe_await", "unawait")
+    }
 
 
 # The config entry, with its SessionManager as runtime_data while it's loaded.

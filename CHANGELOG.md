@@ -11,6 +11,10 @@
   - `from homeassistant.helpers import entity_registry as er`, or anything else from `homeassistant` or `custom_components`, runs inside Home Assistant if your own Python doesn't have that package. Before, it failed with `ModuleNotFoundError` unless it shared a line with something using `hass`
   - They complete too, from the modules of the Home Assistant you're connected to, custom components included. Nothing is imported to do so. Needs the Live Server at this version
   - Completing an import no longer offers `hass` and `obj`
+- **`ha-repl doctor`** checks the configuration, connection, token, Live Server, versions, and whether `hass` and `sql` are switched on, and says what to do about any problem. It runs no code, and works with older Live Servers. `--json` for agents. See [Checking the Setup](https://homeassistant-repl.rhizomatics.org.uk/help/troubleshooting/#checking-the-setup)
+- **`ha-repl --json exec --max-output N`** cuts each of `stdout`, `value` and the error's text to `N` characters, so an unexpectedly big answer doesn't swamp an agent
+- **`ha-repl sessions` gives the type of each variable**, with the Live Server at this version
+- **Agent skill** has a recipe for watching state changes or events across several `exec` calls
 - **`PYTHON_COLORS=0` turns off colour**, as `NO_COLOR` does, and as Python 3.14 already did for `ha-repl --help`
 
 ## 🐛 Fixes

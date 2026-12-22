@@ -15,6 +15,8 @@
   ha-repl reset / ha-repl sessions                manage live-mode server-side sessions
   ha-repl --server house live                     connect to a server named in config.toml
   ha-repl servers                                 list the servers configured
+  ha-repl doctor                                  check the configuration, connection, token and
+                                                    Live Server, and say what to do about any problem
   ha-repl trust                                   allow this repo's .ha-repl directory
 
 Connection: HASS_SERVER (default http://homeassistant.local:8123), HASS_TOKEN, HASS_SESSION.
@@ -24,7 +26,8 @@ as well as a URL, and `default` picks one when neither is given. Python files in
 ~/.config/ha-repl/plugins/ run at the start of every session, exec included (--no-plugins skips them).
 A repo's own .ha-repl/ directory is layered over both, once allowed with `ha-repl trust`.
 API client mode: --ttl seconds before the cached snapshot is refreshed (default 30).
-Exit status of exec is 1 when the snippet raised, 2 on connection/usage errors.
+Exit status of exec is 1 when the snippet raised, 2 on connection/usage errors. Of doctor, 1 if a
+check failed.
 """
 
 from __future__ import annotations
@@ -110,6 +113,13 @@ def _parser() -> argparse.ArgumentParser:
     exec_.add_argument("-f", "--file", help="run the contents of a file")
     exec_.add_argument("-t", "--timeout", type=float, help="cancel after N seconds")
     exec_.add_argument("--reset", action="store_true", help="reset the session before running")
+    exec_.add_argument(
+        "--max-output",
+        type=_positive,
+        metavar="N",
+        help="with --json: cut each of stdout, value and the error's text to N characters, "
+        "saying how many were left out",
+    )
 
     inspect_ = sub.add_parser(
         "inspect",
@@ -135,13 +145,27 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_parser("reset", help="discard the live-mode session's variables")
     sub.add_parser("sessions", help="list live-mode sessions on the server")
     sub.add_parser("servers", help="list the servers named in config.toml")
+    sub.add_parser(
+        "doctor",
+        help="check the configuration, connection, token and Live Server - without running any code",
+    )
     sub.add_parser("trust", help=f"allow this repo's {REPO_DIR} directory, as it stands now")
     return parser
+
+
+def _positive(text: str) -> int:
+    if not text.isdecimal() or (number := int(text)) < 1:
+        raise argparse.ArgumentTypeError("must be a whole number, 1 or more")
+    return number
 
 
 def _run(args: argparse.Namespace) -> int:
     if args.command == "trust":
         return _trust()
+    if args.command == "doctor":
+        return _doctor(args)
+    if args.command == "exec" and args.max_output and not args.json:
+        raise HaReplError("--max-output needs --json")
     config = load_config()
     for warning in config.warnings:
         print(f"ha-repl: {warning}", file=sys.stderr)
@@ -171,6 +195,17 @@ def _trust() -> int:
     for path in files:
         print(f"  {path.relative_to(directory).as_posix()}")
     return 0
+
+
+def _doctor(args: argparse.Namespace) -> int:
+    from . import doctor
+
+    checks = doctor.examine(args.server, args.token)
+    if args.json:
+        print(json.dumps(doctor.as_dict(checks), indent=2))
+    else:
+        console.print(doctor.as_text(checks), soft_wrap=True)
+    return 0 if doctor.passed(checks) else 1
 
 
 def _servers(args: argparse.Namespace, config: Config) -> int:
@@ -269,19 +304,40 @@ async def _exec(client: Client, args: argparse.Namespace) -> int:
                 "traceback": f"TimeoutError: {message}\n",
             }
     if capture is not None:
-        print(
-            json.dumps(
-                {
-                    "stdout": capture.stdout,
-                    "value": capture.value,
-                    "error": capture.error,
-                    "duration": time.perf_counter() - start,
-                    "truncated": capture.truncated,
-                },
-                indent=2,
-            )
-        )
+        result = {
+            "stdout": capture.stdout,
+            "value": capture.value,
+            "error": capture.error,
+            "duration": time.perf_counter() - start,
+            "truncated": capture.truncated,
+        }
+        print(json.dumps(limit_output(result, args.max_output) if args.max_output else result, indent=2))
     return 0 if ok else 1
+
+
+def limit_output(result: dict[str, Any], limit: int) -> dict[str, Any]:
+    """An exec result with nothing in it longer than `limit` characters, and
+    `truncated` set if that meant cutting anything. A value that's too long
+    as JSON becomes the start of that JSON, as a string, since it can't be
+    cut and still be the data it was."""
+
+    def cut(text: str, *, end: bool = False) -> str:
+        if (over := len(text) - limit) <= 0:
+            return text
+        if end:
+            return f"[{over} characters left out] ...{text[-limit:]}"
+        return f"{text[:limit]}... [{over} more characters]"
+
+    limited = {**result, "stdout": cut(result["stdout"])}
+    value = result["value"]
+    text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+    if len(text) > limit:
+        limited["value"] = cut(text)
+    if result["error"]:
+        # What went wrong is at the end of a traceback.
+        limited["error"] = {key: cut(text, end=key == "traceback") for key, text in result["error"].items()}
+    limited["truncated"] = result["truncated"] or limited != result
+    return limited
 
 
 async def _exec_session(
@@ -391,4 +447,9 @@ def _emit(args: argparse.Namespace, result: Any, text: str) -> None:
 def _format_sessions(sessions: list[dict[str, Any]]) -> str:
     if not sessions:
         return "no sessions"
-    return "\n".join(f"{s['name']}: {s['executions']} runs, vars: {', '.join(s['variables'])}" for s in sessions)
+    return "\n".join(f"{s['name']}: {s['executions']} runs, vars: {_format_variables(s)}" for s in sessions)
+
+
+def _format_variables(session: dict[str, Any]) -> str:
+    types = session.get("types", {})  # servers before 1.5.0 don't say
+    return ", ".join(f"{name} ({types[name]})" if name in types else name for name in session["variables"])

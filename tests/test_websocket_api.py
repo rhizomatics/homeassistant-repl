@@ -510,6 +510,8 @@ async def test_sessions_are_listed_and_reset(
     (session,) = (await client.receive_json())["result"]["sessions"]
     assert session["name"] == "default"
     assert "kept" in session["variables"]
+    assert session["types"]["kept"] == "int"
+    assert list(session["types"]) and set(session["types"]) == set(session["variables"])
 
     await client.send_json({"id": 3, "type": "ha_repl_server/reset"})
     assert (await client.receive_json())["result"] == {"reset": True}

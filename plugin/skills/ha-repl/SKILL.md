@@ -30,6 +30,11 @@ devcontainer, unless the user has said the target instance is fine to change.
   `ha-repl: plugin:` comes from those files, not from the snippet.
 - `exec` needs the `ha_repl_server` custom component on the instance. If it isn't installed,
   `exec` exits with status `2`; see "Without the server component" below.
+- `ha-repl --json doctor` checks all of this at once - configuration, connection, token, server
+  component, matching versions, and whether `hass` and `sql` are switched on - without running any
+  code (client 1.5.0 or later). Run it first on an instance that's new to you, and whenever a call
+  fails for a reason other than your snippet. `ok` is `false`, and the exit status `1`, if a check
+  `failed`; its `hint` says what to do. Tell the user about it rather than changing their setup.
 - `ha-repl` and the server component should be the same version. Prior to v1.0.0 they are likely to be breaking changes and backward compatibility between server and client is not assured.
 
 ## Running a snippet
@@ -48,6 +53,11 @@ The output is one JSON object: `stdout`, `value` (the last expression), `error` 
 `type`, `message` and `traceback`), `duration` and `truncated`. Exit status is `0` on success,
 `1` if the snippet raised or timed out, `2` if Home Assistant could not be reached or the
 arguments were wrong.
+
+Everything in it comes into your context. `exec --max-output N` (client 1.5.0 or later) cuts each of
+`stdout`, `value` and the error's text to `N` characters, saying how many were left out and setting
+`truncated`. Use it whenever you can't tell how big the answer is, 20000 say. A `value` that's too
+long arrives as a string, the start of its JSON, so narrow the snippet rather than parse it.
 
 `await` works at the top level, and a call to an async function is awaited if the `await` is
 left out.
@@ -269,10 +279,52 @@ Assistant do, in a named session, until it is reset or Home Assistant restarts.
 
 - Use your own session name, `ha-repl -s <task-name> --json exec ...`, so other agents' variables
   aren't overwritten.
-- `ha-repl sessions` lists sessions and their variables. `ha-repl -s <name> reset` clears one.
+- `ha-repl sessions` lists sessions and their variables, with their types. `ha-repl -s <name> reset` clears one.
 - A session runs one snippet at a time; another call to it waits until the first has finished.
   To look at something while a long snippet runs, such as one waiting on events, use a different
   session name.
+
+### Watching something for a while
+
+To see what happens over minutes or hours, don't hold one `exec` open. Start a listener in a session
+of its own, let it collect, and read what it has in later calls:
+
+```bash
+ha-repl -s watch --json exec -t 30 - <<'PY'
+def watch(hass, entity_ids, limit=500):
+    from collections import deque
+    from homeassistant.core import callback
+    from homeassistant.helpers.event import async_track_state_change_event
+
+    seen = deque(maxlen=limit)
+
+    @callback
+    def changed(event):
+        new = event.data["new_state"]
+        seen.append([event.time_fired.isoformat(), event.data["entity_id"], new and new.state])
+
+    return seen, async_track_state_change_event(hass, entity_ids, changed)
+
+seen, stop_watching = watch(hass, ["sensor.outside_temperature"])
+PY
+```
+
+```bash
+ha-repl -s watch --json exec -t 30 'list(seen)'
+```
+
+```bash
+ha-repl -s watch --json exec -t 30 'stop_watching()' && ha-repl -s watch reset
+```
+
+- Always stop it when you've finished, and before `reset`: resetting the session loses
+  `stop_watching`, and the listener then runs until Home Assistant restarts.
+- Keep the `deque`, with its limit. It stops the listener filling Home Assistant's memory, and unlike
+  a plain list it stays inside Home Assistant, where the listener adds to it.
+- Do the imports inside the function, so they're Home Assistant's whatever is installed locally.
+- For events other than state changes, return `hass.bus.async_listen("event_type", changed)` instead,
+  and collect the parts of `event.data` you need.
+- Look in `state_history` first: if the recorder already has what you want, there's nothing to watch.
 
 ## Working safely
 
