@@ -104,7 +104,7 @@ def test_where_the_token_comes_from(monkeypatch, tmp_path):
     monkeypatch.setenv("HASS_TOKEN", SECRET)
     assert found(token=None)["server"].message.endswith("token from $HASS_TOKEN")
     monkeypatch.delenv("HASS_TOKEN")
-    Path(".env").write_text(f"HASS_TOKEN={SECRET}\n")
+    Path(".env").write_text(f"HASS_TOKEN={SECRET}\n", encoding="utf-8")
     _dotenv.cache_clear()
     assert found(token=None)["server"].message.endswith("token from HASS_TOKEN in .env")
     config = tmp_path / "config" / "ha-repl" / "config.toml"
