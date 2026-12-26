@@ -103,6 +103,9 @@ jobs:
       uses: astral-sh/ruff-action@278981a28ce3188b1e39527901f38254bf3aac89 # v4.1.0
     - name: Test with pytest
       run: uv run pytest tests
+    # The Quality Scale's test-coverage rule is per module, and covers the integration, not the client
+    - name: Coverage of each integration module
+      run: .mise/tasks/coverage-modules
     - name: Build a binary wheel and a source tarball
       run: uv build
 
