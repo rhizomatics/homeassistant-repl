@@ -190,7 +190,7 @@ extra_checks = true
 skip = ".venv,.git,htmlcov,site/**,./.*,*.csv,*.json,README.*.md,support"
 count = true
 quiet-level = 2
-ignore-words-list="hass,referer"
+ignore-words-list="hass,referer,arbitre"
 
 [tool.bandit]
 exclude_dirs = ["tests", "docgen"]  # docgen: commit-time tooling, not shipped
