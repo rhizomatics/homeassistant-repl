@@ -136,7 +136,7 @@ addopts = [
     "--cov-report=term-missing",
     "--cov=custom_components/ha_repl_server",
     "--cov=src",
-    "--cov-fail-under=45",  # TODO: raise back towards 90 once hass-backed tests land
+    "--cov-fail-under=90",  # client and integration together; CI also checks the integration alone at the Quality Scale's 95%
 ]
 
 [tool.coverage.run]
