@@ -1,3 +1,8 @@
+---
+icon: material/language-python
+description: Using homeassistant_repl from plain Python, IPython, Marimo or a terminal add-on, without the supplied shell
+---
+
 # Alternative Integration
 
 Other ways of using Home Assistant REPL without using the supplied shell.

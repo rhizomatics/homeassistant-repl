@@ -1,3 +1,8 @@
+---
+icon: material/key-chain-variant
+description: Keeping the Home Assistant token in fnox, encrypted, for the shell and for coding agents
+---
+
 # Secrets with fnox
 
 A long-lived access token has full access to Home Assistant, so it is better kept out of `config.toml`, dotfiles and shell history. [fnox](https://fnox.jdx.dev) keeps secrets encrypted in a TOML file, with [age](https://github.com/FiloSottile/age), the macOS Keychain or a cloud secret store behind it, and hands them to a command when it runs. This page shows how to use it with `ha-repl`, interactively and from a coding agent. [mise](https://mise.jdx.dev) is optional, and covered [at the end](#with-mise).

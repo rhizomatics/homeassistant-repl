@@ -1,3 +1,8 @@
+---
+icon: material/puzzle-outline
+description: Python files run at the start of every session, for bookmarks, helpers and your component's classes
+---
+
 # Plugins
 
 A plugin is a plain Python file that is run at the start of every session. Use one for bookmarked expressions, helper functions and classes that you would otherwise retype or dig out of history.

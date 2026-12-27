@@ -1,3 +1,8 @@
+---
+icon: material/server
+description: Installing the Live Server component, limiting what it exposes, and removing it
+---
+
 # Server Installation
 
 This step is only required if you need to use Live or Exec mode - it's not needed for the simpler API mode.

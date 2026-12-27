@@ -1,4 +1,6 @@
+---
 title: Developer Documentation
+description: Design principles, RFCs, test coverage and the policies Home Assistant REPL follows
 ---
 # Developer Documentation
 
