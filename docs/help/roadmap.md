@@ -136,7 +136,7 @@ This switch controls trade-off between shell convenience and ability to trial wo
   - sql() for the sqlite DB [DONE]
     - or support for a client-side sql client ui
   - api() shortcuts for HA APIs [DONE]
-    - https://developers.home-assistant.io/docs/api/rest/
+    - https://contributors.home-assistant.io/core/internals/rest-api/
 - API Mode
   - API access only, also no need of Marketplace components [DONE]
 - Multiple sessions with  optional names [DONE as `-s NAME`]

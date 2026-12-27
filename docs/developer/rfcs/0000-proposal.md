@@ -60,7 +60,7 @@ The return value of the object is returned to the shell, value printed and avail
   - sql() for the sqlite DB 
     - or support for a client-side sql client ui
   - api() shortcuts for HA APIs
-    - https://developers.home-assistant.io/docs/api/rest/
+    - https://contributors.home-assistant.io/core/internals/rest-api/
 - REPL improvements
   - `rich` formatting 
   - [iPython features](https://ipython.org/features/)

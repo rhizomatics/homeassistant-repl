@@ -4,6 +4,11 @@
     For live mode, generally the client and server component have to be on the same version. Different versions *might* work
     with each other for point releases
 
+# 1.5.1
+
+## 📝 Other changes
+- The *See also* links that `help()` shows for Home Assistant's classes, and those in the documentation, go straight to Home Assistant's new [Contributors site](https://contributors.home-assistant.io/), rather than being redirected from the old developer site
+
 # 1.5.0
 
 ## ✨ Enhancements

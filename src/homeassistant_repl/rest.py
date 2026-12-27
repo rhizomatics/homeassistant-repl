@@ -1,5 +1,5 @@
 """`hass_api()` - the opinionated one-liner for Home Assistant's REST API
-(https://developers.home-assistant.io/docs/api/rest/), parallel to
+(https://contributors.home-assistant.io/core/internals/rest-api/), parallel to
 `connect()` for the websocket-based `obj` tree. Hands back a ready-to-use
 `homeassistant_api.AsyncClient` (https://homeassistantapi.readthedocs.io)
 rather than a thin wrapper of our own - that package already covers the
