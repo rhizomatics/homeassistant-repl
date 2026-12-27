@@ -1,14 +1,12 @@
 # Type checks, lint and tests, with a read-only token, so release.yml can run it on a tag. Badges and docs are
-# published from main by docs.yml, the one workflow here that writes to the repo.
+# published from main by docs.yml, from the results of this, the one workflow here that writes to the repo.
 
 name: CI
 
 on:
-  push:
-    branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
-  # release.yml runs this on the tag before building
+  # docs.yml runs this on main before publishing, and release.yml on the tag before building
   workflow_call:
   schedule:
     # weekly, so a change in what Marketplace or Home Assistant ask of an integration is found out here first
@@ -106,6 +104,14 @@ jobs:
     # The Quality Scale's test-coverage rule is per module, and covers the integration, not the client
     - name: Coverage of each integration module
       run: .mise/tasks/coverage-modules
+    - name: Keep the test results for docs.yml's badges and coverage page
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: test-results
+        path: |
+          cov.xml
+          junit/test-results.xml
+          htmlcov/
     - name: Build a binary wheel and a source tarball
       run: uv build
 
