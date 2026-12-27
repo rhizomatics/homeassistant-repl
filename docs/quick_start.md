@@ -6,7 +6,7 @@ Use the `api` mode with `uv` (traditional install also available via `pip instal
 
 If Home Assistant is available via `http://homeassistant.local:8123` then you can skip the `--server` argument. 
 
-If not running inside a Home Assistant add-on, like [Studio Code Server](https://github.com/hassio-addons/app-vscode) or [Advanced SSH & Web Terminal](https://github.com/hassio-addons/app-ssh),you will also need to create a [Long Lived Access Token](https://developers.home-assistant.io/docs/auth_api/#long-lived-access-token) by going to the personal settings on your Home Assistant mobile or desktop app.
+If not running inside a Home Assistant add-on, like [Studio Code Server](https://github.com/hassio-addons/app-vscode) or [Advanced SSH & Web Terminal](https://github.com/hassio-addons/app-ssh),you will also need to create a [Long Lived Access Token](https://contributors.home-assistant.io/core/internals/auth-api/#long-lived-access-tokens) by going to the personal settings on your Home Assistant mobile or desktop app.
 
 ```bash
 uvx --from homeassistant-repl ha-repl --token <<<my long lived access token>>>
@@ -57,7 +57,7 @@ See also [Alternative Integration](configuration/alternative_integration.md) opt
 
 ## Starting the Shell
 
-Use the `HASS_SERVER` environment variable, exported or in a local `.env` file, or the `--server` command line argument if the Home Assistant server is not running locally at usual address( i.e. `http://homeassistant.local:8123`). A [long lived access token](https://developers.home-assistant.io/docs/auth_api/#long-lived-access-token) is needed at `--token` or in an `HASS_TOKEN` environment variable.
+Use the `HASS_SERVER` environment variable, exported or in a local `.env` file, or the `--server` command line argument if the Home Assistant server is not running locally at usual address( i.e. `http://homeassistant.local:8123`). A [long lived access token](https://contributors.home-assistant.io/core/internals/auth-api/#long-lived-access-tokens) is needed at `--token` or in an `HASS_TOKEN` environment variable.
 
 The quickest way to run the shell is using *uv*, which you can do without cloning this repo or making any other downloads.
 

@@ -177,7 +177,7 @@ class ApiEntity:
     Named to match the real Entity's own attributes where there's a direct
     equivalent - state, state_attributes, name, platform, registry_entry and
     the properties below - per
-    https://developers.home-assistant.io/docs/core/entity/, so code written
+    https://contributors.home-assistant.io/core/entities/entity-class/, so code written
     against one reads the same against the other. `domain`, `object_id`,
     `area_id` and `labels` are extras a real Entity doesn't have. `name` comes from
     get_states' `friendly_name` attribute: that's already HA's own fully

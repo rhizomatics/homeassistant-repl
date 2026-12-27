@@ -219,11 +219,11 @@ async def test_doc_urls_loaded_from_yaml_file():
     # know should be there (one hand-written, one from the per-domain sweep).
     assert (
         session_mod._DOC_URLS["homeassistant.core.HomeAssistant"]
-        == "https://developers.home-assistant.io/docs/dev_101_hass"
+        == "https://contributors.home-assistant.io/core/internals/hass/"
     )
     assert (
         session_mod._DOC_URLS["homeassistant.components.light.LightEntity"]
-        == "https://developers.home-assistant.io/docs/core/entity/light"
+        == "https://contributors.home-assistant.io/core/entities/light/"
     )
 
 
@@ -236,7 +236,7 @@ async def test_help_shows_preloaded_doc_url_for_known_types(manager):
 
     FakeHass.__module__ = "homeassistant.core"
     FakeHass.__qualname__ = "HomeAssistant"
-    assert session_mod._doc_url(FakeHass()) == "https://developers.home-assistant.io/docs/dev_101_hass"
+    assert session_mod._doc_url(FakeHass()) == "https://contributors.home-assistant.io/core/internals/hass/"
 
 
 async def test_help_on_instance_is_condensed(manager):

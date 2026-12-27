@@ -1019,7 +1019,7 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
         data: dict[str, Any] = _public_attrs(entry) if entry is not None else {}
         # Overrides the registry's own (often-None, user-override-only) "name"
         # field with the live, fully-resolved display name - the direct
-        # equivalent per https://developers.home-assistant.io/docs/core/entity/.
+        # equivalent per https://contributors.home-assistant.io/core/entities/entity-class/.
         data["name"] = entity.name
         data["state"] = entity.state
         data["state_attributes"] = entity.state_attributes

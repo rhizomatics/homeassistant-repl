@@ -6,7 +6,7 @@ description: The token and server ha-repl needs, its configuration file, plugins
 
 ## Tokens
 
-All modes require a [Long Lived Access Token](https://developers.home-assistant.io/docs/auth_api/#long-lived-access-token) which can be provided via `HASS_TOKEN` enivironment variable, a `HASS_TOKEN=xxxx` line in an `.env` file, or the `--token` argument on `ha-repl`.
+All modes require a [Long Lived Access Token](https://contributors.home-assistant.io/core/internals/auth-api/#long-lived-access-tokens) which can be provided via `HASS_TOKEN` enivironment variable, a `HASS_TOKEN=xxxx` line in an `.env` file, or the `--token` argument on `ha-repl`.
 
 ## Server
 
