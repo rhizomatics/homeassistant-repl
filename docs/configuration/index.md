@@ -1,5 +1,6 @@
 ---
 title: Configuration
+description: The token and server ha-repl needs, its configuration file, plugins and colour
 ---
 # Configuration
 
@@ -28,4 +29,4 @@ See [Client Configuration](client_configuration.md) for more info.
 
 Colour is used when the output is a terminal. Turn it off with `NO_COLOR=1`, or with `PYTHON_COLORS=0`, which also applies to [Python itself](https://docs.python.org/3/using/cmdline.html#envvar-PYTHON_COLORS). Bold and underline may still be used.
 
-{{ pagetree(siblings) }}
+{{ child_pills }}

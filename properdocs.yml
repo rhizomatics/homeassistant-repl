@@ -6,9 +6,10 @@ repo_name: rhizomatics/homeassistant-repl
 repo_url: https://github.com/rhizomatics/homeassistant-repl
 edit_uri: edit/main/docs/
 docs_dir: docs
-#watch:
-#  - README.md
-#  - CHANGELOG.md
+# included by root_includes.py, so serve rebuilds when they change
+watch:
+  - README.md
+  - CHANGELOG.md
 
 theme:
   name: materialx
@@ -59,6 +60,7 @@ hooks:
   - docs_hooks/child_pills.py
   - docs_hooks/external_links.py
   - docs_hooks/serve_link_check.py
+  - docs_hooks/root_includes.py
 
 plugins:
   - search
@@ -68,12 +70,6 @@ plugins:
         - '$'
         - '>>>'
   - autorefs
-  - mkdocs-homepage-copier:
-      extras:
-        - src: CHANGELOG.md
-          dest: docs/changelog.md
-          copy: true
-
   - pagetree
   - meta-descriptions
   - tags
