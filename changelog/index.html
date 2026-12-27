@@ -1934,6 +1934,11 @@
 <p>For live mode, generally the client and server component have to be on the same version. Different versions <em>might</em> work
 with each other for point releases</p>
 </div>
+<h1 id="151">1.5.1<a class="headerlink" href="#151" title="Permanent link">&para;</a></h1>
+<h2 id="-other-changes">📝 Other changes<a class="headerlink" href="#-other-changes" title="Permanent link">&para;</a></h2>
+<ul>
+<li>The <em>See also</em> links that <code>help()</code> shows for Home Assistant's classes, and those in the documentation, go straight to Home Assistant's new <a href="https://contributors.home-assistant.io/" class="external">Contributors site</a>, rather than being redirected from the old developer site</li>
+</ul>
 <h1 id="150">1.5.0<a class="headerlink" href="#150" title="Permanent link">&para;</a></h1>
 <h2 id="-enhancements">✨ Enhancements<a class="headerlink" href="#-enhancements" title="Permanent link">&para;</a></h2>
 <ul>
@@ -2043,7 +2048,7 @@ with each other for point releases</p>
 <ul>
 <li>Completing after something Home Assistant couldn't follow, such as <code>e.</code> in a comprehension, stopped the shell with <code>Exception 'incomplete'</code>. The client now copes with an older server's answer too.</li>
 </ul>
-<h2 id="-other-changes">📝 Other changes<a class="headerlink" href="#-other-changes" title="Permanent link">&para;</a></h2>
+<h2 id="-other-changes_1">📝 Other changes<a class="headerlink" href="#-other-changes_1" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Client and server both change: update both</li>
 <li>Icons used in Home Assistant now match the web site, and "devshell" icons removed</li>
@@ -2059,7 +2064,7 @@ with each other for point releases</p>
 <li>In live mode, a string in a statement that runs locally, such as a <code>hass_api</code> call, completes entity ids, domains, actions and config entry ids from Home Assistant (<a href="https://github.com/rhizomatics/homeassistant-repl/issues/50" class="external">#50</a>)</li>
 <li>Client and server both change: update both</li>
 </ul>
-<h2 id="-other-changes_1">📝 Other changes<a class="headerlink" href="#-other-changes_1" title="Permanent link">&para;</a></h2>
+<h2 id="-other-changes_2">📝 Other changes<a class="headerlink" href="#-other-changes_2" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Now automatically tested on every build and release for Home Assistant <strong>2026.12</strong> release.</li>
 <li>No changes required for compatibility</li>
@@ -2085,7 +2090,7 @@ with each other for point releases</p>
   In the above example <code>detail(hass)</code> reads Home Assistant's file. 
   - Before, the function was defined locally and the call was refused, unless its body happened to use <code>hass</code>. 
 - Client only: the server component is unchanged</p>
-<h2 id="-other-changes_2">📝 Other changes<a class="headerlink" href="#-other-changes_2" title="Permanent link">&para;</a></h2>
+<h2 id="-other-changes_3">📝 Other changes<a class="headerlink" href="#-other-changes_3" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Standard brand logos added</li>
 </ul>
@@ -2233,7 +2238,7 @@ with each other for point releases</p>
 <li><a href="https://homeassistant-repl.rhizomatics.org.uk/developer/rfcs/0002-auto-completed/">RFC 0002</a> has the results of its step 0 spike, and where <code>ha-repl</code> would still differ from the Debug console once it's done</li>
 <li>New <a href="https://homeassistant-repl.rhizomatics.org.uk/usage/debug_console/">Debug Console</a> page, comparing <code>ha-repl</code> with the Debug console that Home Assistant 2026.11 adds</li>
 </ul>
-<h2 id="-other-changes_3">📝 Other changes<a class="headerlink" href="#-other-changes_3" title="Permanent link">&para;</a></h2>
+<h2 id="-other-changes_4">📝 Other changes<a class="headerlink" href="#-other-changes_4" title="Permanent link">&para;</a></h2>
 <ul>
 <li>If <code>nanoarrow</code> can't be installed or loaded, only <code>sql</code> is switched off, with the reason in the log and the shell, rather than the whole integration failing to load</li>
 <li><code>nanoarrow</code> and <code>sqlparse</code> are installed when the integration starts, no longer as its manifest requirements</li>
