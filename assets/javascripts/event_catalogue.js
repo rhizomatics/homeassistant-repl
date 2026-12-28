@@ -24,10 +24,21 @@
     const changes = Array.from(controls.querySelectorAll("input[name=ec-change]"));
     const count = controls.querySelector(".ec-count");
 
+    // Safari restyles the page for every row changed while it's on show, which
+    // froze it for a minute on the domain catalogue, so change them off the page
+    function offPage(change) {
+      const next = tbody.nextSibling;
+      const table = tbody.parentNode;
+      tbody.remove();
+      change();
+      table.insertBefore(tbody, next);
+    }
+
     function filter() {
       const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
       const shown = new Set(kinds.filter((box) => box.checked).map((box) => box.dataset.kind));
       const change = (changes.find((radio) => radio.checked) || { value: "" }).value;
+      const changed = [];
       let showing = 0;
       for (const row of rows) {
         const match =
@@ -35,8 +46,13 @@
           shown.has(row.dataset.kind) &&
           (!certain?.checked || row.dataset.certain === "true") &&
           words.every((word) => text.get(row).includes(word));
-        row.hidden = !match;
+        if (row.hidden === match) {
+          changed.push(row);
+        }
         showing += match ? 1 : 0;
+      }
+      if (changed.length) {
+        offPage(() => changed.forEach((row) => (row.hidden = !row.hidden)));
       }
       count.textContent = `Showing ${showing} of ${rows.length}`;
     }
@@ -56,7 +72,7 @@
           }
           return (ascending ? 1 : -1) * x.localeCompare(y, undefined, { numeric: true });
         });
-        tbody.append(...rows);
+        offPage(() => tbody.append(...rows));
       });
     });
 
