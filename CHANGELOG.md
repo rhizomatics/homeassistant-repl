@@ -6,6 +6,11 @@
 
 # 1.5.1
 
+## ✨ Enhancements
+- **A [Domain Catalogue](https://homeassistant-repl.rhizomatics.org.uk/domains/)**, a companion to the Event Catalogue: the domain of every integration that ships with Home Assistant core, whether it has entities and actions of its own, which entities it provides, its events and its config entry version
+  - Shows domains upcoming or going in the next release, from Home Assistant's dev branch, with an RSS feed, and CSV and JSON downloads
+  - Rebuilt each week with the Event Catalogue, whose integrations now link to it
+
 ## 📝 Other changes
 - The *See also* links that `help()` shows for Home Assistant's classes, and those in the documentation, go straight to Home Assistant's new [Contributors site](https://contributors.home-assistant.io/), rather than being redirected from the old developer site
 

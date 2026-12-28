@@ -1,6 +1,7 @@
 """The event catalogue page, its tables and its CSV and JSON downloads, all
 from dev/events/events.json, which dev/events/scan.py writes - and its RSS
-feed of what changed, from that file's earlier versions in git.
+feed of what changed, from that file's earlier versions in git. The domain
+catalogue's page, docs_hooks/domain_catalogue.py, shares its history and feed.
 
 llms-full.txt gets a shorter form of the table - see
 docs_hooks/llmstxt_preprocess.py.
@@ -28,6 +29,8 @@ MARKER = "<!-- event-catalogue -->"
 CATALOGUE = ROOT / "dev" / "events" / "events.json"
 DOWNLOADS = "events"
 FEED = "rss.xml"
+# The domain catalogue, whose page each entry's integration links to
+DOMAINS = ROOT / "dev" / "domains" / "domains.json"
 # Versions of the catalogue the feed goes back over, newest first
 FEED_ITEMS = 30
 # The kinds a feed reader is told about: the events themselves. A constant
@@ -133,7 +136,14 @@ def _code(text: Any) -> str:
     return f"<code>{breakable}</code>"
 
 
-def _row(entry: dict[str, Any], names: dict[str, str], url: str) -> str:
+def _integration(entry: dict[str, Any], domains: frozenset[str]) -> str:
+    """Its name, linked to its row in the domain catalogue if it has one."""
+    name = escape(entry.get("integration") or "")
+    domain = entry.get("domain")
+    return f'<a href="../domains/#domain-{domain}">{name}</a>' if domain in domains else name
+
+
+def _row(entry: dict[str, Any], names: dict[str, str], url: str, domains: frozenset[str] = frozenset()) -> str:
     found = escape(", ".join(entry.get("evidence", [])))
     if not entry["certain"]:
         found = f"<em>probably</em>: {found}" if found else ""
@@ -146,7 +156,7 @@ def _row(entry: dict[str, Any], names: dict[str, str], url: str) -> str:
     cells = [
         _code(entry.get("event_type")) + tags,
         names[entry["kind"]],
-        escape(entry.get("integration") or ""),
+        _integration(entry, domains),
         _code(entry.get("constant")),
         found,
         source,
@@ -196,11 +206,11 @@ def _controls(counts: dict[str, int], dev_counts: dict[str, int] | None = None) 
     )
 
 
-def render(catalogue: dict[str, Any]) -> str:
+def render(catalogue: dict[str, Any], domains: frozenset[str] = frozenset()) -> str:
     counts = catalogue["counts"]
     names = {kind: name for kind, name, _, _ in KINDS}
     heads = "".join(f'<th><button type="button">{h}</button></th>' for h in HEADINGS)
-    rows = "".join(_row(entry, names, _url(catalogue, entry)) for entry in catalogue["events"])
+    rows = "".join(_row(entry, names, _url(catalogue, entry), domains) for entry in catalogue["events"])
     kinds = "\n".join(f"- **{name}**: {about}" for _, name, _, about in KINDS)
     return "\n\n".join([
         (
@@ -261,12 +271,13 @@ def _git(*args: str) -> str:
     ).stdout
 
 
-def history(limit: int = FEED_ITEMS) -> list[Version]:
-    """The catalogue's versions on this branch, oldest first: the last
-    `limit` changes, and the one before them to compare the first with.
+def history(limit: int = FEED_ITEMS, file: Path | None = None) -> list[Version]:
+    """A catalogue's versions on this branch, oldest first: the last `limit`
+    changes, and the one before them to compare the first with. This
+    catalogue's, unless given another's `file`.
     By first parent, so on main each is the merge that published it.
     Empty without git, or with only one version in a shallow clone."""
-    path = CATALOGUE.relative_to(ROOT).as_posix()
+    path = (file or CATALOGUE).relative_to(ROOT).as_posix()
     try:
         log = _git("log", "--first-parent", f"-n{limit + 1}", "--format=%H %cI", "--", path)
         versions = []
@@ -386,26 +397,33 @@ _ATOM = "http://www.w3.org/2005/Atom"
 
 
 def feed(versions: list[Version], site_url: str) -> str:
-    """An RSS 2.0 feed with an item for each version that changed what a
-    reader is told about, newest first. The oldest version is only there to
-    compare the next with. Dated by commit, not when built, so building the
-    site again doesn't change it."""
-    page = urljoin(site_url, "events/")
-    ET.register_namespace("atom", _ATOM)
-    rss = ET.Element("rss", version="2.0")
-    channel = ET.SubElement(rss, "channel")
-    for tag, text in (
-        ("title", "Home Assistant Event Catalogue"),
-        ("link", page),
-        (
-            "description",
-            (
-                "Event types Home Assistant core fires, as they're added, removed and "
-                "changed in its releases and on its dev branch."
-            ),
+    """The event catalogue's feed: an item for each version that changed what
+    a reader is told about."""
+    items = []
+    for before, after in itertools.pairwise(versions):
+        found = changes(before.catalogue, after.catalogue)
+        if any(found.values()):
+            items.append((after, _title(before.catalogue, after.catalogue, found), _description(found)))
+    return rss(
+        items,
+        title="Home Assistant Event Catalogue",
+        description=(
+            "Event types Home Assistant core fires, as they're added, removed and "
+            "changed in its releases and on its dev branch."
         ),
-        ("language", "en"),
-    ):
+        page=urljoin(site_url, "events/"),
+        guid="event-catalogue",
+    )
+
+
+def rss(items: list[tuple[Version, str, str]], *, title: str, description: str, page: str, guid: str) -> str:
+    """An RSS 2.0 feed of `items`, each a version with its title and
+    description, given oldest first and written newest first. Dated by
+    commit, not when built, so building the site again doesn't change it."""
+    ET.register_namespace("atom", _ATOM)
+    root = ET.Element("rss", version="2.0")
+    channel = ET.SubElement(root, "channel")
+    for tag, text in (("title", title), ("link", page), ("description", description), ("language", "en")):
         ET.SubElement(channel, tag).text = text
     ET.SubElement(
         channel,
@@ -414,27 +432,17 @@ def feed(versions: list[Version], site_url: str) -> str:
         rel="self",
         type="application/rss+xml",
     )
-    items = []
-    for before, after in itertools.pairwise(versions):
-        found = changes(before.catalogue, after.catalogue)
-        if any(found.values()):
-            items.append((
-                after,
-                _title(before.catalogue, after.catalogue, found),
-                found,
-            ))
     if items:
         ET.SubElement(channel, "lastBuildDate").text = format_datetime(items[-1][0].date)
-    for version, title, found in reversed(items):
+    for version, heading, body in reversed(items):
         item = ET.SubElement(channel, "item")
-        ET.SubElement(item, "title").text = title
+        ET.SubElement(item, "title").text = heading
         ET.SubElement(item, "link").text = page
-        ET.SubElement(item, "description").text = _description(found)
+        ET.SubElement(item, "description").text = body
         ET.SubElement(item, "pubDate").text = format_datetime(version.date)
-        guid = ET.SubElement(item, "guid", isPermaLink="false")
-        guid.text = f"event-catalogue-{version.commit}"
-    ET.indent(rss)
-    return ET.tostring(rss, encoding="unicode", xml_declaration=True) + "\n"
+        ET.SubElement(item, "guid", isPermaLink="false").text = f"{guid}-{version.commit}"
+    ET.indent(root)
+    return ET.tostring(root, encoding="unicode", xml_declaration=True) + "\n"
 
 
 def on_files(files, config):
@@ -461,7 +469,9 @@ def on_page_markdown(markdown, page, config, files):
     # For the <link rel="alternate"> in overrides/main.html, so a browser or
     # feed reader finds the feed from the page
     page.meta["feed_url"] = urljoin(config.site_url or "/", f"events/{FEED}")
-    return markdown.replace(MARKER, render(_load()))
+    page.meta["feed_title"] = "Home Assistant Event Catalogue"
+    domains = json.loads(DOMAINS.read_text(encoding="utf-8"))["domains"]
+    return markdown.replace(MARKER, render(_load(), frozenset(e["domain"] for e in domains)))
 
 
 def on_nav(nav, config, files):
