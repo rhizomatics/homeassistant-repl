@@ -2,7 +2,7 @@
 
 | Raised | Status | Closed | Implementation |
 | --- | --- | --- | --- |
-| 2026-12-28 | Partially Implemented | | Phase 1 in 1.5.1 |
+| 2026-12-28 | Partially Implemented | | Phase 0 done, Phase 1 in 1.5.1 |
 
 A catalogue of Home Assistant's domains, core and Marketplace: what each one is, who claims it, and which are disputed. A companion to the Event Catalogue of [RFC0003](0003-event-assistance.md).
 
@@ -14,7 +14,7 @@ So a domain is a key that isn't guaranteed to be unique. Wherever Home Assistant
 
 ## Where the Domain Is a Key
 
-From the source of Home Assistant 2026.12.3. This is from reading the code: the consequences haven't yet been reproduced on a running instance (see [Phase 0](#phase-0-reproduce-it)).
+From the source of Home Assistant 2026.12.3. What happens to config entries, entities and devices has been reproduced on a running instance (see [Phase 0](#phase-0-reproduce-it)). The rest is from reading the code.
 
 ### Saved to Disk
 
@@ -52,11 +52,11 @@ What happens to an existing entry depends on two numbers that the integrations' 
 
 | Saved entry's version | What Home Assistant does |
 | --- | --- |
-| Same as the new integration's | Hands over the data as it is, though it may have entirely different fields |
+| Same as the new integration's | Hands over the data as it is, though it may have entirely different fields. Any passwords and tokens in it go to the other author's code |
 | Lower | Runs the new integration's migration, written for its own older data. A migration that succeeds is saved, so going back may not work |
 | Higher, by major version | Refuses to set up the entry, with a log message about versions that doesn't mention the real cause |
 
-Only the last is caught, and only by accident.
+Only the last is caught, and only by accident. It's also the only one that's harmless: nothing is changed, so putting the first integration back restores everything.
 
 ## When It Happens
 
@@ -65,7 +65,7 @@ The Marketplace already refuses to install an integration if another installed r
 1. **Swapping** one Marketplace integration for another with the same domain, without first deleting its config entries
 2. **Overriding core** with a custom integration of the same domain, or going back to core by removing it
 3. **Core adopting a domain** that a custom integration already uses. The custom one carries on hiding core's
-4. **Safe mode**, which loads no custom integrations. If core has the same domain, its integration would be given the custom one's entries
+4. **Safe mode**, which loads no custom integrations. If core has the same domain, its integration is given the custom one's entries. If core's version is the higher, it migrates them and saves the result, and the custom integration no longer works after returning to normal mode
 5. **Manual installs**, which the Marketplace's check doesn't see
 
 Home Assistant has one mechanism for a deliberate handover: `MIGRATED_CUSTOM_INTEGRATIONS`, which rewrites config entries from one domain to another. Its only entry is `hacs` to `marketplace`.
@@ -119,7 +119,39 @@ The word has several meanings, and the catalogue should show which apply:
 
 ### Phase 0: Reproduce It
 
-On a disposable development instance, swap one integration for another with the same domain, for each of the three version cases, and a core override in safe mode. Correct the tables above from what happens.
+On a disposable instance, swap one integration for another with the same domain, for each of the three version cases, and a core override in safe mode. Correct the tables above from what happens.
+
+#### Phase 0, Findings
+
+Run on 2026-12-28 with Home Assistant 2026.12.3, in a throwaway environment. Two made-up integrations, A and B, shared a domain and the `unique_id` of one of their entities. The entity's name, id and area were customised under A first.
+
+| Case | Config entry | Going back to A |
+| --- | --- | --- |
+| Same version, B copes with missing fields | Loads. B is given A's host and token | Works |
+| Same version, B needs a field of its own | `setup_error`, from a `KeyError` in B | Not tried. The saved data was unchanged |
+| A at 1, B at 2 | Loads. B's migration replaced A's data, and its host and token are gone | `migration_error`: the data is lost |
+| A at 3, B at 1 | `migration_error`, data untouched | Works |
+| A's entry deleted first, then B set up afresh | Loads, with B's own data | Not tried |
+| A overriding core's B, same version, started once in safe mode | B loads, and is given A's host and token | Works |
+| A at 1 overriding core's B at 2, started once in safe mode | B's migration replaced A's data | `migration_error`: the data is lost |
+
+In every case where B loaded:
+
+- The entity with the shared `unique_id` became B's, keeping the id, name and area the user gave it, so automations and dashboards carry on with whatever B now reports. That's so even after A's entry was deleted first, since a deleted entity's settings are restored
+- A's other entities stayed, as `unavailable`, unless its entry had been deleted
+- The device became B's, with its name and manufacturer
+
+`migration_error` is logged as `Config entry … has version 2 which is higher than the current version 1`. Nothing says that a different integration is now answering.
+
+**Bambu Lab**, the real case: the `bambu_lab` on core's dev branch, copied into 2026.12.3, and the Marketplace's `greghesp/ha-bambulab` 3.0.2. There was no printer, so neither got as far as a connection.
+
+| Change | Result |
+| --- | --- |
+| Custom (version 3) removed, leaving core's (version 1) | `migration_error`. Data untouched, and works again with the custom one back |
+| Custom, started in safe mode | The same |
+| Core's entry, then the custom one installed | `migration_error`: a `KeyError` for `device_type`, as the custom one takes it for its own version 1. Data untouched |
+
+So its users are safe from data loss, by luck of the version numbers, and moving to core's means deleting the entry and adding it again. From the source, four of the printer's sensors have the same `unique_id` in both, `print_status`, `print_progress`, `current_layer` and `total_layers`, and on dual nozzle printers `active_nozzle` too. Those should keep their ids and names. The rest would be new entities.
 
 ### Phase 1: Core Domains
 
@@ -174,7 +206,7 @@ Only for disputed domains, about 160 repositories: read the config entry version
 
 1. Is Marketplace data checked in, or generated at build time?
 2. Should `ha-repl` report on the instance it's connected to: custom integrations hiding core's, and config entries, entities or devices left behind by an integration that's gone?
-3. Is a proposal to Home Assistant worthwhile, and if so, for a warning at install, or for recording an entry's origin?
+3. Is a proposal to Home Assistant worthwhile, and if so, for a warning at install, or for recording an entry's origin? [Phase 0](#phase-0-findings) makes the case for safe mode in particular: a mode for finding faults shouldn't let core migrate a custom integration's entries
 
 ## Decisions
 
