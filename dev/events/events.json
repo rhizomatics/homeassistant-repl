@@ -1,8 +1,8 @@
 {
  "home_assistant": "2026.12.3",
  "source_url": "https://github.com/home-assistant/core/blob/2026.12.3/{path}#L{line}",
- "dev": "bd8b6c17be172908efb7d397bfa6641f5064f039",
- "dev_source_url": "https://github.com/home-assistant/core/blob/bd8b6c17be172908efb7d397bfa6641f5064f039/{path}#L{line}",
+ "dev": "c60f2abf07265b5cbcefc59d118a39f4853ab12f",
+ "dev_source_url": "https://github.com/home-assistant/core/blob/c60f2abf07265b5cbcefc59d118a39f4853ab12f/{path}#L{line}",
  "counts": {
   "event": 129,
   "entity_event_type": 26,
@@ -11,7 +11,7 @@
   "unknown": 56
  },
  "dev_counts": {
-  "upcoming": 2,
+  "upcoming": 3,
   "going": 0
  },
  "events": [
@@ -2051,6 +2051,21 @@
    "line": 4,
    "constant": "EVENT_PRESSED",
    "path": "homeassistant/components/gentex_homelink/const.py"
+  },
+  {
+   "event_type": "received",
+   "kind": "entity_event_type",
+   "certain": true,
+   "evidence": [
+    "event entity type"
+   ],
+   "domain": "huawei_lte",
+   "integration": "Huawei LTE",
+   "module": "homeassistant.components.huawei_lte.event",
+   "line": 15,
+   "constant": "EVENT_TYPE_RECEIVED",
+   "path": "homeassistant/components/huawei_lte/event.py",
+   "upcoming": true
   },
   {
    "event_type": "removed",
