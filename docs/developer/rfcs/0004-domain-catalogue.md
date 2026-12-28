@@ -2,7 +2,7 @@
 
 | Raised | Status | Closed | Implementation |
 | --- | --- | --- | --- |
-| 2026-12-28 | Draft | | |
+| 2026-12-28 | Partially Implemented | | Phase 1 in 1.5.1 |
 
 A catalogue of Home Assistant's domains, core and Marketplace: what each one is, who claims it, and which are disputed. A companion to the Event Catalogue of [RFC0003](0003-event-assistance.md).
 
@@ -131,6 +131,16 @@ On a disposable development instance, swap one integration for another with the 
 - Upcoming and going domains, as the Event Catalogue has for events: those on core's dev branch but not in the release, and those in the release but gone from dev. Each is marked in the table, with a filter for them, and reported in the feed
 - A page at `/domains/`, with the same table, filters, downloads and feed as `/events/`
 
+#### Phase 1, As Built
+
+- `dev/catalogues.py` scans each source tree once and builds both catalogues from it. `dev/domains/scan.py` uses the event scan's parsed modules, and adds about 5 seconds to the 76 that takes
+- On Home Assistant 2026.12.3: 1,600 domains, 67 with entities of their own and 353 with actions, and 4 upcoming on the dev branch
+- Entity domains are core's `EntityPlatforms` list, and those made with an `EntityComponent`. Two that do neither, `configurator` and `homematic`, are in `overrides.toml`
+- Actions are those described in `services.yaml`. An integration that registers an action under another's domain, as `flux` does with `switch`, isn't shown as doing so
+- `domains.json` has a line for each domain, so a change is easy to review
+- The feed reports a change of name, type, major config entry version, or having entities or actions at all. Changes to an integration's platforms, actions and events are in the catalogue, but too frequent to be news
+- One of the four upcoming domains, `bambu_lab`, is already used by a Marketplace integration with about 27,000 installs in analytics, and another, `dvla`, by one with about 600: the case Phase 2's early warning is for
+
 ### Phase 2: Marketplace Domains and Disputes
 
 - Domain, repositories and install count, from the Marketplace index and analytics. No source is downloaded
@@ -162,10 +172,9 @@ Only for disputed domains, about 160 repositories: read the config entry version
 
 ## Open Questions
 
-1. One catalogue page with events and domains, or two that link to each other?
-2. Is Marketplace data checked in, or generated at build time?
-3. Should `ha-repl` report on the instance it's connected to: custom integrations hiding core's, and config entries, entities or devices left behind by an integration that's gone?
-4. Is a proposal to Home Assistant worthwhile, and if so, for a warning at install, or for recording an entry's origin?
+1. Is Marketplace data checked in, or generated at build time?
+2. Should `ha-repl` report on the instance it's connected to: custom integrations hiding core's, and config entries, entities or devices left behind by an integration that's gone?
+3. Is a proposal to Home Assistant worthwhile, and if so, for a warning at install, or for recording an entry's origin?
 
 ## Decisions
 
@@ -177,3 +186,4 @@ Only for disputed domains, about 160 repositories: read the config entry version
 - 2026-12-28: The consequences of a swap are reproduced on a disposable instance before they're published as fact
 - 2026-12-28: One weekly pull request covers both catalogues
 - 2026-12-28: Reserving domains, settling disputes between custom integrations and changing Home Assistant are out of scope
+- 2026-12-28: Events and domains each have a page, linked to each other

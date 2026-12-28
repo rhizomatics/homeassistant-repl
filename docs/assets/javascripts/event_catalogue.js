@@ -1,5 +1,5 @@
-// Sorting and filtering for the event catalogue page, whose table
-// docs_hooks/event_catalogue.py writes. Loaded on every page, but does nothing
+// Sorting and filtering for the event and domain catalogue pages, whose tables
+// docs_hooks/event_catalogue.py and domain_catalogue.py write. Loaded on every page, but does nothing
 // where there's no `.event-catalogue`. Each row carries its kind and whether
 // that's certain as data attributes, so nothing is read back out of the cells
 // but the text being searched or sorted.
@@ -18,6 +18,7 @@
     const text = new Map(rows.map((row) => [row, row.textContent.toLowerCase()]));
     const search = controls.querySelector("input[type=search]");
     const kinds = Array.from(controls.querySelectorAll("input[data-kind]"));
+    // Only the event catalogue has entries it isn't certain of
     const certain = controls.querySelector("input[data-certain]");
     // Upcoming or going on the dev branch: only there with a dev branch scan
     const changes = Array.from(controls.querySelectorAll("input[name=ec-change]"));
@@ -32,7 +33,7 @@
         const match =
           (!change || row.dataset.change === change) &&
           shown.has(row.dataset.kind) &&
-          (!certain.checked || row.dataset.certain === "true") &&
+          (!certain?.checked || row.dataset.certain === "true") &&
           words.every((word) => text.get(row).includes(word));
         row.hidden = !match;
         showing += match ? 1 : 0;
@@ -53,13 +54,13 @@
           if (!x || !y) {
             return !x - !y;
           }
-          return (ascending ? 1 : -1) * x.localeCompare(y);
+          return (ascending ? 1 : -1) * x.localeCompare(y, undefined, { numeric: true });
         });
         tbody.append(...rows);
       });
     });
 
-    for (const input of [search, certain, ...kinds, ...changes]) {
+    for (const input of [search, certain, ...kinds, ...changes].filter(Boolean)) {
       input.addEventListener("input", filter);
     }
     controls.hidden = false;

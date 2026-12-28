@@ -4,7 +4,7 @@ description: The event types Home Assistant core declares and fires, found by sc
 ---
 # Event Catalogue
 
-An inventory of known Home Assistant [Events](https://www.home-assistant.io/docs/configuration/events/), fired on its internal [Event Bus](https://contributors.home-assistant.io/core/internals/events/).
+An inventory of known Home Assistant [Events](https://www.home-assistant.io/docs/configuration/events/), fired on its internal [Event Bus](https://contributors.home-assistant.io/core/internals/events/). Each integration links to its entry in the [Domain Catalogue](../domains/index.md).
 
 !!! info "Work in progress"
     Built up as it goes: some verdicts are heuristics, marked *probably*, and corrections are added as they're found. Missing or wrong events are welcome in [Ideas](https://github.com/rhizomatics/homeassistant-repl/discussions/categories/ideas).

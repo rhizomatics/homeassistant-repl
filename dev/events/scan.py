@@ -3,6 +3,9 @@ and fires, found in its source without importing or running any of it.
 
     python -I dev/events/scan.py SOURCE --version 2026.11.0
 
+The weekly job runs dev/catalogues.py instead, which builds the domain
+catalogue from the same scan.
+
 SOURCE is the `homeassistant` package directory, from a source checkout or a
 release tarball. Writes dev/events/events.json, after applying
 dev/events/overrides.toml. Standard library only, so the weekly job needs
@@ -376,17 +379,18 @@ def compare_dev(release: list[Entry], dev: list[Entry]) -> list[Entry]:
 
 
 def catalogue(
-    source: Path,
+    source: Path | Scan,
     version: str,
     overrides: dict[str, Any],
-    dev: Path | None = None,
+    dev: Path | Scan | None = None,
     dev_ref: str | None = None,
 ) -> dict[str, Any]:
     """The catalogue of `source`, a release. With `dev`, the dev branch's
-    source at commit `dev_ref`, its upcoming and going events too."""
-    entries = Scan(source).entries()
+    source at commit `dev_ref`, its upcoming and going events too. Either can
+    be a `Scan` already made of it."""
+    entries = _scan(source).entries()
     if dev is not None:
-        entries += compare_dev(entries, Scan(dev).entries())
+        entries += compare_dev(entries, _scan(dev).entries())
     unused = apply_overrides(entries, overrides)
     for stale in unused:
         print(f"overrides.toml: nothing matches {stale}", file=sys.stderr)
@@ -414,6 +418,14 @@ def catalogue(
         }
     result["events"] = [{k: v for k, v in asdict(e).items() if v is not None} for e in entries]
     return result
+
+
+def _scan(source: Path | Scan) -> Scan:
+    return Scan(source) if isinstance(source, Path) else source
+
+
+def dumps(result: dict[str, Any]) -> str:
+    return json.dumps(result, indent=1, ensure_ascii=False) + "\n"
 
 
 def same(old: dict[str, Any], new: dict[str, Any]) -> bool:
@@ -509,7 +521,7 @@ def main(argv: list[str] | None = None) -> int:
                 f" - only the release and line numbers differ in {args.version}"
             )
             return 0
-    args.out.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    args.out.write_text(dumps(result), encoding="utf-8")
     counts = {**result["counts"], **result.get("dev_counts", {})}
     print(f"{args.out}: " + ", ".join(f"{n} {k}" for k, n in counts.items()))
     return 0
