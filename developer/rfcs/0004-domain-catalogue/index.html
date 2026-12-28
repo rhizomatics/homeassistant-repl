@@ -1374,6 +1374,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Phase 0: Reproduce It">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#phase-0-findings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 0, Findings
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
         
           <li class="md-nav__item">
@@ -2417,7 +2434,7 @@
 <td>2026-12-28</td>
 <td>Partially Implemented</td>
 <td></td>
-<td>Phase 1 in 1.5.1</td>
+<td>Phase 0 done, Phase 1 in 1.5.1</td>
 </tr>
 </tbody>
 </table>
@@ -2426,7 +2443,7 @@
 <p>Home Assistant uses an integration's domain as its identity, inside a running instance and in what it saves to disk. The manifest documentation calls it a "short, unique name" that "can never change". For core that's enforced, since a domain is a directory in one repository. For custom integrations it isn't: nothing allocates domains, and nothing records who has one.</p>
 <p>So a domain is a key that isn't guaranteed to be unique. Wherever Home Assistant looks something up by domain, it assumes that the integration answering is the one that wrote the data.</p>
 <h2 id="where-the-domain-is-a-key">Where the Domain Is a Key<a class="headerlink" href="#where-the-domain-is-a-key" title="Permanent link">&para;</a></h2>
-<p>From the source of Home Assistant 2026.12.3. This is from reading the code: the consequences haven't yet been reproduced on a running instance (see <a href="#phase-0-reproduce-it">Phase 0</a>).</p>
+<p>From the source of Home Assistant 2026.12.3. What happens to config entries, entities and devices has been reproduced on a running instance (see <a href="#phase-0-reproduce-it">Phase 0</a>). The rest is from reading the code.</p>
 <h3 id="saved-to-disk">Saved to Disk<a class="headerlink" href="#saved-to-disk" title="Permanent link">&para;</a></h3>
 <p>These matter most, since they outlive the integration that wrote them.</p>
 <table>
@@ -2526,7 +2543,7 @@
 <tbody>
 <tr>
 <td>Same as the new integration's</td>
-<td>Hands over the data as it is, though it may have entirely different fields</td>
+<td>Hands over the data as it is, though it may have entirely different fields. Any passwords and tokens in it go to the other author's code</td>
 </tr>
 <tr>
 <td>Lower</td>
@@ -2538,14 +2555,14 @@
 </tr>
 </tbody>
 </table>
-<p>Only the last is caught, and only by accident.</p>
+<p>Only the last is caught, and only by accident. It's also the only one that's harmless: nothing is changed, so putting the first integration back restores everything.</p>
 <h2 id="when-it-happens">When It Happens<a class="headerlink" href="#when-it-happens" title="Permanent link">&para;</a></h2>
 <p>The Marketplace already refuses to install an integration if another installed repository has the same domain (<code>async_pre_install</code> in its <code>repositories/integration.py</code>). So two claimants from the Marketplace don't run side by side. What remains is one replacing another:</p>
 <ol>
 <li><strong>Swapping</strong> one Marketplace integration for another with the same domain, without first deleting its config entries</li>
 <li><strong>Overriding core</strong> with a custom integration of the same domain, or going back to core by removing it</li>
 <li><strong>Core adopting a domain</strong> that a custom integration already uses. The custom one carries on hiding core's</li>
-<li><strong>Safe mode</strong>, which loads no custom integrations. If core has the same domain, its integration would be given the custom one's entries</li>
+<li><strong>Safe mode</strong>, which loads no custom integrations. If core has the same domain, its integration is given the custom one's entries. If core's version is the higher, it migrates them and saves the result, and the custom integration no longer works after returning to normal mode</li>
 <li><strong>Manual installs</strong>, which the Marketplace's check doesn't see</li>
 </ol>
 <p>Home Assistant has one mechanism for a deliberate handover: <code>MIGRATED_CUSTOM_INTEGRATIONS</code>, which rewrites config entries from one domain to another. Its only entry is <code>hacs</code> to <code>marketplace</code>.</p>
@@ -2650,7 +2667,86 @@
 </ul>
 <h2 id="proposal">Proposal<a class="headerlink" href="#proposal" title="Permanent link">&para;</a></h2>
 <h3 id="phase-0-reproduce-it">Phase 0: Reproduce It<a class="headerlink" href="#phase-0-reproduce-it" title="Permanent link">&para;</a></h3>
-<p>On a disposable development instance, swap one integration for another with the same domain, for each of the three version cases, and a core override in safe mode. Correct the tables above from what happens.</p>
+<p>On a disposable instance, swap one integration for another with the same domain, for each of the three version cases, and a core override in safe mode. Correct the tables above from what happens.</p>
+<h4 id="phase-0-findings">Phase 0, Findings<a class="headerlink" href="#phase-0-findings" title="Permanent link">&para;</a></h4>
+<p>Run on 2026-12-28 with Home Assistant 2026.12.3, in a throwaway environment. Two made-up integrations, A and B, shared a domain and the <code>unique_id</code> of one of their entities. The entity's name, id and area were customised under A first.</p>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Config entry</th>
+<th>Going back to A</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Same version, B copes with missing fields</td>
+<td>Loads. B is given A's host and token</td>
+<td>Works</td>
+</tr>
+<tr>
+<td>Same version, B needs a field of its own</td>
+<td><code>setup_error</code>, from a <code>KeyError</code> in B</td>
+<td>Not tried. The saved data was unchanged</td>
+</tr>
+<tr>
+<td>A at 1, B at 2</td>
+<td>Loads. B's migration replaced A's data, and its host and token are gone</td>
+<td><code>migration_error</code>: the data is lost</td>
+</tr>
+<tr>
+<td>A at 3, B at 1</td>
+<td><code>migration_error</code>, data untouched</td>
+<td>Works</td>
+</tr>
+<tr>
+<td>A's entry deleted first, then B set up afresh</td>
+<td>Loads, with B's own data</td>
+<td>Not tried</td>
+</tr>
+<tr>
+<td>A overriding core's B, same version, started once in safe mode</td>
+<td>B loads, and is given A's host and token</td>
+<td>Works</td>
+</tr>
+<tr>
+<td>A at 1 overriding core's B at 2, started once in safe mode</td>
+<td>B's migration replaced A's data</td>
+<td><code>migration_error</code>: the data is lost</td>
+</tr>
+</tbody>
+</table>
+<p>In every case where B loaded:</p>
+<ul>
+<li>The entity with the shared <code>unique_id</code> became B's, keeping the id, name and area the user gave it, so automations and dashboards carry on with whatever B now reports. That's so even after A's entry was deleted first, since a deleted entity's settings are restored</li>
+<li>A's other entities stayed, as <code>unavailable</code>, unless its entry had been deleted</li>
+<li>The device became B's, with its name and manufacturer</li>
+</ul>
+<p><code>migration_error</code> is logged as <code>Config entry … has version 2 which is higher than the current version 1</code>. Nothing says that a different integration is now answering.</p>
+<p><strong>Bambu Lab</strong>, the real case: the <code>bambu_lab</code> on core's dev branch, copied into 2026.12.3, and the Marketplace's <code>greghesp/ha-bambulab</code> 3.0.2. There was no printer, so neither got as far as a connection.</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Custom (version 3) removed, leaving core's (version 1)</td>
+<td><code>migration_error</code>. Data untouched, and works again with the custom one back</td>
+</tr>
+<tr>
+<td>Custom, started in safe mode</td>
+<td>The same</td>
+</tr>
+<tr>
+<td>Core's entry, then the custom one installed</td>
+<td><code>migration_error</code>: a <code>KeyError</code> for <code>device_type</code>, as the custom one takes it for its own version 1. Data untouched</td>
+</tr>
+</tbody>
+</table>
+<p>So its users are safe from data loss, by luck of the version numbers, and moving to core's means deleting the entry and adding it again. From the source, four of the printer's sensors have the same <code>unique_id</code> in both, <code>print_status</code>, <code>print_progress</code>, <code>current_layer</code> and <code>total_layers</code>, and on dual nozzle printers <code>active_nozzle</code> too. Those should keep their ids and names. The rest would be new entities.</p>
 <h3 id="phase-1-core-domains">Phase 1: Core Domains<a class="headerlink" href="#phase-1-core-domains" title="Permanent link">&para;</a></h3>
 <ul>
 <li><code>dev/domains/scan.py</code>, standard library only, reading each <code>manifest.json</code> rather than inferring from code. It writes <code>dev/domains/domains.json</code></li>
@@ -2702,7 +2798,7 @@
 <ol>
 <li>Is Marketplace data checked in, or generated at build time?</li>
 <li>Should <code>ha-repl</code> report on the instance it's connected to: custom integrations hiding core's, and config entries, entities or devices left behind by an integration that's gone?</li>
-<li>Is a proposal to Home Assistant worthwhile, and if so, for a warning at install, or for recording an entry's origin?</li>
+<li>Is a proposal to Home Assistant worthwhile, and if so, for a warning at install, or for recording an entry's origin? <a href="#phase-0-findings">Phase 0</a> makes the case for safe mode in particular: a mode for finding faults shouldn't let core migrate a custom integration's entries</li>
 </ol>
 <h2 id="decisions">Decisions<a class="headerlink" href="#decisions" title="Permanent link">&para;</a></h2>
 <ul>
