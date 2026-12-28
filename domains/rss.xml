@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>Home Assistant Domain Catalogue</title>
+    <link>https://homeassistant-repl.rhizomatics.org.uk/domains/</link>
+    <description>The domains of Home Assistant core's integrations, as they're added, removed and changed in its releases and on its dev branch.</description>
+    <language>en</language>
+    <atom:link href="https://homeassistant-repl.rhizomatics.org.uk/domains/rss.xml" rel="self" type="application/rss+xml" />
+  </channel>
+</rss>

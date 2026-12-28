@@ -22,7 +22,7 @@ uvx --from homeassistant-repl ha-repl --token=<insert token here>Home Assistant 
 
 Event Catalogue
 
-There's no good single source of Events in Home Assistant, so Home Assistant REPL provides one, every week analyzing the code base for core platform and all the integrations that ship with Home Assistant. The resulting [Event Catalogue](https://homeassistant-repl.rhizomatics.org.uk/events/) has a sortable table of events, shows ones being added or removed in the next release, and an RSS feed to keep up to date.
+There's no good single source of Events in Home Assistant, so Home Assistant REPL provides one, every week analyzing the code base for core platform and all the integrations that ship with Home Assistant. The resulting [Event Catalogue](https://homeassistant-repl.rhizomatics.org.uk/events/) has a sortable table of events, shows ones being added or removed in the next release, and an RSS feed to keep up to date. Its companion, the [Domain Catalogue](https://homeassistant-repl.rhizomatics.org.uk/domains/), does the same for integrations' domains.
 
 If you're not already comfortable using Python tools to manipulate data on the fly, or better REPL shells in other languages, this is a great way to learn, and faster at the keyboard than clicking around Jupyter notebooks.
 
