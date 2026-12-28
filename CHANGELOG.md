@@ -11,6 +11,9 @@
   - Shows domains upcoming or going in the next release, from Home Assistant's dev branch, with an RSS feed, and CSV and JSON downloads
   - Rebuilt each week with the Event Catalogue, whose integrations now link to it
 
+## 🐛 Bug fixes
+- The Event Catalogue's filters no longer make Safari pause, on macOS or iOS
+
 ## 📝 Other changes
 - The *See also* links that `help()` shows for Home Assistant's classes, and those in the documentation, go straight to Home Assistant's new [Contributors site](https://contributors.home-assistant.io/), rather than being redirected from the old developer site
 
