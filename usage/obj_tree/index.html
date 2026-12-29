@@ -2298,7 +2298,7 @@
 <p><code>obj</code> offers:</p>
 <ul>
 <li>Dictionary style access, using <code>[]</code></li>
-<li>Raises <code>KeyError</code> if entity or sub-path doesn't exist</li>
+<li>Raises <code>KeyError</code> if entity or sub-path doesn't exist, with a note of what you may have meant, or that the entity is disabled</li>
 <li>Each level of the tree returns a sub-tree</li>
 <li><code>keys()</code>,<code>values()</code>,<code>items()</code> of the sub-tree shows only that level</li>
 <li>An <code>OrderedView</code> is used rather than plain <code>MappingView</code> so can be accessed like a <code>list</code> and items are alphabetically organized</li>

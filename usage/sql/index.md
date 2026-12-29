@@ -12,15 +12,15 @@ Data is serialized as Apache Arrow using the `nanofeather` library - this provid
 
 ### `sql` Object
 
-| Operation                          | Description                                                                                                                                  |
-| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sql("<query>")`                   | Send a query to the database and wait for results                                                                                            |
-| `sql("<query>", legacy=True)`      | The same, with [legacy columns](#legacy-columns) in view                                                                                     |
-| `sql("<query>", raw=True)`         | The same, with every value [as the database has it](#column-values)                                                                          |
-| `sql.max_rows`                     | Read/write property to set the default row limit for results in this session                                                                 |
-| `sql.table("<name>")`              | Returns the `Table` object that describes the named table and its contents, or raises `KeyError` if there is no such table                   |
-| `sql.table("<name>", legacy=True)` | The same, with the table's [legacy columns](#legacy-columns) included                                                                        |
-| `sql.tables`                       | Returns a list of `Table` objects that describe each table and its contents, with a `VirtualTable` for each [virtual table](#virtual-tables) |
+| Operation                          | Description                                                                                                                                                  |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `sql("<query>")`                   | Send a query to the database and wait for results                                                                                                            |
+| `sql("<query>", legacy=True)`      | The same, with [legacy columns](#legacy-columns) in view                                                                                                     |
+| `sql("<query>", raw=True)`         | The same, with every value [as the database has it](#column-values)                                                                                          |
+| `sql.max_rows`                     | Read/write property to set the default row limit for results in this session                                                                                 |
+| `sql.table("<name>")`              | Returns the `Table` object that describes the named table and its contents, or raises `KeyError` if there is no such table, with a note of the closest names |
+| `sql.table("<name>", legacy=True)` | The same, with the table's [legacy columns](#legacy-columns) included                                                                                        |
+| `sql.tables`                       | Returns a list of `Table` objects that describe each table and its contents, with a `VirtualTable` for each [virtual table](#virtual-tables)                 |
 
 In the shell, Tab completes inside the query: table names after `from` and `join`, a table's columns after its name or alias and a `.`, and elsewhere the columns of the tables named so far - see [Completion](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/#completion).
 

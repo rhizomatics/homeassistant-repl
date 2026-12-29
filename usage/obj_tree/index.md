@@ -5,7 +5,7 @@ All of the objects (entities and actions for now) are arranged in a giant tree, 
 `obj` offers:
 
 - Dictionary style access, using `[]`
-- Raises `KeyError` if entity or sub-path doesn't exist
+- Raises `KeyError` if entity or sub-path doesn't exist, with a note of what you may have meant, or that the entity is disabled
 - Each level of the tree returns a sub-tree
 - `keys()`,`values()`,`items()` of the sub-tree shows only that level
 - An `OrderedView` is used rather than plain `MappingView` so can be accessed like a `list` and items are alphabetically organized

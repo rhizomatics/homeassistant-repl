@@ -2399,7 +2399,7 @@
 </tr>
 <tr>
 <td><code>error</code></td>
-<td><code>null</code>, or an object with <code>type</code>, <code>message</code> and <code>traceback</code></td>
+<td><code>null</code>, or an object with <code>type</code>, <code>message</code>, <code>notes</code> and <code>traceback</code></td>
 </tr>
 <tr>
 <td><code>duration</code></td>
@@ -2448,14 +2448,21 @@
 </span><span id="__span-9-4"><a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">  </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 </span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">    </span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ZeroDivisionError"</span><span class="p">,</span>
 </span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">    </span><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"division by zero"</span><span class="p">,</span>
-</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">    </span><span class="nt">"traceback"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Traceback (most recent call last):\n  File \"/ha_repl/api_cell_1\", line 1, in &lt;module&gt;\n    x = 1/0\n        ~^~\nZeroDivisionError: division by zero\n"</span>
-</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">  </span><span class="p">},</span>
-</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">  </span><span class="nt">"duration"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.001</span><span class="p">,</span>
-</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">  </span><span class="nt">"truncated"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
-</span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="p">}</span>
+</span><span id="__span-9-7"><a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">    </span><span class="nt">"notes"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+</span><span id="__span-9-8"><a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">    </span><span class="nt">"traceback"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Traceback (most recent call last):\n  File \"/ha_repl/api_cell_1\", line 1, in &lt;module&gt;\n    x = 1/0\n        ~^~\nZeroDivisionError: division by zero\n"</span>
+</span><span id="__span-9-9"><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">  </span><span class="p">},</span>
+</span><span id="__span-9-10"><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">  </span><span class="nt">"duration"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.001</span><span class="p">,</span>
+</span><span id="__span-9-11"><a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="w">  </span><span class="nt">"truncated"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span>
+</span><span id="__span-9-12"><a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="p">}</span>
 </span></code></pre></div>
 <p>A snippet stops at the first statement that fails. Statements before it have already run, including any that changed something inside Home Assistant.</p>
-<p>For an error raised inside Home Assistant, <code>type</code> and <code>message</code> are plain, but <code>traceback</code> is formatted for a terminal with box-drawing characters. Rely on <code>type</code> and <code>message</code> when parsing.</p>
+<p>For an error raised inside Home Assistant, <code>type</code> and <code>message</code> are plain, but <code>traceback</code> is formatted for a terminal with box-drawing characters. Rely on <code>type</code>, <code>message</code> and <code>notes</code> when parsing.</p>
+<p><code>notes</code> is a list of anything there is to add to the message, such as what a mistyped name may have been meant to be:</p>
+<div class="language-json highlight"><pre><span></span><code><span id="__span-10-1"><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"KeyError"</span><span class="p">,</span>
+</span><span id="__span-10-2"><a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="nt">"message"</span><span class="p">:</span><span class="w"> </span><span class="s2">"'sensor.kitchn'"</span><span class="p">,</span>
+</span><span id="__span-10-3"><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="nt">"notes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"Did you mean: 'sensor.kitchen'?"</span><span class="p">]</span>
+</span></code></pre></div>
+<p>They are any <a href="https://docs.python.org/3/library/exceptions.html#BaseException.add_note" class="external">notes</a> the exception has, your own included, and Python's suggestion for a mistyped attribute or variable.</p>
 <p>A rejected query raises <code>SqlError</code>. Only a single <code>SELECT</code> statement is accepted.</p>
 <h2 id="tips-for-agents">Tips for Agents<a class="headerlink" href="#tips-for-agents" title="Permanent link">&para;</a></h2>
 <ul>

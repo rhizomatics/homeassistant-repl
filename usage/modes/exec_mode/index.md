@@ -97,7 +97,7 @@ ha-repl --json exec 'sql("select * from states_meta", max_rows=2)'
 | ----------- | ------------------------------------------------------------------------------------------------------------ |
 | `stdout`    | Everything the snippet printed                                                                               |
 | `value`     | The last expression, or `null` if the snippet ended in a statement                                           |
-| `error`     | `null`, or an object with `type`, `message` and `traceback`                                                  |
+| `error`     | `null`, or an object with `type`, `message`, `notes` and `traceback`                                         |
 | `duration`  | Seconds the snippet took                                                                                     |
 | `truncated` | `true` if output from inside Home Assistant was cut at its size limit, or anything was cut by `--max-output` |
 
@@ -154,6 +154,7 @@ Without `--json`, a traceback goes to standard error and the exit status is `1`.
   "error": {
     "type": "ZeroDivisionError",
     "message": "division by zero",
+    "notes": [],
     "traceback": "Traceback (most recent call last):\n  File \"/ha_repl/api_cell_1\", line 1, in <module>\n    x = 1/0\n        ~^~\nZeroDivisionError: division by zero\n"
   },
   "duration": 0.001,
@@ -163,7 +164,17 @@ Without `--json`, a traceback goes to standard error and the exit status is `1`.
 
 A snippet stops at the first statement that fails. Statements before it have already run, including any that changed something inside Home Assistant.
 
-For an error raised inside Home Assistant, `type` and `message` are plain, but `traceback` is formatted for a terminal with box-drawing characters. Rely on `type` and `message` when parsing.
+For an error raised inside Home Assistant, `type` and `message` are plain, but `traceback` is formatted for a terminal with box-drawing characters. Rely on `type`, `message` and `notes` when parsing.
+
+`notes` is a list of anything there is to add to the message, such as what a mistyped name may have been meant to be:
+
+```json
+"type": "KeyError",
+"message": "'sensor.kitchn'",
+"notes": ["Did you mean: 'sensor.kitchen'?"]
+```
+
+They are any [notes](https://docs.python.org/3/library/exceptions.html#BaseException.add_note) the exception has, your own included, and Python's suggestion for a mistyped attribute or variable.
 
 A rejected query raises `SqlError`. Only a single `SELECT` statement is accepted.
 
