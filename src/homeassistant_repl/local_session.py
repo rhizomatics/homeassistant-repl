@@ -31,6 +31,7 @@ from rich.pretty import Pretty
 from rich.traceback import Traceback
 
 from .client import HaReplError
+from .hints import add_hints, chain, notes
 from .local_help import make_help, show
 
 _cell_counter = itertools.count(1)
@@ -225,16 +226,19 @@ def _user_traceback(err: BaseException) -> Any:
     return tb or err.__traceback__
 
 
-def format_error(err: BaseException) -> dict[str, str]:
+def format_error(err: BaseException) -> dict[str, Any]:
     """An error as plain data - the same shape the server reports one in."""
+    add_hints(err)
     return {
         "type": type(err).__name__,
         "message": str(err),
+        "notes": notes(err),
         "traceback": "".join(traceback.format_exception(type(err), err, _user_traceback(err))),
     }
 
 
 def _print_error(err: BaseException) -> None:
+    add_hints(err)
     tb = _user_traceback(err)
     if type(err) is HaReplError:
         # Home Assistant unreachable, or a command it refused: nothing in
@@ -249,4 +253,7 @@ def _print_error(err: BaseException) -> None:
             file=sys.stderr,
         )
         return
-    error_console.print(Traceback.from_exception(type(err), err, tb))
+    shown = Traceback.from_exception(type(err), err, tb)
+    for each, stack in zip(chain(err), shown.trace.stacks, strict=False):
+        stack.notes = notes(each)  # rich leaves out Python's own hints
+    error_console.print(shown)

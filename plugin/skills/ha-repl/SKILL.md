@@ -50,7 +50,7 @@ PY
 `--json` and `-s NAME` go before `exec`; `-t SECONDS`, `--reset` and `-f FILE` go after it.
 
 The output is one JSON object: `stdout`, `value` (the last expression), `error` (`null`, or
-`type`, `message` and `traceback`), `duration` and `truncated`. Exit status is `0` on success,
+`type`, `message`, `notes` and `traceback`), `duration` and `truncated`. Exit status is `0` on success,
 `1` if the snippet raised or timed out, `2` if Home Assistant could not be reached or the
 arguments were wrong.
 
@@ -335,8 +335,11 @@ ha-repl -s watch --json exec -t 30 'stop_watching()' && ha-repl -s watch reset
   anything else raises `SqlError`.
 - `hass` or `sql` access may have been switched off in the server component's options. If either
   is refused, tell the user instead of working around it.
-- For an error raised inside Home Assistant, read `type` and `message`; `traceback` is formatted
-  for a terminal.
+- For an error raised inside Home Assistant, read `type`, `message` and `notes`; `traceback` is
+  formatted for a terminal.
+- `error.notes` (client 1.5.1 or later) is a list of hints, often empty: the closest names to a
+  mistyped entity, path, area, table, column or attribute, or that an entity is disabled. Try what
+  it suggests before searching.
 - `help(thing)` inside a snippet prints a short summary of an object's methods and properties,
   for `obj`, `sql` and its results as well as `hass` objects. `help(thing, full=True)` is Python's
   own full help page.

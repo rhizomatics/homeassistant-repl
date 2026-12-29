@@ -201,6 +201,13 @@ def test_a_traceback_over_the_limit_keeps_its_end():
     assert limited["truncated"] is True
 
 
+def test_each_note_over_the_limit_is_cut():
+    error = {"type": "E", "message": "m", "notes": ["abcdef", "abc"], "traceback": "t"}
+    limited = limit_output(_exec_result(error=error), 4)
+    assert limited["error"]["notes"] == ["abcd... [2 more characters]", "abc"]
+    assert limited["truncated"] is True
+
+
 def test_max_output_has_to_be_a_positive_number(capsys):
     assert _parser().parse_args(["exec", "--max-output", "10", "1"]).max_output == 10
     for wrong in ("0", "-1", "many"):
