@@ -92,6 +92,7 @@ from homeassistant.helpers.translation import (
 )
 from homeassistant.util import dt as dt_util
 
+from .hints import hinted, missing_path, no_such
 from .paths import parse_path
 
 
@@ -462,6 +463,7 @@ def _resolve_ids(
     by_id: Callable[[str], Any],
     by_name: Callable[[str], Any],
     id_attr: str,
+    all_of: Callable[[], Iterable[Any]],
 ) -> set[str]:
     """Resolve each of `values` (an id or a display name) to its canonical id.
 
@@ -472,7 +474,7 @@ def _resolve_ids(
     for value in _as_set(values):
         found = by_id(value) or by_name(value)
         if found is None:
-            raise KeyError(f"no such {kind}: {value!r}")
+            raise no_such(kind, value, lambda: (entry.name for entry in all_of()))
         ids.add(getattr(found, id_attr))
     return ids
 
@@ -650,12 +652,12 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
                 entry = er.async_get(self.hass).async_get(key)
                 entity = _get_entity(self.hass, key) if entry is not None else None
                 if entry is None or entity is None:
-                    raise KeyError(key)
+                    raise self._missing(key, (key,))
                 domain, _, object_id = key.partition(".")
                 return self._to_api_entity(entry, domain, object_id, entity)
             entity = _get_entity(self.hass, key)
             if entity is None:
-                raise KeyError(key)
+                raise self._missing(key, (key,))
             return entity
         try:
             parts = parse_path(key)
@@ -674,22 +676,48 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
             # self[key]) would say yes to any made-up integration/domain name,
             # disagreeing with .keys() - which only ever lists ones with entities.
             if not subtree:
-                raise KeyError(key)
+                raise self._missing(key, full)
             return subtree
         if full[1] == ACTION:
             # The same in either mode: there is no cut-down action to give.
             if not self.hass.services.has_service(full[0], full[2]):
-                raise KeyError(key)
+                raise self._missing(key, full)
             return Action(self.hass, full[0], full[2])
         if self._mode.api:
             api_entity = self._api_entity_at(*full)
             if api_entity is None:
-                raise KeyError(key)
+                raise self._missing(key, full)
             return api_entity
         entity = self._entity_at(*full)
         if entity is None:
-            raise KeyError(key)
+            raise self._missing(key, full)
         return entity
+
+    def _missing(self, key: str, full: tuple[str, ...]) -> KeyError:
+        """The KeyError for a `key` that leads to `full`, where there's
+        nothing - with why, or what may have been meant, if it's shown."""
+        return hinted(KeyError(key), lambda: self._hint(full))
+
+    def _hint(self, full: tuple[str, ...], *, as_path: bool = False) -> str | None:
+        entity_id = full[0] if len(full) == 1 else ".".join(full[1:])
+        if "." in entity_id and _get_entity(self.hass, entity_id) is None:
+            entry = er.async_get(self.hass).async_get(entity_id)
+            if entry is not None and entry.disabled_by is not None:
+                return f"{entity_id!r} is disabled, by {entry.disabled_by.value}"
+            if entry is not None:
+                return f"{entity_id!r} is in the entity registry, but {entry.platform!r} isn't providing it now"
+            if self.hass.states.get(entity_id) is not None:
+                return f"{entity_id!r} is only a state, with no entity behind it: hass.states.get({entity_id!r})"
+        paths = [(entry.platform, domain, object_id) for entry, domain, object_id in self._entries(())]
+        paths += [(action.domain, ACTION, action.service) for action in self._actions(())]
+        live = {e for entities in self.hass.data.get(DATA_DOMAIN_ENTITIES, {}).values() for e in entities}
+        return missing_path(
+            full,
+            paths,
+            scope=sum(p is not None for p in (self.integration, self.domain)),
+            entity_ids=None if as_path else live,
+            actions=ACTION,
+        )
 
     def _entity_at(self, integration: str, domain: str, object_id: str) -> Entity | None:
         entity_id = f"{domain}.{object_id}"
@@ -851,13 +879,16 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
         types = _object_types(object_type)
         areas = ar.async_get(self.hass)
         labels = lr.async_get(self.hass)
-        area_ids = _resolve_ids(area, "area", areas.async_get_area, areas.async_get_area_by_name, "id")
+        area_ids = _resolve_ids(
+            area, "area", areas.async_get_area, areas.async_get_area_by_name, "id", areas.async_list_areas
+        )
         label_ids = _resolve_ids(
             label,
             "label",
             labels.async_get_label,
             labels.async_get_label_by_name,
             "label_id",
+            labels.async_list_labels,
         )
         devices = dr.async_get(self.hass)
 
@@ -1000,11 +1031,12 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
         except ValueError as err:
             raise KeyError(str(err)) from None
         if len(full) != 3:
-            raise KeyError(f"{path!r} - show() needs a full entity path")
+            partial = KeyError(f"{path!r} - show() needs a full entity path")
+            raise hinted(partial, lambda: self._hint(full, as_path=True)) if "." in path else partial
         integration, domain, object_id = full
         if domain == ACTION:
             if not self.hass.services.has_service(integration, object_id):
-                raise KeyError(path)
+                raise self._missing(path, full)
             action = Action(self.hass, integration, object_id)
             return _clean({
                 "action": action.action_id,
@@ -1013,7 +1045,7 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
             })
         entity = self._entity_at(integration, domain, object_id)
         if entity is None:
-            raise KeyError(path)
+            raise self._missing(path, full)
 
         entry = er.async_get(self.hass).async_get(f"{domain}.{object_id}")
         data: dict[str, Any] = _public_attrs(entry) if entry is not None else {}

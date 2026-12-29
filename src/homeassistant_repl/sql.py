@@ -40,6 +40,7 @@ from rich.table import Table
 
 from .client import HaReplError
 from .complete import Completions, Item, matches, rank
+from .hints import close, did_you_mean
 
 DEFAULT_MAX_ROWS = 1000
 DEFAULT_SHOW_ROWS = 30
@@ -480,6 +481,19 @@ class _Unset:
 
 _MAX_ROWS_UNSET: Any = _Unset()
 
+# How SQLite, PostgreSQL and MySQL/MariaDB, in that order, each say there's no
+# such table or column. The name is the one group that matched.
+_NO_TABLE = re.compile(
+    r"""no such table: (?:\w+\.)?(\w+)"""
+    r"""|relation "(?:\w+\.)?(\w+)" does not exist"""
+    r"""|Table '(?:[^'.]+\.)?(\w+)' doesn't exist"""
+)
+_NO_COLUMN = re.compile(
+    r"""no such column: (?:\w+\.)?(\w+)"""
+    r"""|column "?(?:\w+\.)?(\w+)"? does not exist"""
+    r"""|Unknown column '(?:\w+\.)?(\w+)'"""
+)
+
 
 @dataclass
 class SqlTool:
@@ -520,13 +534,15 @@ class SqlTool:
 
     def table(self, name: str, *, legacy: bool = False) -> SqlTable:
         """The recorder table called `name`, from `.tables` - with its
-        legacy columns too if `legacy`. Raises KeyError, naming the
-        tables there are, if there's no such table."""
+        legacy columns too if `legacy`. Raises KeyError, with
+        a note of what tables there are, if there's no such table."""
         for table in self.tables:
             if table.name == name:
                 return dataclasses.replace(table, legacy=True) if legacy else table
-        known = ", ".join(t.name for t in self.tables)
-        raise KeyError(f"no table {name!r} - tables are: {known}")
+        known = [t.name for t in self.tables]
+        err = KeyError(f"no table {name!r}")
+        err.add_note(did_you_mean(close(name, known)) or f"Tables are: {', '.join(known)}")
+        raise err
 
     async def __call__(
         self,
@@ -560,7 +576,10 @@ class SqlTool:
         except HaReplError as err:
             if err.code != "sql_error":
                 raise
-            raise SqlError(err.detail) from None
+            error = SqlError(err.detail)
+            if hint := self._hint(err.detail or "", query):
+                error.add_note(hint)
+            raise error from None
         return SqlResult.from_arrow(
             base64.b64decode(reply["arrow"]),
             truncated=reply["truncated"],
@@ -569,6 +588,20 @@ class SqlTool:
             hidden=self._unnamed_legacy(query),
             query=query,
         )
+
+    def _hint(self, message: str, query: str) -> str | None:
+        """What a table or column the database says it hasn't got may have
+        been meant to be. A column is looked for in the tables the query
+        mentions, or in every table if it mentions none we know."""
+        if missing := _NO_TABLE.search(message):
+            known = [t.name for t in self.tables]
+        elif missing := _NO_COLUMN.search(message):
+            words = set(re.findall(r"\w+", query.lower()))
+            tables = [t for t in self.tables if t.name.lower() in words] or self.tables
+            known = [name for t in tables for name in t.column_names]
+        else:
+            return None
+        return did_you_mean(close(missing[missing.lastindex or 0], known))
 
     def _tables_of(self, query: str) -> list[SqlTable]:
         """The tables a result of this query could be described by: the

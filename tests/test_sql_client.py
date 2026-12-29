@@ -417,8 +417,47 @@ async def test_sqltool_table_finds_a_table_by_name():
     tool = await SqlTool.connect(_FakeClient())
 
     assert tool.table("other") is tool.tables[1]
-    with pytest.raises(KeyError, match="no table 'nope' - tables are: t, other"):
+    with pytest.raises(KeyError, match="no table 'nope'") as raised:
         tool.table("nope")
+    assert raised.value.__notes__ == ["Tables are: t, other"]
+    with pytest.raises(KeyError) as raised:
+        tool.table("othr")
+    assert raised.value.__notes__ == ["Did you mean: 'other'?"]
+
+
+@pytest.mark.parametrize(
+    ("message", "query", "hint"),
+    [
+        ("OperationalError: (sqlite3.OperationalError) no such table: state", "select 1 from state", "states"),
+        ('UndefinedTable: relation "state" does not exist', "select 1 from state", "states"),
+        ("(1146, \"Table 'ha.state' doesn't exist\")", "select 1 from state", "states"),
+        ("no such column: s.last_update", "select s.last_update from states s", "last_updated"),
+        ("column s.last_update does not exist", "select s.last_update from states s", "last_updated"),
+        ('column "last_update" does not exist', "select last_update from states", "last_updated"),
+        (
+            "(1054, \"Unknown column 's.last_update' in 'SELECT'\")",
+            "select s.last_update from states s",
+            "last_updated",
+        ),
+        # another table's column is no help
+        ("no such column: event_typ", "select event_typ from states", None),
+        ("no such column: event_typ", "select event_typ from nothing_known", "event_type"),
+        ("no such function: foo", "select foo() from states", None),
+    ],
+)
+async def test_sqlerror_says_what_name_may_have_been_meant(message: str, query: str, hint: str | None):
+    class Refusing:
+        async def call(self, type_: str, **payload: object) -> dict:
+            raise HaReplError(f"failed: {message}", code="sql_error", detail=message)
+
+    tables = [
+        SqlTable("states", (SqlColumn("state", "TEXT"), SqlColumn("last_updated", "FLOAT"))),
+        SqlTable("events", (SqlColumn("event_type", "TEXT"),)),
+    ]
+    with pytest.raises(SqlError) as raised:
+        await SqlTool(Refusing(), tables=tables)(query)
+    assert str(raised.value) == message
+    assert getattr(raised.value, "__notes__", []) == ([f"Did you mean: {hint!r}?"] if hint else [])
 
 
 async def test_sqltool_call_returns_a_local_result_with_its_table():

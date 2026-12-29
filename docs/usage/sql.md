@@ -22,7 +22,7 @@ When in `live` mode, the `ha-repl` exposes an `sql` variable, which allows acces
 | `sql("<query>", legacy=True)` | The same, with [legacy columns](#legacy-columns) in view |
 | `sql("<query>", raw=True)` | The same, with every value [as the database has it](#column-values) |
 | `sql.max_rows` | Read/write property to set the default row limit for results in this session |
-| `sql.table("<name>")` | Returns the `Table` object that describes the named table and its contents, or raises `KeyError` if there is no such table |
+| `sql.table("<name>")` | Returns the `Table` object that describes the named table and its contents, or raises `KeyError` if there is no such table, with a note of the closest names |
 | `sql.table("<name>", legacy=True)` | The same, with the table's [legacy columns](#legacy-columns) included |
 | `sql.tables` | Returns a list of `Table` objects that describe each table and its contents, with a `VirtualTable` for each [virtual table](#virtual-tables) |
 

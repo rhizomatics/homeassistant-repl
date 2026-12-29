@@ -80,7 +80,7 @@ class Captured:
 
     stdout: str = ""
     value: Any = None
-    error: dict[str, str] | None = None
+    error: dict[str, Any] | None = None
     # Server-side output was cut short at the server's size limit.
     truncated: bool = False
 
@@ -441,8 +441,13 @@ class LiveSession:
             # What show() made is already text laid out to be read.
             as_text = tree is None or result.get("shown")
             self.capture.value = result["value"] if as_text else _jsonable(decode_value(tree))
-            # The frames are for drawing a traceback, not for a JSON consumer.
-            self.capture.error = result["error"] and {k: v for k, v in result["error"].items() if k != "stacks"}
+            if error := result["error"]:
+                # An older server only gives the notes with the frames, which
+                # are for drawing a traceback, not for a JSON consumer.
+                stacks = error.get("stacks") or [{}]
+                error = {"notes": stacks[0].get("notes", []), **error}
+                error.pop("stacks", None)
+            self.capture.error = error
             self.capture.truncated |= bool(result.get("truncated"))
         return None if result["error"] else result.get("names") or {}
 
@@ -464,6 +469,7 @@ class LiveSession:
             self.capture.error = {
                 "type": "HaReplError",
                 "message": message,
+                "notes": [],
                 "traceback": f"ha-repl: {message}\n",
             }
 

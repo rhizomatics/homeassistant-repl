@@ -50,6 +50,7 @@ from datetime import datetime
 from typing import Any, NamedTuple, Protocol, Self
 
 from .complete import Item
+from .hints import hinted, missing_path, no_such
 
 
 class _ApiClient(Protocol):
@@ -543,7 +544,7 @@ def _resolve_from_cache(
             None,
         )
         if match is None:
-            raise KeyError(f"no such {kind}: {value!r}")
+            raise no_such(kind, value, lambda: (v.get("name") or k for k, v in by_id.items()))
         ids.add(match)
     return ids
 
@@ -636,7 +637,7 @@ class ApiObjTree(Mapping[str, "ApiEntity | ApiAction | ApiObjTree"]):
         if "/" not in key and self.integration is None:
             entity = self.cache.entities.get(key)
             if entity is None:
-                raise KeyError(key)
+                raise self._missing(key, (key,))
             return entity
         try:
             parts = parse_path(key)
@@ -649,18 +650,34 @@ class ApiObjTree(Mapping[str, "ApiEntity | ApiAction | ApiObjTree"]):
         if len(full) < 3:
             subtree = ApiObjTree(self.cache, *full)
             if not subtree:
-                raise KeyError(key)
+                raise self._missing(key, full)
             return subtree
         integration, domain, object_id = full
         if domain == ACTION:
             action = self.cache.actions.get((integration, object_id))
             if action is None:
-                raise KeyError(key)
+                raise self._missing(key, full)
             return action
         entity = self.cache.entities.get(f"{domain}.{object_id}")
         if entity is None or entity.platform != integration:
-            raise KeyError(key)
+            raise self._missing(key, full)
         return entity
+
+    def _missing(self, key: str, full: tuple[str, ...]) -> KeyError:
+        """The KeyError for a `key` that leads to `full`, where there's
+        nothing - with what may have been meant, if it's shown."""
+        return hinted(KeyError(key), lambda: self._hint(full))
+
+    def _hint(self, full: tuple[str, ...], *, as_path: bool = False) -> str | None:
+        paths = [(str(entity.platform), entity.domain, entity.object_id) for entity in self._entries(())]
+        paths += [(action.domain, ACTION, action.service) for action in self._actions(())]
+        return missing_path(
+            full,
+            paths,
+            scope=sum(p is not None for p in (self.integration, self.domain)),
+            entity_ids=None if as_path else self.cache.entities,
+            actions=ACTION,
+        )
 
     def _actions(self, prefix: tuple[str, ...]) -> Iterator[ApiAction]:
         """Every action whose (integration, "action", name) matches `prefix`
@@ -900,12 +917,13 @@ class ApiObjTree(Mapping[str, "ApiEntity | ApiAction | ApiObjTree"]):
         except ValueError as err:
             raise KeyError(str(err)) from None
         if len(full) != 3:
-            raise KeyError(f"{path!r} - show() needs a full entity path")
+            partial = KeyError(f"{path!r} - show() needs a full entity path")
+            raise hinted(partial, lambda: self._hint(full, as_path=True)) if "." in path else partial
         integration, domain, object_id = full
         if domain == ACTION:
             action = self.cache.actions.get((integration, object_id))
             if action is None:
-                raise KeyError(path)
+                raise self._missing(path, full)
             return _clean({
                 "action": action.action_id,
                 "name": action.name,
@@ -915,7 +933,7 @@ class ApiObjTree(Mapping[str, "ApiEntity | ApiAction | ApiObjTree"]):
             })
         entity = self.cache.entities.get(f"{domain}.{object_id}")
         if entity is None or entity.platform != integration:
-            raise KeyError(path)
+            raise self._missing(path, full)
 
         data: dict[str, Any] = dict(entity.registry_entry)
         data["name"] = entity.name

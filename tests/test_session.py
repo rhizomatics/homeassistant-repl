@@ -1,20 +1,14 @@
-"""Tests for the execution engine, run without Home Assistant."""
+"""Tests for the execution engine, run without a Home Assistant."""
 
 import asyncio
-import importlib.util
 import json
-import sys
 from pathlib import Path
 
 import pytest
 
-# Load session.py directly: importing the package would pull in Home Assistant.
-_path = Path(__file__).parent.parent / "custom_components" / "ha_repl_server" / "session.py"
-_spec = importlib.util.spec_from_file_location("ha_repl_session", _path)
-assert _spec is not None and _spec.loader is not None
-session_mod = importlib.util.module_from_spec(_spec)
-sys.modules["ha_repl_session"] = session_mod
-_spec.loader.exec_module(session_mod)
+from custom_components.ha_repl_server import session as session_mod
+
+_SERVER = Path(session_mod.__file__).parent
 
 
 @pytest.fixture
@@ -594,13 +588,13 @@ async def test_help_summary_is_coloured_only_when_asked(manager):
 def test_server_side_code_does_not_import_rich():
     # Home Assistant bundles a rich of its own choosing; needing a newer one
     # here means upgrading it under a running process.
-    for source in _path.parent.glob("*.py"):
+    for source in _SERVER.glob("*.py"):
         assert "rich" not in {
             line.split()[1].partition(".")[0]
             for line in source.read_text().splitlines()
             if line.lstrip().startswith(("import ", "from "))
         }, source.name
-    assert not any("rich" in r for r in json.loads((_path.parent / "manifest.json").read_text())["requirements"])
+    assert not any("rich" in r for r in json.loads((_SERVER / "manifest.json").read_text())["requirements"])
 
 
 _THING = """
@@ -892,3 +886,10 @@ async def test_errors_that_hide_their_cause_or_their_message(manager):
     code = "class Quiet(Exception):\n    def __str__(self):\n        raise RuntimeError('no')\nraise Quiet()"
     (stack,) = (await run(manager, code)).error["stacks"]
     assert stack["message"] == "<exception str() failed>"
+
+
+async def test_pythons_own_hint_is_a_note(manager):
+    error = (await run(manager, "class H:\n    states = 1\nH().sttes")).error
+    assert error["message"] == "'H' object has no attribute 'sttes'"
+    assert error["notes"] == error["stacks"][0]["notes"] == ["Did you mean: 'states'?"]
+    assert error["traceback"].count("Did you mean") == 1

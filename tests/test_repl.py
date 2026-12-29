@@ -470,7 +470,23 @@ async def test_capture_takes_a_server_value_as_data_and_drops_error_frames():
     await live.run("hass.states")
 
     assert live.capture.value == {"a": [1, 2]}
-    assert live.capture.error == {"type": "E", "traceback": "E\n"}
+    assert live.capture.error == {"type": "E", "notes": [], "traceback": "E\n"}
+
+
+async def test_capture_takes_an_older_servers_notes_from_its_frames():
+    class Older(FakeClient):
+        async def call(self, type_: str, **payload: Any) -> Any:
+            result = await super().call(type_, **payload)
+            if type_ == "ha_repl_server/exec":
+                result["error"] = {"type": "E", "traceback": "E\n", "stacks": [{"notes": ["careful"]}]}
+            return result
+
+    live = _live(Older())
+    live.capture = Captured()
+
+    await live.run("hass.states")
+
+    assert live.capture.error == {"type": "E", "notes": ["careful"], "traceback": "E\n"}
 
 
 async def test_capture_takes_what_show_made_as_its_text():

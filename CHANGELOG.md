@@ -10,6 +10,12 @@
 - **A [Domain Catalogue](https://homeassistant-repl.rhizomatics.org.uk/domains/)**, a companion to the Event Catalogue: the domain of every integration that ships with Home Assistant core, whether it has entities and actions of its own, which entities it provides, its events and its config entry version
   - Shows domains upcoming or going in the next release, from Home Assistant's dev branch, with an RSS feed, and CSV and JSON downloads
   - Rebuilt each week with the Event Catalogue, whose integrations now link to it
+- **Errors say what you may have meant**, as a note under the message
+  - A mistyped entity id, path, area or label in `obj` gives the closest there are. An entity that's there but can't be had says why: it's under another integration, disabled, or only a state
+  - A mistyped table or column in a `sql` query, or a table in `sql.table()`, gives the closest there are
+  - Python's own `Did you mean: 'states'?`, for a mistyped attribute or variable, is no longer left out of tracebacks
+  - In `ha-repl --json exec`, `error` has a new `notes` list, for these and any other notes on the exception
+  - Those from inside Home Assistant, such as `obj` in live mode, need the Live Server at this version
 
 ## 🐛 Bug fixes
 - The Event Catalogue's filters no longer make Safari pause, on macOS or iOS

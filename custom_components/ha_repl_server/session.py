@@ -38,6 +38,8 @@ from pygments import lex
 from pygments.formatters.terminal import TerminalFormatter
 from pygments.lexers.python import PythonLexer
 
+from .hints import add_hints, notes
+
 MAX_OUTPUT_CHARS = 1_000_000
 
 # Variables bigger than this (as a tree) aren't handed back to the client.
@@ -970,15 +972,16 @@ def _message(err: BaseException) -> str:
 
 
 def _format_error(err: BaseException) -> dict[str, Any]:
-    """An error as data: its type and message, the standard traceback text,
+    """An error as data: its type, message and notes, the standard traceback text,
     and - for the client to draw a fuller traceback from - each exception in
     its cause/context chain as "stacks", outermost (the one raised) first.
     """
+    add_hints(err)
     tb = err.__traceback__
     # Drop the frames belonging to this module so the traceback starts at user code.
     while tb is not None and tb.tb_frame.f_code.co_filename == __file__:
         tb = tb.tb_next
-    error: dict[str, Any] = {"type": type(err).__name__, "message": _message(err)}
+    error: dict[str, Any] = {"type": type(err).__name__, "message": _message(err), "notes": notes(err)}
     if isinstance(err, SyntaxError):
         # No frames worth showing for this one, just the offending line and caret.
         error["traceback"] = "".join(traceback.format_exception_only(type(err), err))
@@ -1014,7 +1017,7 @@ def _stacks(err: BaseException, tb: Any) -> list[dict[str, Any]] | None:
             "type": type(current).__name__,
             "message": message,
             "is_cause": is_cause,
-            "notes": [str(n) for n in getattr(current, "__notes__", None) or ()],
+            "notes": notes(current),
             "frames": frames,
             "hidden": hidden,
         })

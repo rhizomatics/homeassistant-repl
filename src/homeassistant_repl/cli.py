@@ -301,6 +301,7 @@ async def _exec(client: Client, args: argparse.Namespace) -> int:
             capture.error = {
                 "type": "TimeoutError",
                 "message": message,
+                "notes": [],
                 "traceback": f"TimeoutError: {message}\n",
             }
     if capture is not None:
@@ -335,7 +336,10 @@ def limit_output(result: dict[str, Any], limit: int) -> dict[str, Any]:
         limited["value"] = cut(text)
     if result["error"]:
         # What went wrong is at the end of a traceback.
-        limited["error"] = {key: cut(text, end=key == "traceback") for key, text in result["error"].items()}
+        limited["error"] = {
+            key: [cut(note) for note in text] if key == "notes" else cut(text, end=key == "traceback")
+            for key, text in result["error"].items()
+        }
     limited["truncated"] = result["truncated"] or limited != result
     return limited
 
