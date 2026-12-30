@@ -17,7 +17,7 @@ from homeassistant.components.frontend import add_extra_js_url
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import SOURCE_IMPORT, ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -35,9 +35,12 @@ from .const import (
     DEFAULT_COMPLETE_BUDGET_MS,
     DEFAULT_COMPLETE_LIMIT,
     DOMAIN,
+    HIDDEN_ENTITIES,
+    READ_ONLY_ENTITIES,
 )
 from .objtree import ObjTree
 from .session import HaReplConfigEntry, SessionManager
+from .shield import Shield, ShieldedHass
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -119,15 +122,42 @@ def _apply_time_limits(hass: HomeAssistant, entry: ConfigEntry) -> None:
             entry.async_on_unload(async_track_point_in_utc_time(hass, _expire(name), until))
 
 
+def _follow_renames(hass: HomeAssistant, entry: ConfigEntry, shield: Shield) -> None:
+    """Keep a shielded entity shielded under a new entity id. The sessions'
+    own `shield` is changed in place, so this needs no reload, which would
+    end them."""
+
+    @callback
+    def renamed(event: Event[er.EventEntityRegistryUpdatedData]) -> None:
+        old = event.data.get("old_entity_id")
+        if not isinstance(old, str) or not shield.rename(old, event.data["entity_id"]):
+            return
+        hass.config_entries.async_update_entry(
+            entry,
+            options={
+                **entry.options,
+                HIDDEN_ENTITIES: sorted(shield.hidden),
+                READ_ONLY_ENTITIES: sorted(shield.read_only),
+            },
+        )
+
+    entry.async_on_unload(hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, renamed))
+
+
 async def async_setup_entry(hass: HomeAssistant, entry: HaReplConfigEntry) -> bool:
     _apply_time_limits(hass, entry)
     # In entry.options, not entry.data: editable after setup via Configure
     # (see config_flow.py's HaReplServerOptionsFlow), not fixed at creation.
     # Missing (not just False) means an entry from before these existed -
     # both default on, matching that version's always-on behaviour.
-    bindings: dict[str, Any] = {"obj": ObjTree(hass)}
+    shield = Shield.from_options(entry.options)
+    session_hass = hass
+    if shield:
+        session_hass = ShieldedHass(hass, shield)
+        _follow_renames(hass, entry, shield)
+    bindings: dict[str, Any] = {"obj": ObjTree(session_hass)}
     if entry.options.get("expose_hass", True):
-        bindings["hass"] = hass
+        bindings["hass"] = session_hass
         # The registries most code starts from, without the import and
         # async_get() each time. With `hass`, since they can change what's
         # registered as freely as it can.
@@ -157,6 +187,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: HaReplConfigEntry) -> bo
         complete_budget=entry.options.get("complete_budget_ms", DEFAULT_COMPLETE_BUDGET_MS) / 1000,
         unavailable=unavailable,
         on_change=act.changed,
+        shield=shield,
     )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     _LOGGER.warning("Home Assistant REPL is enabled: admin users can execute arbitrary Python in this instance")

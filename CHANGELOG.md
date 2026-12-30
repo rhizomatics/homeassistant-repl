@@ -4,6 +4,14 @@
     For live mode, generally the client and server component have to be on the same version. Different versions *might* work
     with each other for point releases
 
+# 1.6.0
+
+## ✨ Enhancements
+- **Shield entities from shells and agents**, hidden altogether or read-only, in the integration's **Configure**
+  - Actions that would reach a shielded entity are refused, whether by entity id, area, device, floor, label, group, scene or `all`
+  - `obj` gives a read-only entity as a copy with nothing to call. A hidden one isn't in `obj`, `hass.states` or completion, and `sql` leaves out its states and statistics
+  - It guards against mistakes, and isn't a security boundary: live sessions run any Python, and API mode doesn't come through the Live Server. See [Shielding Entities](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/#shielding-entities)
+
 # 1.5.1
 
 ## ✨ Enhancements

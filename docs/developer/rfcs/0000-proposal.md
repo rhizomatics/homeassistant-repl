@@ -43,6 +43,7 @@ The return value of the object is returned to the shell, value printed and avail
 - Read-only Mode
   - Control to switch it off in the toolbar of the REPL. 
   - Caveat about side-effects of supposedly read-only calls and difficulty of knowing what's really read-only. Possibly blanket ban on calling actions.
+  - [PARTLY DONE: chosen entities can be hidden or made read-only, with every action that would reach one refused; no read-only mode for everything]
 - Click thru from stacktrace to hass code
 - Intellisense, e.g. pop up attribute suggestions when pressing `.`
 - Auto clone the source of current HA instance and keep tag aligned with release

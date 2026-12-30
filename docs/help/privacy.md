@@ -69,6 +69,10 @@ Assistant, is a record of who used it:
   too, so an automation can switch them off on a schedule, or when nobody is home to watch. Only an admin can
   switch one on. With both off, the [API mode](../usage/modes/api_mode.md) still reaches states and registries
   through Home Assistant's standard API.
+- **Shield what matters most.** Entities can be hidden from live sessions, or made read-only, so that an agent
+  doesn't read or change them by mistake (see
+  [Shielding Entities](../configuration/server_install.md#shielding-entities)). It isn't a security boundary,
+  and doesn't cover API mode.
 - **Watch who uses it.** Sensors on the server component's device show who is connected, from where, and the
   last command, so an automation can tell you whenever someone connects (see
   [Watching Who Uses It](../configuration/server_install.md#watching-who-uses-it)).

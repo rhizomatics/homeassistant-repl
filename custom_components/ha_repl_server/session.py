@@ -39,6 +39,7 @@ from pygments.formatters.terminal import TerminalFormatter
 from pygments.lexers.python import PythonLexer
 
 from .hints import add_hints, notes
+from .shield import Shield
 
 MAX_OUTPUT_CHARS = 1_000_000
 
@@ -1068,8 +1069,12 @@ class SessionManager:
         complete_budget: float = 0.5,
         unavailable: dict[str, str] | None = None,
         on_change: Callable[[], None] | None = None,
+        shield: Shield | None = None,
     ) -> None:
         self._bindings = bindings
+        # The entities kept from these sessions - in `hass` and `obj` among
+        # the bindings already, and for sql and completion to go by.
+        self.shield = shield or Shield()
         # Told when a session is made or reset, or code starts or stops running
         self._on_change = on_change
         self._features = features

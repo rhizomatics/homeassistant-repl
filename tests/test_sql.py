@@ -25,7 +25,7 @@ from homeassistant.util.ulid import ulid_to_bytes
 from custom_components.ha_repl_server.sql import (
     ArrowResult,
     SqlError,
-    _add_virtual_tables,
+    _add_tables,
     _build_column,
     _coerce_for_arrow,
     _datetime_micros,
@@ -242,15 +242,15 @@ async def test_sql_statistics_tables_have_statistic_id_without_a_join(recorder_m
         ),
     ],
 )
-def test_add_virtual_tables_defines_those_mentioned_in_one_with_clause(query, expected):
-    added = _add_virtual_tables(query, "mysql")
+def test_add_tables_defines_those_mentioned_in_one_with_clause(query, expected):
+    added = _add_tables(query, "mysql")
     assert re.sub(r"as \(select m\..*? = t\.\w+\)", "as (...)", added) == expected
 
 
-def test_add_virtual_tables_stops_one_being_built_whole_where_that_can_be_said():
-    assert " as not materialized (" in _add_virtual_tables("select 1 from state_history", "sqlite")
-    assert " as not materialized (" in _add_virtual_tables("select 1 from state_history", "postgresql")
-    assert "materialized" not in _add_virtual_tables("select 1 from state_history", "mysql")
+def test_add_tables_stops_one_being_built_whole_where_that_can_be_said():
+    assert " as not materialized (" in _add_tables("select 1 from state_history", "sqlite")
+    assert " as not materialized (" in _add_tables("select 1 from state_history", "postgresql")
+    assert "materialized" not in _add_tables("select 1 from state_history", "mysql")
 
 
 def test_table_schemas_lists_virtual_tables_among_the_tables():

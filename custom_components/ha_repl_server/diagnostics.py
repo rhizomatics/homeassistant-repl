@@ -12,7 +12,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.loader import async_get_integration
 
 from .activity import activity
-from .const import DOMAIN
+from .const import DOMAIN, HIDDEN_ENTITIES, READ_ONLY_ENTITIES
 from .session import HaReplConfigEntry
 
 
@@ -22,8 +22,11 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: HaReplC
     integration = await async_get_integration(hass, DOMAIN)
     return {
         "version": integration.version,
-        # Switches, time limits and completion limits: no secrets among them
-        "options": dict(entry.options),
+        # Switches, time limits and completion limits: no secrets among them.
+        # Which entities are shielded says what there is to protect, so only
+        # how many.
+        "options": {k: v for k, v in entry.options.items() if k not in (HIDDEN_ENTITIES, READ_ONLY_ENTITIES)},
+        "shielded": {"hidden": len(manager.shield.hidden), "read_only": len(manager.shield.read_only)},
         "sql": {
             "available": manager.has_feature("sql"),
             "unavailable_because": manager.unavailable.get("sql"),

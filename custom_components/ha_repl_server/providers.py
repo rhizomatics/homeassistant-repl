@@ -16,12 +16,17 @@ from collections.abc import Iterable, Mapping
 from homeassistant.core import HomeAssistant
 
 from .complete import ACTIONS, DOMAINS, ENTITY_IDS, ENTRY_IDS, Item, Strings
+from .shield import Shield
 
 
-def ha_strings(hass: HomeAssistant) -> Strings:
+def ha_strings(hass: HomeAssistant, shield: Shield) -> Strings:
     def strings(name: str, given: Mapping[str, str]) -> Iterable[Item] | None:
         if name in ENTITY_IDS:
-            return [Item(state.entity_id, "entity", state.name) for state in hass.states.async_all()]
+            return [
+                Item(state.entity_id, "entity", state.name)
+                for state in hass.states.async_all()
+                if not shield.hides(state.entity_id)
+            ]
         if name in DOMAINS:
             return [
                 Item(domain, "domain", f"{len(actions)} actions")

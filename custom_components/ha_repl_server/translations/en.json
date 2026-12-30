@@ -32,6 +32,18 @@
         },
         "description": "Either of `hass` and `sql` can be given a time limit, after which it is switched off again. Leave the limit empty to keep it on.",
         "sections": {
+          "shield": {
+            "name": "Shielded entities",
+            "description": "Entities to keep from shells and agents, so they aren't changed by mistake. This is not a security boundary: live sessions run any Python inside Home Assistant, and API mode doesn't come through here at all.",
+            "data": {
+              "hidden_entities": "Hidden",
+              "read_only_entities": "Read-only"
+            },
+            "data_description": {
+              "hidden_entities": "Left out of `obj`, `hass.states`, completion and the history `sql` gives. An action that would reach one is refused.",
+              "read_only_entities": "There to read, but `obj` gives a copy with nothing to call, and an action that would reach one is refused, whether by name, area, device, floor, label or group."
+            }
+          },
           "limits": {
             "name": "Limits",
             "description": "How much completion in a live shell may ask of Home Assistant. Completion never runs anything, but going through something very large - every path in a big object tree - still takes time on Home Assistant's event loop, where nothing else runs meanwhile. An answer cut short by either limit still shows what was found, and the shell asks again as more is typed.",
