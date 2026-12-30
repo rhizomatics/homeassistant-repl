@@ -241,7 +241,7 @@ async def ws_complete(hass: HomeAssistant, connection: websocket_api.ActiveConne
     if (manager := _manager(hass, connection, msg)) is None:
         return
     if msg["kind"] == "strings":
-        offered = ha_strings(hass)(msg["name"], msg["given"])
+        offered = ha_strings(hass, manager.shield)(msg["name"], msg["given"])
         items = None if offered is None else [{"label": i.label, "kind": i.kind, "detail": i.detail} for i in offered]
         _send_result(hass, connection, msg["id"], {"strings": items})
         return
@@ -270,7 +270,7 @@ async def ws_complete(hass: HomeAssistant, connection: websocket_api.ActiveConne
             namespace,
             limit=manager.complete_limit,
             budget=manager.complete_budget,
-            strings=ha_strings(hass),
+            strings=ha_strings(hass, manager.shield),
         )
     _LOGGER.debug("%s completes %r", _who(connection), text)
     if result is None:
@@ -376,7 +376,7 @@ async def ws_sql(hass: HomeAssistant, connection: websocket_api.ActiveConnection
     since the websocket API is JSON) - the client's own `sql` is a local
     object calling this, not code exec'd here, so everything past the
     download (show(), dataframes, CSV) happens on the client's machine."""
-    if _sql_manager(hass, connection, msg) is None:
+    if (manager := _sql_manager(hass, connection, msg)) is None:
         return
     # Imported only once _load_sql has, so only if it could be.
     from .sql import SqlError, sql
@@ -386,7 +386,7 @@ async def ws_sql(hass: HomeAssistant, connection: websocket_api.ActiveConnection
     act.log("%s queries:\n%s", who, msg["query"])
     start = time.perf_counter()
     try:
-        result = await sql(hass, msg["query"], max_rows=msg["max_rows"], raw=msg["raw"])
+        result = await sql(hass, msg["query"], max_rows=msg["max_rows"], raw=msg["raw"], hidden=manager.shield.hidden)
     except Exception as err:  # ruff: ignore[catch-exception-or-base-exception] - a bad query is the caller's to see, whatever the driver raised
         message = str(err) if isinstance(err, SqlError) else f"{type(err).__name__}: {err}"
         act.log("%s's query failed in %.3fs: %s", who, time.perf_counter() - start, message, problem=True)

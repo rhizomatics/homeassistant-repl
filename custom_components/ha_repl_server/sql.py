@@ -37,8 +37,9 @@ import base64
 import functools
 import inspect
 import io
+import itertools
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
@@ -331,18 +332,77 @@ def _virtual_tables() -> tuple[_VirtualTable, ...]:
 _NOT_MATERIALIZED_DIALECTS = ("sqlite", "postgresql")
 
 
-def _add_virtual_tables(query: str, dialect: str | None) -> str:
+# The tables whose rows belong to an entity: the column saying which, and the
+# table and key that column points at to name it - None where the row itself
+# has the name. Those with names come last, for _shadows() to rely on.
+_ENTITY_ROWS: dict[str, tuple[str, tuple[str, str, str] | None]] = {
+    "states": ("metadata_id", ("states_meta", "metadata_id", "entity_id")),
+    "statistics": ("metadata_id", ("statistics_meta", "id", "statistic_id")),
+    "statistics_short_term": ("metadata_id", ("statistics_meta", "id", "statistic_id")),
+    "states_meta": ("entity_id", None),
+    "statistics_meta": ("statistic_id", None),
+}
+
+
+def _shadows(words: set[str], dialect: str | None, hidden: Collection[str]) -> list[tuple[str, str]]:
+    """(name, select) for each of the recorder's tables in `words` that has
+    rows for the `hidden` entities: the same table without them, under its
+    own name, which in a `with` clause comes before the real one.
+
+    Inside, a table's name has to mean the real one. In SQLite it would be
+    the shadow, wherever in the clause that is, unless it's said to be in
+    `main`. Elsewhere it is the real one as long as its shadow isn't defined
+    yet, which the order of _ENTITY_ROWS sees to.
+    """
+    if not hidden:
+        return []
+    real = "main." if dialect == "sqlite" else ""
+    ids = ", ".join(f"'{entity_id}'" for entity_id in sorted(hidden))  # checked by Shield: no quotes in them
+    shadows = []
+    for table, (column, names) in _ENTITY_ROWS.items():
+        if table not in words:
+            continue
+        if names is None:
+            which = ids
+        else:
+            meta, key, name = names
+            which = f"select {key} from {real}{meta} where {name} in ({ids})"  # nosec B608
+        shadows.append((
+            table,
+            f"select * from {real}{table} where {column} is null or {column} not in ({which})",  # nosec B608
+        ))
+    return shadows
+
+
+def _check_unqualified(query: str) -> None:
+    """Refuse `main.states`, which would go past the shadow of `states`."""
+    tokens = [
+        t.value.strip('"`[]').lower()
+        for s in sqlparse.parse(query)
+        for t in s.flatten()
+        if not t.is_whitespace and t.ttype not in sqlparse.tokens.Comment
+    ]
+    for dot, table in itertools.pairwise(tokens):
+        if dot == "." and table in _ENTITY_ROWS:
+            raise SqlError(f"name {table} without its schema: some entities are hidden from shells here")
+
+
+def _add_tables(query: str, dialect: str | None, hidden: Collection[str] = ()) -> str:
     """`query` with a `with` clause defining each virtual table it mentions - going
-    by its words, not a parse - or as it was if it mentions none. Joins a
-    `with` clause the query already starts with, rather than adding a
-    second one.
+    by its words, not a parse - and, with entities `hidden`, each of the
+    recorder's tables without them. As it was if there's nothing to define.
+    Joins a `with` clause the query already starts with, rather than adding
+    a second one.
     """
     words = set(re.findall(r"\w+", query.lower()))
-    virtual = [v for v in _virtual_tables() if v.name in words]
-    if not virtual:
+    virtual = [(v.name, v.select) for v in _virtual_tables() if v.name in words]
+    for _, select in virtual:
+        words |= set(re.findall(r"\w+", select.lower()))
+    tables = [*_shadows(words, dialect, hidden), *virtual]
+    if not tables:
         return query
     hint = " not materialized" if dialect in _NOT_MATERIALIZED_DIALECTS else ""
-    definitions = ", ".join(f"{v.name} as{hint} ({v.select})" for v in virtual)
+    definitions = ", ".join(f"{name} as{hint} ({select})" for name, select in tables)
     tokens = [t for s in sqlparse.parse(query) for t in s.flatten()]
     real = [i for i, t in enumerate(tokens) if not t.is_whitespace and t.ttype not in sqlparse.tokens.Comment]
     values = [t.value for t in tokens]
@@ -422,6 +482,7 @@ async def sql(
     *,
     max_rows: int | None = DEFAULT_MAX_ROWS,
     raw: bool = False,
+    hidden: Collection[str] = (),
 ) -> ArrowResult:
     """Run a single read-only SQL SELECT against Home Assistant's Recorder
     database and return the rows as Arrow IPC bytes.
@@ -436,6 +497,10 @@ async def sql(
     The query can use a virtual table, such as `state_history`, as if it
     were a real one - see _virtual_tables().
 
+    States and statistics of the `hidden` entities are left out, as if they
+    had never been recorded. Events and state attributes, which the recorder
+    keeps in tables that don't say whose they are, are not.
+
     A column named as one of the recorder's own is given what db_schema
     says it holds - a time for a TIMESTAMP_TYPE or DATETIME_TYPE column,
     an id's text for a context one - unless `raw`, which leaves every
@@ -444,12 +509,14 @@ async def sql(
     if max_rows is not None and max_rows < 1:
         raise SqlError("max_rows must be at least 1")
     _check_select_only(query)
+    if hidden:
+        _check_unqualified(query)
     try:
         instance: Recorder = get_instance(hass)
     except KeyError:
         raise SqlError("the recorder is not set up on this instance") from None
     columns, rows, truncated = await instance.async_add_executor_job(
-        _fetch_rows, hass, _add_virtual_tables(query, instance.dialect_name), max_rows
+        _fetch_rows, hass, _add_tables(query, instance.dialect_name, hidden), max_rows
     )
     # Home Assistant's own executor, not the recorder's: it needs no database
     # connection, so needn't keep the recorder from its work meanwhile.

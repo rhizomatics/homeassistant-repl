@@ -84,6 +84,7 @@ The stakes are different from a development instance, so:
 
 - **Ask for reading, not fixing.** Say so in the prompt, and have it propose any change for you to make. A service call or a change to a `hass` object takes effect at once.
 - **Open access for the piece of work, not for good.** The server component's switches for `hass` and `sql` each take a time limit - see [Limiting What Is Exposed](../configuration/server_install.md#limiting-what-is-exposed).
+- **Shield entities an agent should leave alone.** The server component can hide them, or make them read-only - see [Shielding Entities](../configuration/server_install.md#shielding-entities). It stops mistakes, not an agent set on getting round it, and doesn't cover API mode.
 - **Give `ha-repl` its own Home Assistant user and token**, so it can be revoked without disturbing anything else.
 - **Keep the token where the agent can't read it.** A `.env` file, or a `token` in `config.toml`, is readable by the agent too, and it can be copied into a prompt or a log. A lease, below, keeps it out of the agent's reach altogether.
 

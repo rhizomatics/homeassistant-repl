@@ -335,6 +335,9 @@ ha-repl -s watch --json exec -t 30 'stop_watching()' && ha-repl -s watch reset
   anything else raises `SqlError`.
 - `hass` or `sql` access may have been switched off in the server component's options. If either
   is refused, tell the user instead of working around it.
+- A `ShieldedError` means the user has shielded an entity from shells, and the action wasn't run. Don't
+  look for another way to do it, such as `hass_api`, API mode or the entity's own methods: tell the user
+  which action was refused. An entity you were told of but can't find may be hidden in the same way.
 - For an error raised inside Home Assistant, read `type`, `message` and `notes`; `traceback` is
   formatted for a terminal.
 - `error.notes` (client 1.5.1 or later) is a list of hints, often empty: the closest names to a

@@ -70,6 +70,7 @@ This switch controls trade-off between shell convenience and ability to trial wo
 - Read-only Mode
   - Control to switch it off in the toolbar of the REPL. 
   - Caveat about side-effects of supposedly read-only calls and difficulty of knowing what's really read-only. Possibly blanket ban on calling actions.
+  - [PARTLY DONE: chosen entities can be hidden or made read-only, with every action that would reach one refused; no read-only mode for everything]
 - Click thru from stacktrace to hass code
 
 - Auto clone the source of current HA instance and keep tag aligned with release

@@ -94,10 +94,12 @@ from homeassistant.util import dt as dt_util
 
 from .hints import hinted, missing_path, no_such
 from .paths import parse_path
+from .shield import shield_of
 
 
 def _get_entity(hass: HomeAssistant, entity_id: str) -> Entity | None:
-    """The live Entity instance behind entity_id, or None.
+    """The live Entity instance behind entity_id, or None - as for one that
+    `hass` was given to a session to hide (see shield.py).
 
     hass.data[DATA_DOMAIN_ENTITIES] is maintained by EntityPlatform itself (for
     every platform, YAML or config-entry) as {domain: {entity_id: Entity}} - the
@@ -106,6 +108,8 @@ def _get_entity(hass: HomeAssistant, entity_id: str) -> Entity | None:
     homeassistant.helpers.entity_platform, not public API, so this is written
     defensively (plain dict .get chains) rather than assuming its shape.
     """
+    if shield_of(hass).hides(entity_id):
+        return None
     domain = entity_id.partition(".")[0]
     return hass.data.get(DATA_DOMAIN_ENTITIES, {}).get(domain, {}).get(entity_id)
 
@@ -658,7 +662,7 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
             entity = _get_entity(self.hass, key)
             if entity is None:
                 raise self._missing(key, (key,))
-            return entity
+            return self._given(entity)
         try:
             parts = parse_path(key)
         except ValueError as err:
@@ -691,7 +695,16 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
         entity = self._entity_at(*full)
         if entity is None:
             raise self._missing(key, full)
-        return entity
+        return self._given(entity)
+
+    def _given(self, entity: Entity) -> Entity | ApiEntity:
+        """What live mode gives for an entity: itself, unless it's read-only
+        to shells, when it's what API mode would, with nothing to call."""
+        entity_id = entity.entity_id
+        if entity_id not in shield_of(self.hass).read_only:
+            return entity
+        domain, _, object_id = entity_id.partition(".")
+        return self._to_api_entity(er.async_get(self.hass).async_get(entity_id), domain, object_id, entity)
 
     def _missing(self, key: str, full: tuple[str, ...]) -> KeyError:
         """The KeyError for a `key` that leads to `full`, where there's
@@ -700,7 +713,8 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
 
     def _hint(self, full: tuple[str, ...], *, as_path: bool = False) -> str | None:
         entity_id = full[0] if len(full) == 1 else ".".join(full[1:])
-        if "." in entity_id and _get_entity(self.hass, entity_id) is None:
+        shield = shield_of(self.hass)
+        if "." in entity_id and not shield.hides(entity_id) and _get_entity(self.hass, entity_id) is None:
             entry = er.async_get(self.hass).async_get(entity_id)
             if entry is not None and entry.disabled_by is not None:
                 return f"{entity_id!r} is disabled, by {entry.disabled_by.value}"
@@ -710,7 +724,12 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
                 return f"{entity_id!r} is only a state, with no entity behind it: hass.states.get({entity_id!r})"
         paths = [(entry.platform, domain, object_id) for entry, domain, object_id in self._entries(())]
         paths += [(action.domain, ACTION, action.service) for action in self._actions(())]
-        live = {e for entities in self.hass.data.get(DATA_DOMAIN_ENTITIES, {}).values() for e in entities}
+        live = {
+            e
+            for entities in self.hass.data.get(DATA_DOMAIN_ENTITIES, {}).values()
+            for e in entities
+            if not shield.hides(e)
+        }
         return missing_path(
             full,
             paths,
@@ -736,12 +755,14 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
             return None
         return self._to_api_entity(entry, domain, object_id, entity)
 
-    def _to_api_entity(self, entry: er.RegistryEntry, domain: str, object_id: str, entity: Entity) -> ApiEntity:
+    def _to_api_entity(self, entry: er.RegistryEntry | None, domain: str, object_id: str, entity: Entity) -> ApiEntity:
+        # No entry only for a read-only one from YAML without a unique_id,
+        # which API mode's own lookups leave out.
         devices = dr.async_get(self.hass)
         name = entity.name
         return ApiEntity(
-            entity_id=entry.entity_id,
-            platform=ApiPlatform(entry.platform, domain),
+            entity_id=entity.entity_id,
+            platform=ApiPlatform(entry.platform if entry else entity.platform.platform_name, domain),
             domain=domain,
             object_id=object_id,
             # Mirrors what /api/states actually publishes: both come back as
@@ -752,8 +773,8 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
             state=None if entity.state is None else str(entity.state),
             name=name if isinstance(name, str) else None,
             state_attributes=dict(entity.state_attributes or {}),
-            area_id=_entity_area_id(entry, devices),
-            labels=frozenset(entry.labels),
+            area_id=_entity_area_id(entry, devices) if entry else None,
+            labels=frozenset(entry.labels if entry else ()),
             registry_entry=ApiRegistryEntry(_public_attrs(entry)),
         )
 
@@ -766,12 +787,13 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
         """
         registry = er.async_get(self.hass)
         domain_entities = self.hass.data.get(DATA_DOMAIN_ENTITIES, {})
+        shield = shield_of(self.hass)
         for domain, entities in domain_entities.items():
             if len(prefix) >= 2 and domain != prefix[1]:
                 continue
             for entity_id in entities:
                 entry = registry.async_get(entity_id)
-                if entry is None:
+                if entry is None or shield.hides(entity_id):
                     continue
                 if len(prefix) >= 1 and entry.platform != prefix[0]:
                     continue
@@ -909,7 +931,9 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
                 full_path = "/" + "/".join((entry.platform, dom, object_id)[len(scope) :])
                 if pattern is not None and not _matched(pattern, full_path, entry.entity_id if by_id else None):
                     continue
-                found_entity = self._to_api_entity(entry, dom, object_id, entity) if self._mode.api else entity
+                found_entity = (
+                    self._to_api_entity(entry, dom, object_id, entity) if self._mode.api else self._given(entity)
+                )
                 yield _Found(full_path, found_entity)
             if area_ids or label_ids or "action" not in types:
                 return
