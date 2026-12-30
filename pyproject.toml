@@ -52,7 +52,7 @@ dev = [
     "homeassistant>=2026.12.3",
     "types-Pygments",
     "pytest-homeassistant>=2026.12.3",
-    "ruff>=0.15.0",
+    # ruff, ty, codespell and prek come from mise.toml, not here
     "pytest>=9.0.0",
     "pytest-mock>=3.15.0",
     "pytest-cov>=7.0.0",
@@ -61,13 +61,11 @@ dev = [
     "coverage",
     "icdiff",
     "genbadge[all]",
-    "codespell",
     "mypy",
     "types-PyYAML",
     "niquests-mock>=0.5.1,<0.6.0",
     "nanoarrow>=0.9.0",
     "sqlparse>=0.5.0",
-    "ty>=0.0.97",
 ]
 docs=[
     "properdocs",
