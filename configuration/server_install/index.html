@@ -887,6 +887,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#shielding-entities" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Shielding Entities
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#completions-limits" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2265,6 +2276,59 @@
 <li>Opening <strong>Configure</strong> again shows the minutes left, to change, or to clear for no limit</li>
 <li>Saving the form, or a limit running out, reloads the integration, which ends any live sessions' server-side state</li>
 </ul>
+<h3 id="shielding-entities">Shielding Entities<a class="headerlink" href="#shielding-entities" title="Permanent link">&para;</a></h3>
+<p><strong>Configure</strong> has a <strong>Shielded entities</strong> section, for entities a shell or an agent should leave alone - the switches that open your firewall, say, or a door lock. There are two lists:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Hidden</th>
+<th>Read-only</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>obj</code></td>
+<td>Not there</td>
+<td>A copy with its state and attributes, as <a href="../../usage/modes/api_mode/">API mode</a> gives, and nothing to call</td>
+</tr>
+<tr>
+<td><code>hass.states</code></td>
+<td>Not there</td>
+<td>There to read, and can't be written</td>
+</tr>
+<tr>
+<td>Actions</td>
+<td>Refused</td>
+<td>Refused</td>
+</tr>
+<tr>
+<td>Completion</td>
+<td>Not offered</td>
+<td>Offered</td>
+</tr>
+<tr>
+<td><code>sql</code></td>
+<td>Its states and statistics are left out</td>
+<td>There to query</td>
+</tr>
+</tbody>
+</table>
+<p>An action is refused, with a <code>ShieldedError</code>, if it would reach a shielded entity in any of these ways: by entity id, by area, device, floor or label, with <code>entity_id: all</code>, or through a group or scene that includes it. None of it is run, rather than running it on the rest. One domain's own action, such as <code>light.turn_on</code>, can still be used on an area where only a switch is shielded. This is so whether it's called from <code>hass.services</code> or <code>obj</code>.</p>
+<p>An entity given a new entity id stays shielded under it. Saving the form reloads the integration, which ends any live sessions' server-side state.</p>
+<div class="admonition warning">
+<p class="admonition-title">A guard against mistakes, not a security boundary</p>
+<p>Live and exec mode run any Python inside Home Assistant, so code that sets out to get round this can. To keep something from someone you don't trust, don't give them an administrator's token.</p>
+</div>
+<p>These aren't covered:</p>
+<ul>
+<li><strong>API mode, and <code>hass_api</code> in any mode.</strong> They use Home Assistant's own API, with the token's own access, and never come through the Live Server</li>
+<li><strong>Scripts and automations that act on a shielded entity.</strong> Shield those too. The same goes for an action that has an effect some other way, such as publishing the MQTT message a switch listens for</li>
+<li><strong>The registries</strong>, <code>ent_reg</code> and <code>dev_reg</code>: a hidden entity's name, integration and area are still listed there, and either kind can be disabled, renamed or removed</li>
+<li><strong>Events.</strong> A listener on <code>hass.bus</code> hears of every entity, and in <code>sql</code> the <code>events</code>, <code>event_data</code> and <code>state_attributes</code> tables have what the recorder kept about them</li>
+<li><strong>Home Assistant's own Debug console</strong>, which has a <code>hass</code> of its own</li>
+</ul>
+<p>While anything is hidden, a query has to name the recorder's tables without their schema: <code>states</code>, not <code>main.states</code>.</p>
 <h3 id="completions-limits">Completion's Limits<a class="headerlink" href="#completions-limits" title="Permanent link">&para;</a></h3>
 <p><strong>Configure</strong> also has a <strong>Limits</strong> section, folded away, setting how much one completion answer can hold, and how long it may take to find it: 500 items and 500 milliseconds unless changed. They keep completing through something very large - every path of a big <code>obj</code>, say - from holding up Home Assistant. An answer cut short by either still shows what it found, and narrows as more is typed.</p>
 <h3 id="watching-who-uses-it">Watching Who Uses It<a class="headerlink" href="#watching-who-uses-it" title="Permanent link">&para;</a></h3>

@@ -36,6 +36,36 @@ The same two switches are also entities on the integration's device, **Expose ha
 - Opening **Configure** again shows the minutes left, to change, or to clear for no limit
 - Saving the form, or a limit running out, reloads the integration, which ends any live sessions' server-side state
 
+### Shielding Entities
+
+**Configure** has a **Shielded entities** section, for entities a shell or an agent should leave alone - the switches that open your firewall, say, or a door lock. There are two lists:
+
+|               | Hidden                                 | Read-only                                                                                                                                                   |
+| ------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `obj`         | Not there                              | A copy with its state and attributes, as [API mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/api_mode/index.md) gives, and nothing to call |
+| `hass.states` | Not there                              | There to read, and can't be written                                                                                                                         |
+| Actions       | Refused                                | Refused                                                                                                                                                     |
+| Completion    | Not offered                            | Offered                                                                                                                                                     |
+| `sql`         | Its states and statistics are left out | There to query                                                                                                                                              |
+
+An action is refused, with a `ShieldedError`, if it would reach a shielded entity in any of these ways: by entity id, by area, device, floor or label, with `entity_id: all`, or through a group or scene that includes it. None of it is run, rather than running it on the rest. One domain's own action, such as `light.turn_on`, can still be used on an area where only a switch is shielded. This is so whether it's called from `hass.services` or `obj`.
+
+An entity given a new entity id stays shielded under it. Saving the form reloads the integration, which ends any live sessions' server-side state.
+
+A guard against mistakes, not a security boundary
+
+Live and exec mode run any Python inside Home Assistant, so code that sets out to get round this can. To keep something from someone you don't trust, don't give them an administrator's token.
+
+These aren't covered:
+
+- **API mode, and `hass_api` in any mode.** They use Home Assistant's own API, with the token's own access, and never come through the Live Server
+- **Scripts and automations that act on a shielded entity.** Shield those too. The same goes for an action that has an effect some other way, such as publishing the MQTT message a switch listens for
+- **The registries**, `ent_reg` and `dev_reg`: a hidden entity's name, integration and area are still listed there, and either kind can be disabled, renamed or removed
+- **Events.** A listener on `hass.bus` hears of every entity, and in `sql` the `events`, `event_data` and `state_attributes` tables have what the recorder kept about them
+- **Home Assistant's own Debug console**, which has a `hass` of its own
+
+While anything is hidden, a query has to name the recorder's tables without their schema: `states`, not `main.states`.
+
 ### Completion's Limits
 
 **Configure** also has a **Limits** section, folded away, setting how much one completion answer can hold, and how long it may take to find it: 500 items and 500 milliseconds unless changed. They keep completing through something very large - every path of a big `obj`, say - from holding up Home Assistant. An answer cut short by either still shows what it found, and narrows as more is typed.
