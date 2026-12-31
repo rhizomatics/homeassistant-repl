@@ -32,6 +32,8 @@ The skill tells the agent to prefer reading to writing, to fetch only what a tas
 
 To teach it about your own component or your own way of working, [add skills of your own](#adding-your-own-skills) beside this one.
 
+![Example Query on OpenChamber using Big Pickle Model](../assets/screenshots/openchamber_bigpickle_query.png)
+
 ## Looking Without Running Code
 
 To an agent's permission system, every `ha-repl exec` looks the same, whether it reads a state or opens a door. These only look, so you can allow them and still be asked about `exec`:
