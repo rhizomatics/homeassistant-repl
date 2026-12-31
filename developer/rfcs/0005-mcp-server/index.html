@@ -1450,17 +1450,6 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#open-questions" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Open Questions
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
   <a href="#decisions" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2400,9 +2389,9 @@
 <tbody>
 <tr>
 <td>2026-12-31</td>
-<td>Partially Implemented</td>
-<td></td>
-<td>Phases 1 and 2 in 1.6.0</td>
+<td>Implemented</td>
+<td>2026-12-31</td>
+<td>1.6.0, with <code>exec</code>'s timeout for code that never waits to follow in 1.7.0</td>
 </tr>
 </tbody>
 </table>
@@ -2607,10 +2596,6 @@
 <li><strong>A plugin for each agent.</strong> Each has its own language and API to keep up with, to do what one MCP server does for all of them. A pi extension could add confirmation, and an <a href="https://openchamber.dev" class="external">OpenChamber</a> extension an object browser, but neither is needed for this</li>
 <li><strong>Speaking the protocol directly</strong>, without the SDK. Fewer packages, but the protocol has had two styles of connection since its 2026-07-28 revision, and agents use both</li>
 </ul>
-<h2 id="open-questions">Open Questions<a class="headerlink" href="#open-questions" title="Permanent link">&para;</a></h2>
-<ol>
-<li>Refusing an <code>exec</code> has been tried in OpenCode, on 2026-12-31: the agent stopped, and the Live Server's log has no connection or run from it. It has still to be tried in Claude Code and pi. Is that part of phase 3?</li>
-</ol>
 <h2 id="decisions">Decisions<a class="headerlink" href="#decisions" title="Permanent link">&para;</a></h2>
 <ul>
 <li>2026-12-31: One MCP server for every agent, in the Python client, rather than a plugin for each. A native pi extension waits until someone asks for one</li>
@@ -2622,6 +2607,7 @@
 <li>2026-12-31: It's for developing integrations, and isn't to become a general MCP server for Home Assistant. Changing a device is a use for it only as part of testing code that does so</li>
 <li>2026-12-31: <code>exec</code> doesn't have <code>anthropic/requiresUserInteraction</code> in its <code>_meta</code>, which would make Claude Code ask before every use whatever the user's rules. It would be safe without a rule, but could never be allowed, even on a throwaway instance</li>
 <li>2026-12-31: <code>exec</code>'s <code>timeout</code> stops code inside Home Assistant that never waits, by a timer signal set only while that code runs. Cancelling still can't, as it's the event loop that would hear of it</li>
+<li>2026-12-31: Phase 3's page is <a href="../../../usage/agents/#mcp-server">Agents</a>, rather than one of its own. Refusing an <code>exec</code> was tried in OpenCode and in Claude Code, each with the documented <code>ask</code> rule: the user was asked, the agent stopped, and nothing was sent. pi has no such rule, and runs a tool without asking unless an extension does, so there was nothing to refuse there, and the page says so</li>
 </ul>
 
 
