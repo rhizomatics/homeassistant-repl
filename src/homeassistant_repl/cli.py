@@ -483,9 +483,11 @@ async def look_up(live: LiveSession, expression: str, *, source: bool = True) ->
 
 def inspected(found: Doc | None, where: Source | None) -> dict[str, Any]:
     """What `ha-repl --json inspect` prints."""
+    unknown = "Can't be told without running it. Names, attributes and [...] are followed, but calls aren't made."
     return {
         "doc": found.as_dict() if found else None,
         "source": where.as_dict() if where else None,
+        "notes": [] if found or where else [unknown],
     }
 
 

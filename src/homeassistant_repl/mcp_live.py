@@ -352,14 +352,18 @@ def build_live(home: LiveHome) -> MCPServer:
     @server.tool(title="Inspect a name", annotations=LOOKS)
     async def inspect(
         expression: Annotated[
-            str, Field(description="A name or attribute chain, such as `hass.states.async_set` or `sql`")
+            str,
+            Field(
+                description="A name, with any attributes and `[...]` after it, such as `hass.states.async_set`. "
+                "The code behind an integration's own action is `hass.services._services['mqtt']['dump'].job.target`"
+            ),
         ],
     ) -> dict[str, Any]:
         """Say what an expression names in Home Assistant, without running it.
 
         `doc` has its type, signature and docstring, and `source` its file and line, with a GitHub link at the
-        version running. Either is null if it can't be told without running something. Variables that `exec`
-        left inside Home Assistant can be inspected too."""
+        version running. Either is null if it can't be told without running something, such as a call, and
+        `notes` says so if both are. Variables that `exec` left inside Home Assistant can be inspected too."""
         with explained():
             return await home.inspect(expression)
 

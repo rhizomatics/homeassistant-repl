@@ -7,6 +7,9 @@ from __future__ import annotations
 import asyncio
 from typing import Any
 
+import pytest
+
+from custom_components.ha_repl_server.session import _NOT_PLAIN, _encode_plain
 from homeassistant_repl import repl as repl_module
 from homeassistant_repl.client import HaReplError
 from homeassistant_repl.local_session import LocalSession
@@ -388,6 +391,60 @@ async def test_plain_data_assigned_on_the_server_comes_back_as_local():
     assert "names" not in live.remote_names
     assert "state" in live.remote_names
     assert len(client.executed) == 1
+
+
+class Inside(FakeClient):
+    """Runs what it's sent, in a namespace of its own as Home Assistant does."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.there: dict[str, Any] = {"hass": ["sun.sun", "light.shed"]}
+
+    async def call(self, type_: str, **payload: Any) -> Any:
+        result = await super().call(type_, **payload)
+        if type_ == "ha_repl_server/exec":
+            exec(payload["code"], self.there)
+            trees = {name: _encode_plain(self.there[name]) for name in payload.get("fetch", ())}
+            result["names"] = {name: tree for name, tree in trees.items() if tree is not _NOT_PLAIN}
+        return result
+
+
+@pytest.mark.parametrize(
+    ("start", "change", "end"),
+    [
+        ("[]", "x.append(s)", ["sun.sun", "light.shed"]),
+        ("{}", "x[s] = len(s)", {"sun.sun": 7, "light.shed": 10}),
+        ("set()", "x.add(s)", {"sun.sun", "light.shed"}),
+        ("([],)", "x[0].append(s)", (["sun.sun", "light.shed"],)),
+        ("0", "x += 1", 2),
+    ],
+)
+async def test_what_a_loop_over_hass_does_to_a_local_value_is_kept(start: str, change: str, end: Any):
+    live = _live(Inside())
+
+    assert await live.run(f"x = {start}\nfor s in hass:\n    {change}\n")
+
+    assert live.local.globals_["x"] == end
+    assert "x" not in live.remote_names
+
+
+async def test_a_changed_list_is_still_the_same_one_under_its_other_names():
+    live = _live(Inside())
+
+    assert await live.run("a = b = []\nc = {'in': a}\nfor s in hass:\n    a.append(s); b, len(c)\n")
+
+    names = live.local.globals_
+    assert names["a"] == ["sun.sun", "light.shed"]
+    assert names["a"] is names["b"] is names["c"]["in"]
+
+
+async def test_a_list_given_what_cannot_leave_home_assistant_stays_there():
+    live = _live(Inside())
+
+    assert await live.run("x = []\nfor s in hass:\n    x.append(object())\n")
+
+    assert "x" in live.remote_names
+    assert "x" not in live.local.globals_
 
 
 async def test_underscore_follows_whichever_side_answered_last():
