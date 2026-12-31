@@ -66,7 +66,7 @@ Home Assistant accepts any name when something listens for an event, so a listen
 
 ```
 $ ha-repl find --type event 'timer.fin'
-timer.finished  timer  homeassistant.components.timer.const.EVENT_TIMER_FINISHED  (probably, 0 listeners)
+timer.finished  timer  homeassistant.components.timer.const.EVENT_TIMER_FINISHED  (0 listeners)
 timer_finished  (not in the catalogue, 1 listener)
     Did you mean: 'timer.finished'?
 ```
@@ -75,7 +75,7 @@ timer_finished  (not in the catalogue, 1 listener)
 - *Probably* is for one that the code suggests is fired, without it being certain
 - With a Home Assistant to ask, each event has the number of listeners it has now. Any that are listened for but aren't in the catalogue are shown too. Those may well be right, as the catalogue doesn't cover custom integrations
 - If a name is something else, such as the `event_type` of an event entity, it says so
-- With `--json`, `home_assistant` is the release the catalogue was made from, `constant` where to import the name from, and `source` a link to its code
+- With `--json`, `catalogue_release` is the Home Assistant release the catalogue was made from, not the one you're connected to, `constant` where to import the name from, and `source` a link to its code
 
 !!! warning "Looking isn't private"
     An entity's state can say who is at home, its attributes where they are, and a query where they've been. Whatever an agent reads goes to its model provider. `ha-repl find` and `ha-repl mcp` read Home Assistant's own API, so [shielded entities](../configuration/server_install.md#shielding-entities) aren't hidden from them. They are from [`ha-repl mcp live`](#live-mode-server).
@@ -170,7 +170,7 @@ Try it once with something harmless, such as `1 + 1`, before relying on it. If y
 
 You're working on a custom component for the [Home Assistant Marketplace](https://www.home-assistant.io/integrations/marketplace/), and the agent is writing code with you. With `ha-repl` it can try an expression on a live instance before putting it in the code, see how the component actually behaved with real configuration, and reproduce an issue someone has reported.
 
-Give it a development instance, never the one running your house. A devcontainer, or a preview environment that starts Home Assistant with your component and `ha_repl_server` already installed, means the agent can call services and change things without anything real at stake.
+Give it a development instance, never the one running your house. The quickest is a [scratch Home Assistant](scratch.md): `ha-repl scratch start --component custom_components/mycomponent` starts one on your machine, with your component and demo devices in it, and the skill has an agent start its own. A devcontainer, or a preview environment that starts Home Assistant with your component and `ha_repl_server` already installed, means the agent can call services and change things without anything real at stake.
 
 A repository can carry everything the agent needs, so anyone who clones it, and their agent, gets the same set-up:
 

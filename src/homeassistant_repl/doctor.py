@@ -57,7 +57,8 @@ def examine(server: str | None, token: str | None, *, config: Config | None = No
     try:
         connection = resolve_connection(server, token, config)
     except HaReplError as err:
-        return [*checks, Check("server", "failed", str(err))]
+        hint = "" if server else "For a throwaway Home Assistant with demo devices: ha-repl scratch start"
+        return [*checks, Check("server", "failed", str(err), hint)]
     where = f"{connection.name} ({connection.url})" if connection.name else connection.url
     source = token_source(connection, token, config)
     checks.append(Check("server", "ok", f"{where}, token from {source}"))

@@ -121,6 +121,7 @@ plugins:
           - index.md: Overview of what Home Assistant REPL does, api vs live mode, and getting started
           - usage/modes/exec_mode.md: Running one-shot snippets with `ha-repl exec` - options, JSON output, exit codes, sessions, tips for coding agents, and installing the `ha-repl` Agent Skill in Claude Code, OpenCode, OpenChamber, pi and others
           - usage/agents.md: Giving a coding agent `ha-repl` - installing its skill, writing and sharing skills of your own, the look-up commands `find` and `sql`, the MCP servers `ha-repl mcp` and `ha-repl mcp live`, developing a Marketplace integration against a development instance, debugging your own Home Assistant, and keeping a production token on a lease with fnox and mise
+          - usage/scratch.md: A throwaway Home Assistant in one command, `ha-repl scratch start` - demo devices, your integration in it, exploring what Home Assistant really does, its options, and what it isn't
         Reference:
           - usage/modes/live_mode.md: Installing the server component, the live shell, and which statements run locally or inside Home Assistant
           - usage/obj_tree.md: The `obj` object tree - path and entity id lookup, `find()` filters and `show()`

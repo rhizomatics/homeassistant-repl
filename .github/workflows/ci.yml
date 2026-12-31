@@ -127,6 +127,11 @@ jobs:
 
     - name: Test with pytest
       run: uv run pytest tests
+    # What it relies on is Home Assistant's own to change, so it's tried with the latest release, and not only mocked
+    - name: Test ha-repl scratch with a real Home Assistant
+      env:
+        HA_REPL_SCRATCH: 1
+      run: uv run pytest --no-cov --junitxml= tests/test_scratch.py -k for_real
     # The Quality Scale's test-coverage rule is per module, and covers the integration, not the client
     - name: Coverage of each integration module
       run: .mise/tasks/coverage-modules
