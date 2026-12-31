@@ -13,6 +13,11 @@
   - It deletes itself after 4 hours, and is never used in place of a server you've configured
   - The agent skill has an agent start one when it has no server to use
   - See [Scratch Home Assistant](https://homeassistant-repl.rhizomatics.org.uk/usage/scratch/)
+- **The agent skill is available in many more agents**, and with any model, as [rhizomatics/agent-plugins](https://github.com/rhizomatics/agent-plugins) now holds the skill itself, where it had only a pointer that Claude Code could follow
+  - In [OpenChamber](https://openchamber.dev), add `rhizomatics/agent-plugins` as a source in **Settings → Skills → Catalog**
+  - In [OpenCode](https://opencode.ai), one line of configuration has it in every project, and picks up new versions by itself
+  - Claude Code, pi and `npx skills` are as before. See [Agent Skill](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/#agent-skill) for each
+  - This doesn't need 1.7.0: it works already
 - **A timeout now stops code that never waits**, such as a loop that doesn't end, which would hold up all of Home Assistant until it was restarted. For `ha-repl exec -t SECONDS`, and `exec` in `ha-repl mcp live`, where it's 30 seconds unless changed
   - Ctrl-C and the Stop button still can't reach such code, so the interactive shell, which has no timeout, isn't covered
   - Needs the Live Server at this version, and not on Windows
