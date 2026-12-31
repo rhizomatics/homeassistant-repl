@@ -34,6 +34,18 @@ claude plugin marketplace add rhizomatics/agent-plugins
 claude plugin install homeassistant-repl@rhizomatics
 ```
 
+For [pi](https://pi.dev), as a package:
+
+```bash
+pi install git:github.com/rhizomatics/homeassistant-repl
+```
+
+For [OpenCode](https://opencode.ai), and anything built on it, into the project's `.agents/skills/`, or with `-g` for all your projects:
+
+```bash
+npx skills add https://github.com/rhizomatics/homeassistant-repl/tree/main/plugin/skills/ha-repl -a opencode
+```
+
 For other agents that support skills, copy the `plugin/skills/ha-repl` directory into the agent's skills directory (for example `.claude/skills/` or `.agents/skills/`), or use the [skills](https://github.com/vercel-labs/skills) installer:
 
 ```bash
