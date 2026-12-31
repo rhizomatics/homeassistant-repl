@@ -471,6 +471,10 @@ opencode mcp add ha-live -- uvx --from 'homeassistant-repl[mcp]' ha-repl --serve
 pi mcp add ha-live -- uvx --from 'homeassistant-repl[mcp]' ha-repl --server dev mcp live
 ```
 
+pi doesn't ask
+
+pi has no rule to set, and [doesn't ask before each tool call](https://pi.dev/docs/latest/security), so `exec` runs straight away. See [below](#being-asked-about-exec) before adding this server to it.
+
 - **Variables last from one `exec` to the next**, in a session of this server's own, so two agents don't overwrite each other's. It's reset when the agent stops the server. To use a session you've named, and keep it afterwards, put `-s NAME` before `mcp`.
 - **Cancelling a call stops its code in Home Assistant**, and so does taking longer than its `timeout`, 30 seconds unless the agent asks for more, up to 10 minutes. Code that never waits for anything, such as `time.sleep(60)`, can't be stopped early.
 - **Its answers are cut** to 20,000 characters for each of `stdout`, `value` and the error's text, unless the agent asks for more.
@@ -497,6 +501,8 @@ In Claude Code, whether you're asked depends on the [permission mode](https://co
   "permissions": { "ask": ["mcp__ha-live__exec"] }
 }
 ```
+
+pi needs an [extension](https://pi.dev/docs/latest/extensions) to ask. One that handles its `tool_call` event can stop a call until you've confirmed it, going by the hints that each tool comes with: `exec` is marked as destructive, and the others as read-only. Without one, give pi only `ha-repl mcp`, or a Home Assistant you don't mind it changing.
 
 Try it once with something harmless, such as `1 + 1`, before relying on it. If you say no, nothing is sent to Home Assistant. It isn't a security boundary: an agent that also has a shell, and can read the token, can run `ha-repl exec` there.
 
