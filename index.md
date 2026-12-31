@@ -50,6 +50,7 @@ Get started with a single line at [Quick Start](https://homeassistant-repl.rhizo
 - Extensible
 - Save time with commonly used routines by adding your own [plugins](https://homeassistant-repl.rhizomatics.org.uk/configuration/plugins/)
 - Package up a plugin with your component to help other developers
+- Add [skills of your own](https://homeassistant-repl.rhizomatics.org.uk/usage/agents/#adding-your-own-skills) for coding agents
 
 API Mode with standard Home Assistant REST and WebSocket APIs, find out more at [`api` mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/api_mode/).
 

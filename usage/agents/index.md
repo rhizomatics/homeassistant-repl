@@ -26,6 +26,8 @@ For pi, OpenCode and other agents, see [Agent Skill](https://homeassistant-repl.
 
 The skill tells the agent to prefer reading to writing, to fetch only what a task needs, and never to show tokens. It's guidance, not a wall: what actually limits an agent is which instance it can reach, with which token, and for how long.
 
+To teach it about your own component or your own way of working, [add skills of your own](#adding-your-own-skills) beside this one.
+
 ## Looking Without Running Code
 
 To an agent's permission system, every `ha-repl exec` looks the same, whether it reads a state or opens a door. These only look, so you can allow them and still be asked about `exec`:
@@ -163,6 +165,8 @@ A repository can carry everything the agent needs, so anyone who clones it, and 
   instance only when the user asks, and read-only unless told otherwise.
   ```
 
+- **[Skills of its own](#adding-your-own-skills)**, for jobs that take more explaining than a paragraph.
+
 `ha-repl` ignores a repository's `.ha-repl` directory until you approve it with `ha-repl trust`, since its plugins run code and its config chooses the server - see [Trusting a Repo Directory](https://homeassistant-repl.rhizomatics.org.uk/configuration/client_configuration/#trusting-a-repo-directory). The skill tells the agent not to run `ha-repl trust` itself.
 
 ### Supernotify as an Example
@@ -171,10 +175,98 @@ A repository can carry everything the agent needs, so anyone who clones it, and 
 
 - [`.ha-repl/plugins/10-supernotify-internals.py`](https://github.com/rhizomatics/supernotify/blob/main/.ha-repl/plugins/10-supernotify-internals.py) puts the engine, deliveries, scenarios, people and the archive at the prompt, with a guard so the parts that need `hass` are only run in live and exec modes.
 - Its preview environment starts Home Assistant with Supernotify and `ha_repl_server` installed, and seeded with configuration to try things against.
-- Its [`CLAUDE.md`](https://github.com/rhizomatics/supernotify/blob/main/.claude/CLAUDE.md) points the agent at the `ha-repl` skill, the preview environment and the plugin's variables, and keeps it off any other instance unless asked.
-- Its own skill, [`supernotify-dev`](https://github.com/rhizomatics/supernotify/tree/main/.agents/skills/supernotify-dev), gives the agent the project's concepts, principles and roadmap, so what it finds with `ha-repl` has some context.
+- Its [`AGENTS.md`](https://github.com/rhizomatics/supernotify/blob/main/AGENTS.md) points the agent at the preview environment and the plugin's variables.
 
 So an agent asked why a notification went to the wrong place can look at `engine.last_notification` and each delivery's `last_skip_reason` on the preview instance, rather than reading the delivery code and guessing.
+
+## Adding Your Own Skills
+
+The `ha-repl` skill covers the command. What to use it for is yours to add, as skills of your own: how to diagnose your component, reproduce a reported issue, check a release on a real instance, or look for unavailable entities at home. They work alongside the `ha-repl` skill, so needn't repeat it, and there can be as many as you have jobs for.
+
+Each kind of help has its place:
+
+|                                                                                                      | What it is                                                 | Use it for                                                      |
+| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | --------------------------------------------------------------- |
+| **[`ha-repl` plugin](https://homeassistant-repl.rhizomatics.org.uk/configuration/plugins/index.md)** | Python, run by `ha-repl` when a session starts             | Names to have ready: your component's objects, helper functions |
+| **Skill**                                                                                            | Instructions, read by the agent when a task calls for them | How to do a particular job, and what the answers mean           |
+| **`AGENTS.md` or `CLAUDE.md`**                                                                       | Instructions, read by the agent every time                 | Rules that always apply, such as which instance to use          |
+
+A skill is a directory with a `SKILL.md` in it, in the [Agent Skills](https://agentskills.io) format. This one is for a component's developers:
+
+````markdown
+---
+name: mycomponent-diagnose
+description: Find out why mycomponent isn't working on a running Home Assistant. Use when
+  its entities are unavailable, its setup fails, or someone reports that it doesn't update.
+---
+
+# Diagnose mycomponent
+
+Use the `ha-repl` skill for how to run the snippets. Only read: propose any change, don't make it.
+
+1. Is it set up? Anything but `LOADED` is the place to start, and `reason` often says why:
+
+   ```bash
+   ha-repl --json exec -t 30 - <<'PY'
+   {e.title: {"state": str(e.state), "reason": e.reason} for e in hass.config_entries.async_entries("mycomponent")}
+   PY
+````
+
+2. What is unavailable? `ha-repl --json find --platform mycomponent --limit 500`
+1. If all of a device's entities are unavailable, the device is offline. If only some are, suspect our parsing.
+
+````
+
+The `description` is what the agent goes by in deciding whether to read the rest, so say when to use it, in the words someone would ask with. The third step is the sort of thing worth writing down: what you know, and the agent can't find in the source.
+
+Where to put it depends on who it's for:
+
+| For | Claude Code | OpenCode | pi |
+| --- | --- | --- | --- |
+| Everyone working on a repo | `.claude/skills/` | `.agents/skills/` or `.claude/skills/` | `.agents/skills/` |
+| You, in every project | `~/.claude/skills/` | `~/.agents/skills/` or `~/.claude/skills/` | `~/.agents/skills/` |
+
+To keep one copy for all of them, put it in `.agents/skills/`, and link to it from `.claude/skills/`:
+
+```bash
+mkdir -p .claude/skills
+ln -s ../../.agents/skills/mycomponent-diagnose .claude/skills/mycomponent-diagnose
+````
+
+- **Keep private things in your own.** A skill for your house, with its entities and routines, belongs in your home directory, not a public repo. No tokens in either.
+- **A repo's skills aren't covered by `ha-repl trust`**, which is only for `.ha-repl/`. They're instructions your agent may follow, so read the ones in a repo you've cloned.
+- **If a skill relies on names from a plugin**, say so in it, and what to do without them: they're not there until you've run `ha-repl trust`, nor with `--no-plugins`.
+
+### Sharing Skills
+
+A skill committed to a repo reaches the people who work on it. For anyone else, such as your component's users, or if you have several repos, publish it:
+
+- **For any agent**, the folder in a public repo is enough, with the [skills](https://github.com/vercel-labs/skills) installer: `npx skills add https://github.com/OWNER/REPO/tree/main/plugin/skills/NAME`
+- **For Claude Code**, as a plugin, listed in a [marketplace](https://code.claude.com/docs/en/plugins/create-marketplace), which is a repo with a `.claude-plugin/marketplace.json`
+
+[rhizomatics/agent-plugins](https://github.com/rhizomatics/agent-plugins) is a marketplace to copy from. It holds only the list. Each skill stays in its own tool's repo, so it changes along with the code it describes, as `ha-repl`'s does:
+
+```text
+plugin/
+  .claude-plugin/plugin.json     # name, description, licence
+  skills/ha-repl/SKILL.md
+```
+
+The marketplace's entry points to that folder:
+
+```json
+{
+  "name": "homeassistant-repl",
+  "source": {
+    "source": "git-subdir",
+    "url": "https://github.com/rhizomatics/homeassistant-repl.git",
+    "path": "plugin"
+  },
+  "description": "Teaches an agent to run Python against a running Home Assistant with ha-repl"
+}
+```
+
+Check both with `claude plugin validate`, on the marketplace's repo and on the `plugin` folder.
 
 ## Debugging Your Own Home Assistant
 

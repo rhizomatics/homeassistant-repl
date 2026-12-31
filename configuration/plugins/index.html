@@ -823,6 +823,17 @@
     <ul class="md-nav__list" data-md-component="toc">
       
         <li class="md-nav__item">
+  <a href="#where-plugins-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where Plugins Run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#how-a-plugin-runs" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2310,6 +2321,34 @@
 </span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>    <span class="k">return</span> <span class="p">[</span><span class="n">s</span><span class="o">.</span><span class="n">entity_id</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">hass</span><span class="o">.</span><span class="n">states</span><span class="o">.</span><span class="n">async_all</span><span class="p">()</span> <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">last_updated</span> <span class="o">&lt;</span> <span class="n">cutoff</span><span class="p">]</span>
 </span></code></pre></div>
 <p>The interactive banner lists the files that were loaded. <code>--no-plugins</code> skips them all.</p>
+<h2 id="where-plugins-run">Where Plugins Run<a class="headerlink" href="#where-plugins-run" title="Permanent link">&para;</a></h2>
+<p>Plugins are for <code>ha-repl</code> sessions, whoever starts one: you at the prompt, a script, or an agent. Commands that only look something up don't run them.</p>
+<table>
+<thead>
+<tr>
+<th>Runs plugins</th>
+<th>Doesn't</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The interactive shell, in <code>api</code> and <code>live</code> modes</td>
+<td><code>ha-repl find</code>, <code>sql</code> and <code>doctor</code></td>
+</tr>
+<tr>
+<td><code>ha-repl exec</code> and <code>ha-repl inspect</code></td>
+<td><code>ha-repl mcp</code></td>
+</tr>
+<tr>
+<td><code>exec</code> in <a href="../../usage/agents/#live-mode-server"><code>ha-repl mcp live</code></a>, before its first use</td>
+<td>The other tools in <code>ha-repl mcp live</code></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Not the same as an agent's plugins or skills</p>
+<p>Coding agents have plugins too, such as the Claude Code one that installs the <a href="../../usage/agents/#the-skill"><code>ha-repl</code> skill</a>. Those are the agent's own, and <code>ha-repl</code> doesn't load them. A plugin on this page is code, which adds names to a session. To tell an agent how to go about something, <a href="../../usage/agents/#adding-your-own-skills">write a skill</a>.</p>
+</div>
 <h2 id="how-a-plugin-runs">How a Plugin Runs<a class="headerlink" href="#how-a-plugin-runs" title="Permanent link">&para;</a></h2>
 <p>A file is run as though its contents had been typed at the prompt, one statement at a time:</p>
 <ul>
