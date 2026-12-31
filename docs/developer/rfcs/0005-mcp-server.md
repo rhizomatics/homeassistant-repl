@@ -141,7 +141,7 @@ Each phase has tests against a mocked Home Assistant, and is checked with a real
 
 ## Open Questions
 
-1. Phase 2 has still to be tried with a real agent refusing an `exec`, in each of Claude Code, OpenCode and pi. Is that part of phase 3?
+1. Refusing an `exec` has been tried in OpenCode, on 2026-12-31: the agent stopped, and the Live Server's log has no connection or run from it. It has still to be tried in Claude Code and pi. Is that part of phase 3?
 2. Claude Code asks before every use of a tool that has `anthropic/requiresUserInteraction` in its `_meta`, whatever the user's rules. Should `exec` have it? It would be safe without a rule, but could never be allowed
 3. Should `exec` be able to stop code that never waits, such as `time.sleep(60)`? It holds up all of Home Assistant, and cancelling can't reach it
 
