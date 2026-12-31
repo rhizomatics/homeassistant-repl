@@ -230,14 +230,14 @@ PY
 
 The value of the last expression is printed, as at a Python prompt. `await` works at the top level, and a call to an async function is awaited for you if you leave the `await` out.
 
-| Option                            | Effect                                                                                                                                |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `--json`                          | Print one JSON object instead of text. Goes before `exec`                                                                             |
-| `-s NAME`, `--session NAME`       | Use a named session inside Home Assistant (default `default`). Goes before `exec`                                                     |
-| `-t SECONDS`, `--timeout SECONDS` | Give up after this long                                                                                                               |
-| `--reset`                         | Clear the session inside Home Assistant before running                                                                                |
-| `-f FILE`                         | Read the snippet from a file                                                                                                          |
-| `--max-output N`                  | With `--json`, cut each of `stdout`, `value` and the error's text to `N` characters - see [Limiting the Output](#limiting-the-output) |
+| Option                            | Effect                                                                                                                                                                       |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--json`                          | Print one JSON object instead of text. Goes before `exec`                                                                                                                    |
+| `-s NAME`, `--session NAME`       | Use a named session inside Home Assistant (default `default`). Goes before `exec`                                                                                            |
+| `-t SECONDS`, `--timeout SECONDS` | Stop it after this long, even code inside Home Assistant that never waits, such as a loop that doesn't end. That needs the Live Server on 1.7.0 or later, and not on Windows |
+| `--reset`                         | Clear the session inside Home Assistant before running                                                                                                                       |
+| `-f FILE`                         | Read the snippet from a file                                                                                                                                                 |
+| `--max-output N`                  | With `--json`, cut each of `stdout`, `value` and the error's text to `N` characters - see [Limiting the Output](#limiting-the-output)                                        |
 
 The exit status is `0` on success, `1` if the snippet raised or timed out, and `2` if Home Assistant could not be reached or the arguments were wrong.
 
@@ -476,7 +476,7 @@ pi doesn't ask
 pi has no rule to set, and [doesn't ask before each tool call](https://pi.dev/docs/latest/security), so `exec` runs straight away. See [below](#being-asked-about-exec) before adding this server to it.
 
 - **Variables last from one `exec` to the next**, in a session of this server's own, so two agents don't overwrite each other's. It's reset when the agent stops the server. To use a session you've named, and keep it afterwards, put `-s NAME` before `mcp`.
-- **Cancelling a call stops its code in Home Assistant**, and so does taking longer than its `timeout`, 30 seconds unless the agent asks for more, up to 10 minutes. Code that never waits for anything, such as `time.sleep(60)`, can't be stopped early.
+- **Cancelling a call stops its code in Home Assistant**, and so does taking longer than its `timeout`, 30 seconds unless the agent asks for more, up to 10 minutes. Code there that never waits for anything, such as a loop that doesn't end, holds up all of Home Assistant, and is out of reach of cancelling, but is stopped by its `timeout`.
 - **Its answers are cut** to 20,000 characters for each of `stdout`, `value` and the error's text, unless the agent asks for more.
 - **Your [plugins](https://homeassistant-repl.rhizomatics.org.uk/configuration/plugins/index.md) run before the first `exec`**, unless you put `--no-plugins` before `mcp`. The other tools never run them.
 
@@ -1220,7 +1220,7 @@ Ctrl-C while something runs stops it, and leaves the shell and everything in it 
 
 - Code running inside Home Assistant is stopped there, and its traceback shows the line it had got to. A second Ctrl-C stops waiting for it, for a server older than 0.14.0
 - Local code is stopped straight away if it's waiting on something. Code stuck in a blocking call, such as `time.sleep()`, needs a second Ctrl-C
-- Code inside Home Assistant blocking its event loop can't be stopped by anything, Ctrl-C included - `await` asynchronous calls, and run blocking ones with `await hass.async_add_executor_job(...)`
+- Code inside Home Assistant blocking its event loop can't be stopped by Ctrl-C, or anything else in this shell. [`ha-repl exec -t SECONDS`](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/index.md) does stop it, when the time is up, so is the safer way to try code that might not end. Otherwise `await` asynchronous calls, and run blocking ones with `await hass.async_add_executor_job(...)`
 
 Home Assistant itself has a [Stop button](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/#stopping-code-and-the-log) too, for when the shell that started something has gone.
 
@@ -1902,7 +1902,7 @@ Or both: `ha-repl`'s object tree, the registries, its help summaries and source 
 ## Things in Common
 
 - Both are for developers, not everyday use, and are admin only.
-- Code inside Home Assistant runs on its event loop in both. A blocking call such as `time.sleep()` freezes Home Assistant, and nothing can interrupt it. `await` asynchronous calls, and run blocking work with `await hass.async_add_executor_job(...)`.
+- Code inside Home Assistant runs on its event loop in both. A blocking call such as `time.sleep()` freezes Home Assistant, and can't be interrupted, though `ha-repl exec` with a timeout stops it when that's up. `await` asynchronous calls, and run blocking work with `await hass.async_add_executor_job(...)`.
 - Both give full access to everything Home Assistant holds, including passwords and tokens. Never run code you don't understand.
 
 ## Security Choices
@@ -3435,7 +3435,7 @@ Agents find `ha-repl` useful in diagnosing issues, even for `ha-repl` itself.
 
 What the Live Server doesn't do, by design:
 
-- **Code inside Home Assistant runs on its event loop.** Code that blocks it - `time.sleep()`, a blocking HTTP call - holds up all of Home Assistant while it runs, and can't be stopped by Ctrl-C or the Stop button. `await` asynchronous calls, and run blocking ones with `await hass.async_add_executor_job(...)`
+- **Code inside Home Assistant runs on its event loop.** Code that blocks it - `time.sleep()`, a blocking HTTP call - holds up all of Home Assistant while it runs, and can't be stopped by Ctrl-C or the Stop button. Only a [timeout](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/index.md) given beforehand, `ha-repl exec -t 30`, stops it. `await` asynchronous calls, and run blocking ones with `await hass.async_add_executor_job(...)`
 - **A session's variables inside Home Assistant last until the integration reloads or Home Assistant restarts.** Saving **Configure**, or a time limit running out, reloads it. Nothing is written to disk
 - **One statement at a time per session.** A second command waits for the first to finish; completion still answers meanwhile
 - **Only plain data crosses between the shell and Home Assistant** - strings, numbers, and lists and dicts of them. See [What Runs Where](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/#what-runs-where)

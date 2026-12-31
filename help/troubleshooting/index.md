@@ -37,7 +37,7 @@ Agents find `ha-repl` useful in diagnosing issues, even for `ha-repl` itself.
 
 What the Live Server doesn't do, by design:
 
-- **Code inside Home Assistant runs on its event loop.** Code that blocks it - `time.sleep()`, a blocking HTTP call - holds up all of Home Assistant while it runs, and can't be stopped by Ctrl-C or the Stop button. `await` asynchronous calls, and run blocking ones with `await hass.async_add_executor_job(...)`
+- **Code inside Home Assistant runs on its event loop.** Code that blocks it - `time.sleep()`, a blocking HTTP call - holds up all of Home Assistant while it runs, and can't be stopped by Ctrl-C or the Stop button. Only a [timeout](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/index.md) given beforehand, `ha-repl exec -t 30`, stops it. `await` asynchronous calls, and run blocking ones with `await hass.async_add_executor_job(...)`
 - **A session's variables inside Home Assistant last until the integration reloads or Home Assistant restarts.** Saving **Configure**, or a time limit running out, reloads it. Nothing is written to disk
 - **One statement at a time per session.** A second command waits for the first to finish; completion still answers meanwhile
 - **Only plain data crosses between the shell and Home Assistant** - strings, numbers, and lists and dicts of them. See [What Runs Where](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/#what-runs-where)

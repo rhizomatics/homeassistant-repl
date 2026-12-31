@@ -2535,7 +2535,7 @@
 </div>
 <ul>
 <li><strong>Variables last from one <code>exec</code> to the next</strong>, in a session of this server's own, so two agents don't overwrite each other's. It's reset when the agent stops the server. To use a session you've named, and keep it afterwards, put <code>-s NAME</code> before <code>mcp</code>.</li>
-<li><strong>Cancelling a call stops its code in Home Assistant</strong>, and so does taking longer than its <code>timeout</code>, 30 seconds unless the agent asks for more, up to 10 minutes. Code that never waits for anything, such as <code>time.sleep(60)</code>, can't be stopped early.</li>
+<li><strong>Cancelling a call stops its code in Home Assistant</strong>, and so does taking longer than its <code>timeout</code>, 30 seconds unless the agent asks for more, up to 10 minutes. Code there that never waits for anything, such as a loop that doesn't end, holds up all of Home Assistant, and is out of reach of cancelling, but is stopped by its <code>timeout</code>.</li>
 <li><strong>Its answers are cut</strong> to 20,000 characters for each of <code>stdout</code>, <code>value</code> and the error's text, unless the agent asks for more.</li>
 <li><strong>Your <a href="../../configuration/plugins/">plugins</a> run before the first <code>exec</code></strong>, unless you put <code>--no-plugins</code> before <code>mcp</code>. The other tools never run them.</li>
 </ul>

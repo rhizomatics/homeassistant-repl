@@ -2268,7 +2268,7 @@
 <h3 id="live-server">Live Server<a class="headerlink" href="#live-server" title="Permanent link">&para;</a></h3>
 <p>What the Live Server doesn't do, by design:</p>
 <ul>
-<li><strong>Code inside Home Assistant runs on its event loop.</strong> Code that blocks it - <code>time.sleep()</code>, a blocking HTTP call - holds up all of Home Assistant while it runs, and can't be stopped by Ctrl-C or the Stop button. <code>await</code> asynchronous calls, and run blocking ones with <code>await hass.async_add_executor_job(...)</code></li>
+<li><strong>Code inside Home Assistant runs on its event loop.</strong> Code that blocks it - <code>time.sleep()</code>, a blocking HTTP call - holds up all of Home Assistant while it runs, and can't be stopped by Ctrl-C or the Stop button. Only a <a href="../../usage/modes/exec_mode/">timeout</a> given beforehand, <code>ha-repl exec -t 30</code>, stops it. <code>await</code> asynchronous calls, and run blocking ones with <code>await hass.async_add_executor_job(...)</code></li>
 <li><strong>A session's variables inside Home Assistant last until the integration reloads or Home Assistant restarts.</strong> Saving <strong>Configure</strong>, or a time limit running out, reloads it. Nothing is written to disk</li>
 <li><strong>One statement at a time per session.</strong> A second command waits for the first to finish; completion still answers meanwhile</li>
 <li><strong>Only plain data crosses between the shell and Home Assistant</strong> - strings, numbers, and lists and dicts of them. See <a href="../../usage/modes/live_mode/#what-runs-where">What Runs Where</a></li>

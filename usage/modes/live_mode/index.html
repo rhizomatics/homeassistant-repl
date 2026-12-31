@@ -2749,7 +2749,7 @@
 <ul>
 <li>Code running inside Home Assistant is stopped there, and its traceback shows the line it had got to. A second Ctrl-C stops waiting for it, for a server older than 0.14.0</li>
 <li>Local code is stopped straight away if it's waiting on something. Code stuck in a blocking call, such as <code>time.sleep()</code>, needs a second Ctrl-C</li>
-<li>Code inside Home Assistant blocking its event loop can't be stopped by anything, Ctrl-C included - <code>await</code> asynchronous calls, and run blocking ones with <code>await hass.async_add_executor_job(...)</code></li>
+<li>Code inside Home Assistant blocking its event loop can't be stopped by Ctrl-C, or anything else in this shell. <a href="../exec_mode/"><code>ha-repl exec -t SECONDS</code></a> does stop it, when the time is up, so is the safer way to try code that might not end. Otherwise <code>await</code> asynchronous calls, and run blocking ones with <code>await hass.async_add_executor_job(...)</code></li>
 </ul>
 <p>Home Assistant itself has a <a href="../../../configuration/server_install/#stopping-code-and-the-log">Stop button</a> too, for when the shell that started something has gone.</p>
 <h2 id="lost-connections">Lost Connections<a class="headerlink" href="#lost-connections" title="Permanent link">&para;</a></h2>

@@ -71,14 +71,14 @@ PY
 
 The value of the last expression is printed, as at a Python prompt. `await` works at the top level, and a call to an async function is awaited for you if you leave the `await` out.
 
-| Option                            | Effect                                                                                                                                |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `--json`                          | Print one JSON object instead of text. Goes before `exec`                                                                             |
-| `-s NAME`, `--session NAME`       | Use a named session inside Home Assistant (default `default`). Goes before `exec`                                                     |
-| `-t SECONDS`, `--timeout SECONDS` | Give up after this long                                                                                                               |
-| `--reset`                         | Clear the session inside Home Assistant before running                                                                                |
-| `-f FILE`                         | Read the snippet from a file                                                                                                          |
-| `--max-output N`                  | With `--json`, cut each of `stdout`, `value` and the error's text to `N` characters - see [Limiting the Output](#limiting-the-output) |
+| Option                            | Effect                                                                                                                                                                       |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--json`                          | Print one JSON object instead of text. Goes before `exec`                                                                                                                    |
+| `-s NAME`, `--session NAME`       | Use a named session inside Home Assistant (default `default`). Goes before `exec`                                                                                            |
+| `-t SECONDS`, `--timeout SECONDS` | Stop it after this long, even code inside Home Assistant that never waits, such as a loop that doesn't end. That needs the Live Server on 1.7.0 or later, and not on Windows |
+| `--reset`                         | Clear the session inside Home Assistant before running                                                                                                                       |
+| `-f FILE`                         | Read the snippet from a file                                                                                                                                                 |
+| `--max-output N`                  | With `--json`, cut each of `stdout`, `value` and the error's text to `N` characters - see [Limiting the Output](#limiting-the-output)                                        |
 
 The exit status is `0` on success, `1` if the snippet raised or timed out, and `2` if Home Assistant could not be reached or the arguments were wrong.
 

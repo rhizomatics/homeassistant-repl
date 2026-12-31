@@ -2424,7 +2424,7 @@
 <h2 id="things-in-common">Things in Common<a class="headerlink" href="#things-in-common" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Both are for developers, not everyday use, and are admin only.</li>
-<li>Code inside Home Assistant runs on its event loop in both. A blocking call such as <code>time.sleep()</code> freezes Home Assistant, and nothing can interrupt it. <code>await</code> asynchronous calls, and run blocking work with <code>await hass.async_add_executor_job(...)</code>.</li>
+<li>Code inside Home Assistant runs on its event loop in both. A blocking call such as <code>time.sleep()</code> freezes Home Assistant, and can't be interrupted, though <code>ha-repl exec</code> with a timeout stops it when that's up. <code>await</code> asynchronous calls, and run blocking work with <code>await hass.async_add_executor_job(...)</code>.</li>
 <li>Both give full access to everything Home Assistant holds, including passwords and tokens. Never run code you don't understand.</li>
 </ul>
 <h2 id="security-choices">Security Choices<a class="headerlink" href="#security-choices" title="Permanent link">&para;</a></h2>

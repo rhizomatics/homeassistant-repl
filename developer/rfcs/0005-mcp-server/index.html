@@ -2610,8 +2610,6 @@
 <h2 id="open-questions">Open Questions<a class="headerlink" href="#open-questions" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Refusing an <code>exec</code> has been tried in OpenCode, on 2026-12-31: the agent stopped, and the Live Server's log has no connection or run from it. It has still to be tried in Claude Code and pi. Is that part of phase 3?</li>
-<li>Claude Code asks before every use of a tool that has <code>anthropic/requiresUserInteraction</code> in its <code>_meta</code>, whatever the user's rules. Should <code>exec</code> have it? It would be safe without a rule, but could never be allowed</li>
-<li>Should <code>exec</code> be able to stop code that never waits, such as <code>time.sleep(60)</code>? It holds up all of Home Assistant, and cancelling can't reach it</li>
 </ol>
 <h2 id="decisions">Decisions<a class="headerlink" href="#decisions" title="Permanent link">&para;</a></h2>
 <ul>
@@ -2622,6 +2620,8 @@
 <li>2026-12-31: The tool is <code>find_entities</code>, giving entities only, though the object tree holds more</li>
 <li>2026-12-31: The API server has <code>find_actions</code> too, since an agent often needs to know what an action takes</li>
 <li>2026-12-31: It's for developing integrations, and isn't to become a general MCP server for Home Assistant. Changing a device is a use for it only as part of testing code that does so</li>
+<li>2026-12-31: <code>exec</code> doesn't have <code>anthropic/requiresUserInteraction</code> in its <code>_meta</code>, which would make Claude Code ask before every use whatever the user's rules. It would be safe without a rule, but could never be allowed, even on a throwaway instance</li>
+<li>2026-12-31: <code>exec</code>'s <code>timeout</code> stops code inside Home Assistant that never waits, by a timer signal set only while that code runs. Cancelling still can't, as it's the event loop that would hear of it</li>
 </ul>
 
 
