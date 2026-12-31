@@ -4,6 +4,13 @@
     For live mode, generally the client and server component have to be on the same version. Different versions *might* work
     with each other for point releases
 
+# 1.7.0
+
+## ✨ Enhancements
+- **A timeout now stops code that never waits**, such as a loop that doesn't end, which would hold up all of Home Assistant until it was restarted. For `ha-repl exec -t SECONDS`, and `exec` in `ha-repl mcp live`, where it's 30 seconds unless changed
+  - Ctrl-C and the Stop button still can't reach such code, so the interactive shell, which has no timeout, isn't covered
+  - Needs the Live Server at this version, and not on Windows
+
 # 1.6.1
 
 ## 🐛 Bug fixes

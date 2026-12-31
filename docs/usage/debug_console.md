@@ -45,7 +45,7 @@ Or both: `ha-repl`'s object tree, the registries, its help summaries and source 
 ## Things in Common
 
 - Both are for developers, not everyday use, and are admin only.
-- Code inside Home Assistant runs on its event loop in both. A blocking call such as `time.sleep()` freezes Home Assistant, and nothing can interrupt it. `await` asynchronous calls, and run blocking work with `await hass.async_add_executor_job(...)`.
+- Code inside Home Assistant runs on its event loop in both. A blocking call such as `time.sleep()` freezes Home Assistant, and can't be interrupted, though `ha-repl exec` with a timeout stops it when that's up. `await` asynchronous calls, and run blocking work with `await hass.async_add_executor_job(...)`.
 - Both give full access to everything Home Assistant holds, including passwords and tokens. Never run code you don't understand.
 
 ## Security Choices

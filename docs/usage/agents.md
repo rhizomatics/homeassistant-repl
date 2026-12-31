@@ -114,7 +114,7 @@ pi mcp add ha-live -- uvx --from 'homeassistant-repl[mcp]' ha-repl --server dev 
     pi has no rule to set, and [doesn't ask before each tool call](https://pi.dev/docs/latest/security), so `exec` runs straight away. See [below](#being-asked-about-exec) before adding this server to it.
 
 - **Variables last from one `exec` to the next**, in a session of this server's own, so two agents don't overwrite each other's. It's reset when the agent stops the server. To use a session you've named, and keep it afterwards, put `-s NAME` before `mcp`.
-- **Cancelling a call stops its code in Home Assistant**, and so does taking longer than its `timeout`, 30 seconds unless the agent asks for more, up to 10 minutes. Code that never waits for anything, such as `time.sleep(60)`, can't be stopped early.
+- **Cancelling a call stops its code in Home Assistant**, and so does taking longer than its `timeout`, 30 seconds unless the agent asks for more, up to 10 minutes. Code there that never waits for anything, such as a loop that doesn't end, holds up all of Home Assistant, and is out of reach of cancelling, but is stopped by its `timeout`.
 - **Its answers are cut** to 20,000 characters for each of `stdout`, `value` and the error's text, unless the agent asks for more.
 - **Your [plugins](../configuration/plugins.md) run before the first `exec`**, unless you put `--no-plugins` before `mcp`. The other tools never run them.
 

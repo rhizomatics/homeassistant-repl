@@ -402,8 +402,8 @@ def build_live(home: LiveHome) -> MCPServer:
         last from one call to the next.
 
         `value` is the last expression's, and `error` what was raised, or null. It stops at the first statement
-        that fails, with those before it already run. One that never waits, such as `time.sleep()`, can't be
-        stopped before it's finished, by `timeout` or by cancelling."""
+        that fails, with those before it already run. One inside Home Assistant that never waits, such as an
+        endless loop, holds all of it up until `timeout`, so keep that short if it might not end."""
         with explained():
             return await home.runner.run(code, timeout, max_output)
 

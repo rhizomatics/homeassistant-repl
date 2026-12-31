@@ -39,6 +39,7 @@ from pygments.formatters.terminal import TerminalFormatter
 from pygments.lexers.python import PythonLexer
 
 from .hints import add_hints, notes
+from .overrun import Limited
 from .shield import Shield
 
 MAX_OUTPUT_CHARS = 1_000_000
@@ -164,7 +165,10 @@ class Session:
             result = ExecResult()
             start = time.perf_counter()
             # Its own task, so cancel() can stop it without cancelling the caller.
-            self._running = asyncio.ensure_future(_outcome(self._execute(source, auto_await=auto_await)))
+            code: Any = self._execute(source, auto_await=auto_await)
+            if timeout is not None:
+                code = Limited(code, timeout)
+            self._running = asyncio.ensure_future(_outcome(code))
             self._changed()
             try:
                 async with asyncio.timeout(timeout):

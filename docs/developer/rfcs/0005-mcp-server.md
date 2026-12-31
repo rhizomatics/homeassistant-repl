@@ -142,8 +142,6 @@ Each phase has tests against a mocked Home Assistant, and is checked with a real
 ## Open Questions
 
 1. Refusing an `exec` has been tried in OpenCode, on 2026-12-31: the agent stopped, and the Live Server's log has no connection or run from it. It has still to be tried in Claude Code and pi. Is that part of phase 3?
-2. Claude Code asks before every use of a tool that has `anthropic/requiresUserInteraction` in its `_meta`, whatever the user's rules. Should `exec` have it? It would be safe without a rule, but could never be allowed
-3. Should `exec` be able to stop code that never waits, such as `time.sleep(60)`? It holds up all of Home Assistant, and cancelling can't reach it
 
 ## Decisions
 
@@ -154,3 +152,5 @@ Each phase has tests against a mocked Home Assistant, and is checked with a real
 - 2026-12-31: The tool is `find_entities`, giving entities only, though the object tree holds more
 - 2026-12-31: The API server has `find_actions` too, since an agent often needs to know what an action takes
 - 2026-12-31: It's for developing integrations, and isn't to become a general MCP server for Home Assistant. Changing a device is a use for it only as part of testing code that does so
+- 2026-12-31: `exec` doesn't have `anthropic/requiresUserInteraction` in its `_meta`, which would make Claude Code ask before every use whatever the user's rules. It would be safe without a rule, but could never be allowed, even on a throwaway instance
+- 2026-12-31: `exec`'s `timeout` stops code inside Home Assistant that never waits, by a timer signal set only while that code runs. Cancelling still can't, as it's the event loop that would hear of it
