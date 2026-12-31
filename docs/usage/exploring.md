@@ -56,5 +56,5 @@ PY
 ## Going Further
 
 - `ha-repl scratch restart` puts everything you've changed in memory back as it was
-- For the object tree, `show()`, and `thing??` for a link to the source, use [the live shell](modes/live_mode.md).
+- For the object tree, `show()`, and `thing??` for a link to the source, use [the live shell](modes/live_mode.md)
 - To do the same with your own integration, [start one with it in](scratch.md#with-your-integration)
