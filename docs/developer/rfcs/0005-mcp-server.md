@@ -2,7 +2,7 @@
 
 | Raised | Status | Closed | Implementation |
 | --- | --- | --- | --- |
-| 2026-12-31 | Partially Implemented | | Phases 1 and 2 in 1.6.0 |
+| 2026-12-31 | Implemented | 2026-12-31 | 1.6.0, with `exec`'s timeout for code that never waits to follow in 1.7.0 |
 
 `ha-repl mcp`: the client as a local [Model Context Protocol](https://modelcontextprotocol.io) server, so an agent has separate tools for looking and for running code, and its user can give each a different permission.
 
@@ -139,10 +139,6 @@ Each phase has tests against a mocked Home Assistant, and is checked with a real
 - **A plugin for each agent.** Each has its own language and API to keep up with, to do what one MCP server does for all of them. A pi extension could add confirmation, and an [OpenChamber](https://openchamber.dev) extension an object browser, but neither is needed for this
 - **Speaking the protocol directly**, without the SDK. Fewer packages, but the protocol has had two styles of connection since its 2026-07-28 revision, and agents use both
 
-## Open Questions
-
-1. Refusing an `exec` has been tried in OpenCode, on 2026-12-31: the agent stopped, and the Live Server's log has no connection or run from it. It has still to be tried in Claude Code and pi. Is that part of phase 3?
-
 ## Decisions
 
 - 2026-12-31: One MCP server for every agent, in the Python client, rather than a plugin for each. A native pi extension waits until someone asks for one
@@ -154,3 +150,4 @@ Each phase has tests against a mocked Home Assistant, and is checked with a real
 - 2026-12-31: It's for developing integrations, and isn't to become a general MCP server for Home Assistant. Changing a device is a use for it only as part of testing code that does so
 - 2026-12-31: `exec` doesn't have `anthropic/requiresUserInteraction` in its `_meta`, which would make Claude Code ask before every use whatever the user's rules. It would be safe without a rule, but could never be allowed, even on a throwaway instance
 - 2026-12-31: `exec`'s `timeout` stops code inside Home Assistant that never waits, by a timer signal set only while that code runs. Cancelling still can't, as it's the event loop that would hear of it
+- 2026-12-31: Phase 3's page is [Agents](../../usage/agents.md#mcp-server), rather than one of its own. Refusing an `exec` was tried in OpenCode and in Claude Code, each with the documented `ask` rule: the user was asked, the agent stopped, and nothing was sent. pi has no such rule, and runs a tool without asking unless an extension does, so there was nothing to refuse there, and the page says so
