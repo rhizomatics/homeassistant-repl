@@ -10,6 +10,7 @@ Home Assistant REPL is a Python shell for developers of Home Assistant custom co
 - [Home Assistant REPL](https://homeassistant-repl.rhizomatics.org.uk/index.md): Overview of what Home Assistant REPL does, api vs live mode, and getting started
 - [Exec Mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/index.md): Running one-shot snippets with `ha-repl exec` - options, JSON output, exit codes, sessions, tips for coding agents, and installing the `ha-repl` Agent Skill in Claude Code, OpenCode, OpenChamber, pi and others
 - [Agents](https://homeassistant-repl.rhizomatics.org.uk/usage/agents/index.md): Giving a coding agent `ha-repl` - installing its skill, writing and sharing skills of your own, the look-up commands `find` and `sql`, the MCP servers `ha-repl mcp` and `ha-repl mcp live`, developing a Marketplace integration against a development instance, debugging your own Home Assistant, and keeping a production token on a lease with fnox and mise
+- [Scratch Home Assistant](https://homeassistant-repl.rhizomatics.org.uk/usage/scratch/index.md): A throwaway Home Assistant in one command, `ha-repl scratch start` - demo devices, your integration in it, exploring what Home Assistant really does, its options, and what it isn't
 
 ## Reference
 

@@ -119,7 +119,10 @@ The first of these that gives a value wins:
 1. `HASS_SERVER` in a `.env` file in the working directory
 1. `default` in the repo `config.toml`
 1. `default` in the home `config.toml`
+1. This project's [scratch Home Assistant](https://homeassistant-repl.rhizomatics.org.uk/usage/scratch/index.md), if one is running and no token is set
 1. `http://homeassistant.local:8123`
+
+The scratch Home Assistant can also be named, with `--server scratch`, without configuring it.
 
 A server chosen by name uses its own token, unless `--token` is given. `HASS_TOKEN` is used only with a URL, never with a named server, so a token from the environment can't be sent to an address from a config file.
 

@@ -537,6 +537,17 @@
     <ul class="md-nav__list" data-md-component="toc">
       
         <li class="md-nav__item">
+  <a href="#try-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Try It
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#features" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1197,6 +1208,8 @@
       
         
       
+        
+      
     
     
     
@@ -1412,6 +1425,36 @@
     
   
     RFC0005 - MCP Server for Agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="developer/rfcs/0006-scratch-home-assistant/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1c0-.21-.07-.41-.18-.57L13 8.35V4h-2v4.35L5.18 18.43c-.11.16-.18.36-.18.57m1 3a3 3 0 0 1-3-3c0-.6.18-1.16.5-1.63L9 7.81V6a1 1 0 0 1-1-1V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1v1.81l5.5 9.56c.32.47.5 1.03.5 1.63a3 3 0 0 1-3 3zm7-6 1.34-1.34L16.27 18H7.73l2.66-4.61zm-.5-4a.5.5 0 0 1 .5.5.5.5 0 0 1-.5.5.5.5 0 0 1-.5-.5.5.5 0 0 1 .5-.5"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+    RFC0006 - A Scratch Home Assistant
   
 
     
@@ -1843,6 +1886,8 @@
       
         
       
+        
+      
     
     
     
@@ -2026,6 +2071,36 @@
   
   
     <li class="md-nav__item">
+      <a href="usage/scratch/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1c0-.21-.07-.41-.18-.57L13 8.35V4h-2v4.35L5.18 18.43c-.11.16-.18.36-.18.57m1 3a3 3 0 0 1-3-3c0-.6.18-1.16.5-1.63L9 7.81V6a1 1 0 0 1-1-1V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1v1.81l5.5 9.56c.32.47.5 1.03.5 1.63a3 3 0 0 1-3 3zm7-6 1.34-1.34L16.27 18H7.73l2.66-4.61zm-.5-4a.5.5 0 0 1 .5.5.5.5 0 0 1-.5.5.5.5 0 0 1-.5-.5.5.5 0 0 1 .5-.5"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+    Scratch Home Assistant
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="usage/sql/" class="md-nav__link">
         
   
@@ -2083,7 +2158,7 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10_7" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10_8" >
         
           
           <div class="md-nav__link md-nav__container">
@@ -2107,14 +2182,14 @@
             </a>
             
               
-              <label class="md-nav__link " for="__nav_10_7" id="__nav_10_7_label" tabindex="0">
+              <label class="md-nav__link " for="__nav_10_8" id="__nav_10_8_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_10_7_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_10_7">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_10_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10_8">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2313,6 +2388,13 @@ being added or removed in the next release, and an RSS feed to keep up to date. 
 <p>If you're not already comfortable using Python tools to manipulate data on the fly, or better REPL shells in other languages, this is a great way to learn, and faster at the keyboard than clicking around Jupyter notebooks.</p>
 <p>This is primarily for developers of custom components, and their LLM agents, though may be of interest for other folk tinkering with Home Assistant. It is a potentially sharp tool, so NOT appropriate for general Home Assistant users.</p>
 <p>Get started with a single line at <a href="https://homeassistant-repl.rhizomatics.org.uk/quick_start/">Quick Start</a></p>
+<h2 id="try-it">Try It<a class="headerlink" href="#try-it" title="Permanent link">&para;</a></h2>
+<p>Start a throwaway Home Assistant on your own machine, with demo devices and your integration in it, and explore it from the inside. It needs only <a href="https://docs.astral.sh/uv/" class="external">uv</a>, and deletes itself after 4 hours:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>homeassistant-repl
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ha-repl<span class="w"> </span>scratch<span class="w"> </span>start<span class="w"> </span>--component<span class="w"> </span>custom_components/mything
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ha-repl<span class="w"> </span>live
+</span></code></pre></div>
+<p>Leave out <code>--component</code> to explore Home Assistant itself. See <a href="https://homeassistant-repl.rhizomatics.org.uk/usage/scratch/">Scratch Home Assistant</a>.</p>
 <h2 id="features">Features<a class="headerlink" href="#features" title="Permanent link">&para;</a></h2>
 <h3 id="api-mode-no-server-required">API Mode (No Server Required)<a class="headerlink" href="#api-mode-no-server-required" title="Permanent link">&para;</a></h3>
 <ul>
@@ -2404,10 +2486,10 @@ for the details, and for removing it.</p>
 <h2 id="agent-support">Agent Support<a class="headerlink" href="#agent-support" title="Permanent link">&para;</a></h2>
 <p>For coding agents, there is <a href="https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/">Exec Mode</a> and a <a href="https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/#agent-skill">marketplace skill</a>.</p>
 <p>To install the skill in Claude Code (2.1.275 or later) as a plugin:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>/plugin<span class="w"> </span>install<span class="w"> </span>homeassistant-repl<span class="w"> </span>--marketplace<span class="w"> </span>rhizomatics/agent-plugins
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>/plugin<span class="w"> </span>install<span class="w"> </span>homeassistant-repl<span class="w"> </span>--marketplace<span class="w"> </span>rhizomatics/agent-plugins
 </span></code></pre></div>
 <p>In <a href="https://pi.dev" class="external">pi</a>:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pi<span class="w"> </span>install<span class="w"> </span>git:github.com/rhizomatics/homeassistant-repl
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>pi<span class="w"> </span>install<span class="w"> </span>git:github.com/rhizomatics/homeassistant-repl
 </span></code></pre></div>
 <p>In <a href="https://openchamber.dev" class="external">OpenChamber</a>, add <code>rhizomatics/agent-plugins</code> as a source in Settings → Skills → Catalog.</p>
 <p>For other agents, <code>npx skills add https://github.com/rhizomatics/homeassistant-repl/tree/main/plugin/skills/ha-repl</code>; OpenCode's own configuration, older Claude Code versions and the details are in

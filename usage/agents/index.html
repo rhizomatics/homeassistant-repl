@@ -1008,6 +1008,8 @@
       
         
       
+        
+      
     
     
     
@@ -1223,6 +1225,36 @@
     
   
     RFC0005 - MCP Server for Agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer/rfcs/0006-scratch-home-assistant/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1c0-.21-.07-.41-.18-.57L13 8.35V4h-2v4.35L5.18 18.43c-.11.16-.18.36-.18.57m1 3a3 3 0 0 1-3-3c0-.6.18-1.16.5-1.63L9 7.81V6a1 1 0 0 1-1-1V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1v1.81l5.5 9.56c.32.47.5 1.03.5 1.63a3 3 0 0 1-3 3zm7-6 1.34-1.34L16.27 18H7.73l2.66-4.61zm-.5-4a.5.5 0 0 1 .5.5.5.5 0 0 1-.5.5.5.5 0 0 1-.5-.5.5.5 0 0 1 .5-.5"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+    RFC0006 - A Scratch Home Assistant
   
 
     
@@ -1642,6 +1674,8 @@
       
         
           
+        
+      
         
       
         
@@ -2106,6 +2140,36 @@
   
   
     <li class="md-nav__item">
+      <a href="../scratch/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1c0-.21-.07-.41-.18-.57L13 8.35V4h-2v4.35L5.18 18.43c-.11.16-.18.36-.18.57m1 3a3 3 0 0 1-3-3c0-.6.18-1.16.5-1.63L9 7.81V6a1 1 0 0 1-1-1V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1v1.81l5.5 9.56c.32.47.5 1.03.5 1.63a3 3 0 0 1-3 3zm7-6 1.34-1.34L16.27 18H7.73l2.66-4.61zm-.5-4a.5.5 0 0 1 .5.5.5.5 0 0 1-.5.5.5.5 0 0 1-.5-.5.5.5 0 0 1 .5-.5"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+    Scratch Home Assistant
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../sql/" class="md-nav__link">
         
   
@@ -2166,7 +2230,7 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10_7" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10_8" >
         
           
           <div class="md-nav__link md-nav__container">
@@ -2190,14 +2254,14 @@
             </a>
             
               
-              <label class="md-nav__link " for="__nav_10_7" id="__nav_10_7_label" tabindex="">
+              <label class="md-nav__link " for="__nav_10_8" id="__nav_10_8_label" tabindex="">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_10_7_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_10_7">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_10_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10_8">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2598,7 +2662,7 @@
 <p>Try it once with something harmless, such as <code>1 + 1</code>, before relying on it. If you say no, nothing is sent to Home Assistant. It isn't a security boundary: an agent that also has a shell, and can read the token, can run <code>ha-repl exec</code> there.</p>
 <h2 id="developing-a-marketplace-integration">Developing a Marketplace Integration<a class="headerlink" href="#developing-a-marketplace-integration" title="Permanent link">&para;</a></h2>
 <p>You're working on a custom component for the <a href="https://www.home-assistant.io/integrations/marketplace/" class="external">Home Assistant Marketplace</a>, and the agent is writing code with you. With <code>ha-repl</code> it can try an expression on a live instance before putting it in the code, see how the component actually behaved with real configuration, and reproduce an issue someone has reported.</p>
-<p>Give it a development instance, never the one running your house. A devcontainer, or a preview environment that starts Home Assistant with your component and <code>ha_repl_server</code> already installed, means the agent can call services and change things without anything real at stake.</p>
+<p>Give it a development instance, never the one running your house. The quickest is a <a href="../scratch/">scratch Home Assistant</a>: <code>ha-repl scratch start --component custom_components/mycomponent</code> starts one on your machine, with your component and demo devices in it, and the skill has an agent start its own. A devcontainer, or a preview environment that starts Home Assistant with your component and <code>ha_repl_server</code> already installed, means the agent can call services and change things without anything real at stake.</p>
 <p>A repository can carry everything the agent needs, so anyone who clones it, and their agent, gets the same set-up:</p>
 <ul>
 <li><strong><code>homeassistant-repl</code> as a development dependency</strong>, so <code>uv run ha-repl</code> works after <code>uv sync</code>.</li>

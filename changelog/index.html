@@ -1016,6 +1016,8 @@
       
         
       
+        
+      
     
     
     
@@ -1231,6 +1233,36 @@
     
   
     RFC0005 - MCP Server for Agents
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../developer/rfcs/0006-scratch-home-assistant/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1c0-.21-.07-.41-.18-.57L13 8.35V4h-2v4.35L5.18 18.43c-.11.16-.18.36-.18.57m1 3a3 3 0 0 1-3-3c0-.6.18-1.16.5-1.63L9 7.81V6a1 1 0 0 1-1-1V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1v1.81l5.5 9.56c.32.47.5 1.03.5 1.63a3 3 0 0 1-3 3zm7-6 1.34-1.34L16.27 18H7.73l2.66-4.61zm-.5-4a.5.5 0 0 1 .5.5.5.5 0 0 1-.5.5.5.5 0 0 1-.5-.5.5.5 0 0 1 .5-.5"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+    RFC0006 - A Scratch Home Assistant
   
 
     
@@ -1662,6 +1694,8 @@
       
         
       
+        
+      
     
     
     
@@ -1845,6 +1879,36 @@
   
   
     <li class="md-nav__item">
+      <a href="../usage/scratch/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1c0-.21-.07-.41-.18-.57L13 8.35V4h-2v4.35L5.18 18.43c-.11.16-.18.36-.18.57m1 3a3 3 0 0 1-3-3c0-.6.18-1.16.5-1.63L9 7.81V6a1 1 0 0 1-1-1V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1a1 1 0 0 1-1 1v1.81l5.5 9.56c.32.47.5 1.03.5 1.63a3 3 0 0 1-3 3zm7-6 1.34-1.34L16.27 18H7.73l2.66-4.61zm-.5-4a.5.5 0 0 1 .5.5.5.5 0 0 1-.5.5.5.5 0 0 1-.5-.5.5.5 0 0 1 .5-.5"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+    Scratch Home Assistant
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../usage/sql/" class="md-nav__link">
         
   
@@ -1902,7 +1966,7 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10_7" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10_8" >
         
           
           <div class="md-nav__link md-nav__container">
@@ -1926,14 +1990,14 @@
             </a>
             
               
-              <label class="md-nav__link " for="__nav_10_7" id="__nav_10_7_label" tabindex="0">
+              <label class="md-nav__link " for="__nav_10_8" id="__nav_10_8_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_10_7_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_10_7">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_10_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10_8">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2102,6 +2166,12 @@ with each other for point releases</p>
 <h1 id="170">1.7.0<a class="headerlink" href="#170" title="Permanent link">&para;</a></h1>
 <h2 id="-enhancements">✨ Enhancements<a class="headerlink" href="#-enhancements" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong><code>ha-repl scratch</code>, a throwaway Home Assistant in one command</strong>, on your own machine, with demo devices, the Live Server and a token already there. For trying <code>ha-repl</code> out, exploring what Home Assistant really does, and testing an integration</li>
+<li><code>ha-repl scratch start --component custom_components/mything</code> has your integration in it, and <code>ha-repl scratch restart</code> picks up changed code</li>
+<li>It needs <code>uv</code>, and no container. Linux, macOS and WSL</li>
+<li>It deletes itself after 4 hours, and is never used in place of a server you've configured</li>
+<li>The agent skill has an agent start one when it has no server to use</li>
+<li>See <a href="https://homeassistant-repl.rhizomatics.org.uk/usage/scratch/">Scratch Home Assistant</a></li>
 <li><strong>A timeout now stops code that never waits</strong>, such as a loop that doesn't end, which would hold up all of Home Assistant until it was restarted. For <code>ha-repl exec -t SECONDS</code>, and <code>exec</code> in <code>ha-repl mcp live</code>, where it's 30 seconds unless changed</li>
 <li>Ctrl-C and the Stop button still can't reach such code, so the interactive shell, which has no timeout, isn't covered</li>
 <li>Needs the Live Server at this version, and not on Windows</li>
