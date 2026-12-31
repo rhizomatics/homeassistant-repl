@@ -1004,6 +1004,8 @@
       
         
       
+        
+      
     
     
     
@@ -1191,6 +1193,34 @@
     
   
     RFC0004 - Domain Catalogue
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../developer/rfcs/0005-mcp-server/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    RFC0005 - MCP Server for Agents
   
 
     
@@ -1643,6 +1673,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#mcp-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MCP Server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#strict-mode" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1680,6 +1721,17 @@
     <span class="md-ellipsis">
       
         Other Ideas
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rejected-roadmap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rejected Roadmap
       
     </span>
   </a>
@@ -2274,6 +2326,8 @@
 <li>Actions that don't live in integrations, and other orphans</li>
 <li>A <code>this</code> var in the REPL that is the currently highlighted object in the Browser</li>
 </ul>
+<h2 id="mcp-server">MCP Server<a class="headerlink" href="#mcp-server" title="Permanent link">&para;</a></h2>
+<p>Proposed in <a href="../../developer/rfcs/0005-mcp-server/">RFC0005</a>: <code>ha-repl mcp</code>, one server for API mode that can only look, and one for live mode with a separate tool for running code, so each can have its own permission.</p>
 <h2 id="strict-mode">Strict Mode<a class="headerlink" href="#strict-mode" title="Permanent link">&para;</a></h2>
 <p>This switch controls trade-off between shell convenience and ability to trial working code for a component.</p>
 <ul>
@@ -2329,6 +2383,10 @@
 <li>Redirect log statements captured </li>
 <li>Encryption of the connection beyond Home Assistant's own (authN and authZ are done, see below)</li>
 <li>Session switcher</li>
+</ul>
+<h2 id="rejected-roadmap">Rejected Roadmap<a class="headerlink" href="#rejected-roadmap" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>An <a href="https://openchamber.dev" class="external">OpenChamber</a> extension</strong>, such as a panel with the Object Browser. It would be a separate JavaScript package to keep up, for a small audience. An MCP server (<a href="../../developer/rfcs/0005-mcp-server/">RFC0005</a>) would reach OpenChamber along with other agents. Demand from its users would reopen it</li>
 </ul>
 <h2 id="already-done">Already Done<a class="headerlink" href="#already-done" title="Permanent link">&para;</a></h2>
 <ul>

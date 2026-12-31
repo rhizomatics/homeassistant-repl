@@ -96,6 +96,11 @@
         <changefreq>daily</changefreq>
     </url>
     <url>
+        <loc>https://homeassistant-repl.rhizomatics.org.uk/developer/rfcs/0005-mcp-server/</loc>
+        <lastmod>2026-12-31</lastmod>
+        <changefreq>daily</changefreq>
+    </url>
+    <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/domains/</loc>
         <lastmod>2026-12-31</lastmod>
         <changefreq>daily</changefreq>
