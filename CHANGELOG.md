@@ -22,6 +22,10 @@
   - The agent skill says to look here before listening for an event
 - **24 more events in the Event Catalogue**, among them `hue_event`, `deconz_event`, `nest_event`, `zha_event` and three of Z-Wave JS's. It had missed those fired with a constant that isn't named `EVENT_*`
 
+## 🐛 Bug fixes
+- **A generator expression with a call in it works**, such as `sorted(str(k) for k in hass.data)`. It failed with "'async_generator' object is not iterable", as calls in it were awaited for you
+  - Calls to async functions in one are no longer awaited, as Python can't do that and keep it an ordinary generator. Use a list, `[f(x) for x in y]`, where they still are
+
 # 1.6.1
 
 ## 🐛 Bug fixes

@@ -75,6 +75,22 @@ async def test_unawaited_coroutine_in_comprehension_is_awaited(manager):
     assert (await run(manager, code)).value == "[0, 2, 4]"
 
 
+async def test_auto_await_leaves_generator_expressions_to_run_as_they_are(manager):
+    # With an `await` in it, one becomes an async generator, which sorted(),
+    # any(), dict() and the rest can't go through. It has to stay lazy too,
+    # or the last of these would never end.
+    code = (
+        "import itertools\n"
+        "async def names():\n"
+        "    return ['b', 'A']\n"
+        "[sorted(str(n) for n in names()), any(n.isupper() for n in names()),\n"
+        " sum(len([str(m) for m in n]) for n in names()), next(n for n in itertools.count() if str(n) == '3')]"
+    )
+    result = await run(manager, code)
+    assert result.error is None
+    assert result.value == "[['A', 'b'], True, 2, 3]"
+
+
 async def test_auto_await_false_restores_strict_mode(manager):
     # Opt-out (ha-repl --no-auto-await): forgetting await behaves exactly as
     # it would in component code.

@@ -174,6 +174,14 @@ class _AutoAwait(ast.NodeTransformer):
     def visit_Lambda(self, node: ast.Lambda) -> ast.Lambda:
         return node
 
+    def visit_GeneratorExp(self, node: ast.GeneratorExp) -> ast.GeneratorExp:
+        # An `await` in one makes it an async generator, which nothing that
+        # takes an iterable can use. Only what the first `for` goes through
+        # is evaluated here and now, outside of it.
+        first = node.generators[0]
+        first.iter = self.visit(first.iter)
+        return node
+
     def visit_ClassDef(self, node: ast.ClassDef) -> ast.ClassDef:
         # A class body runs synchronously, so nothing evaluated in it can be
         # awaited: not its own statements, nor its decorators and bases, nor
