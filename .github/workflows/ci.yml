@@ -141,6 +141,27 @@ jobs:
     - name: Build a binary wheel and a source tarball
       run: uv build
 
+  # Builds the site without publishing it, so a mistake in properdocs.yml or a page is found on the pull request,
+  # not by docs.yml after it's merged. External links are only checked there: a site being down shouldn't fail this
+  docs:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # all of it, for each page's date of last change (git-revision-date-localized)
+          fetch-depth: 0
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: 3.14
+      - name: Install dependencies
+        run: uv sync --locked --all-extras --dev --group docs
+      - name: Build the docs
+        run: uv run properdocs build
+
   # The build job tests the locked Home Assistant, the newest; this tests the oldest supported (hacs.json,
   # 2026.8 by policy exception)
   test-ha:
@@ -195,7 +216,7 @@ jobs:
   # editing the required status checks.
   ci-ok:
     if: always()
-    needs: [hacs, hassfest, lint, typecheck, build, test-ha]
+    needs: [hacs, hassfest, lint, typecheck, build, docs, test-ha]
     runs-on: ubuntu-latest
     permissions: {}
     steps:
