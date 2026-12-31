@@ -13,7 +13,9 @@ An inventory of known Home Assistant [Events](https://www.home-assistant.io/docs
 
 Home Assistant has *no registry of the events it fires*: an event type is any string given to `hass.bus.async_fire`. 
 
-This catalogue is built by regularly scanning Home Assistant core's source, without running any of it to capture live behaviour. It starts from the `EVENT_*` constants that most integrations declare, then adds the event types fired as plain strings. Each of these constants is described based on how the code uses it, not on its name, since the `EVENT_` prefix is also used for event data keys, event entity types and settings. 
+This catalogue is built by regularly scanning Home Assistant core's source, without running any of it to capture live behaviour. It starts from the `EVENT_*` constants that most integrations declare, then adds the event types fired as plain strings, or with a constant of another name. Each of these constants is described based on how the code uses it, not on its name, since the `EVENT_` prefix is also used for event data keys, event entity types and settings. 
+
+To look events up from a shell, or have a coding agent do it, use [`ha-repl find --type event`](../usage/agents.md#finding-events).
 
 Corrections and events the scan can't find are registered here in [`overrides.toml`](https://github.com/rhizomatics/homeassistant-repl/blob/main/dev/events/overrides.toml).
 

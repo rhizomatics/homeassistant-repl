@@ -122,12 +122,24 @@ ha-repl --json sql 'select state from state_history' --max-rows 10
 ```
 
 `find` takes an entity id, path or regular expression, `--domain`, `--platform`, `--area` and `--label`,
-each more than once if need be, and `--type entity` or `--type action`. `--attributes`
+each more than once if need be, and `--type entity`, `--type action` or `--type event`. `--attributes`
 adds each entity's state attributes, which say what it supports. Read `notes` if nothing is found: it says
 if the domain, platform or path may be mistyped. It works without the server
-component. If you have MCP tools from `ha-repl`, use those for the same: `find_entities` and `find_actions`, and from
+component. If you have MCP tools from `ha-repl`, use those for the same: `find_entities`, `find_actions` and `find_events`, and from
 `ha-repl mcp live` also `inspect`, `sql` and `exec`. That `exec` takes and gives what's described here, but
 keeps local variables from one call to the next as well.
+
+Look an event up before writing a listener or an `event` trigger for it (client 1.7.0 or later). Home
+Assistant accepts any name, so one for a misspelt event never runs, with no error:
+
+```bash
+ha-repl --json find --type event 'timer.*'
+ha-repl --json find --type event --platform hue
+```
+
+Import `constant` rather than writing the name out, if it isn't null and is Home Assistant's own. An event with
+`catalogued` false is listened for but isn't one of Home Assistant's: right for a custom integration's, and
+otherwise probably a mistake. The data an event carries isn't given: see its `source`.
 
 If the user refuses an `exec`, as a tool or a command, don't look for another way to run it.
 

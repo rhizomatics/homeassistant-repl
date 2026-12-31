@@ -89,7 +89,7 @@ jobs:
         TAG: ${{ steps.release.outputs.tag }}
         SUMMARY: ${{ steps.scan.outputs.summary }}
       run: |
-        if git diff --quiet -- dev/events/events.json dev/domains/domains.json; then
+        if git diff --quiet -- dev/events/events.json dev/domains/domains.json src/homeassistant_repl/event_catalogue.json; then
           echo "No change to either catalogue"
           exit 0
         fi
@@ -97,7 +97,7 @@ jobs:
         git config user.name "github-actions[bot]"
         git config user.email "github-actions[bot]@users.noreply.github.com"
         git switch -c "$branch"
-        git add dev/events/events.json dev/domains/domains.json
+        git add dev/events/events.json dev/domains/domains.json src/homeassistant_repl/event_catalogue.json
         git commit -m "Event and domain catalogues: Home Assistant $TAG"
         # The token as actions/checkout would give it, but in this step's environment only, not .git/config
         export GIT_CONFIG_COUNT=1

@@ -41,7 +41,7 @@ from homeassistant_repl.mcp_live import LiveHome, build_live, find_code
 from tests.ha_testing import MockEntity, setup_test_component_platform
 from tests.test_api_objtree import FakeClient
 
-LOOK_UPS = ["doctor", "find_entities", "find_actions", "inspect", "sql"]
+LOOK_UPS = ["doctor", "find_entities", "find_actions", "find_events", "inspect", "sql"]
 
 
 class Hass:
