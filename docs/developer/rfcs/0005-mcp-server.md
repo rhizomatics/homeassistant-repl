@@ -118,7 +118,8 @@ It stays, and stays the way in for an agent with a shell. It gains a short secti
 
 Also out of scope:
 
-- An MCP server inside Home Assistant. It has one of its own, for controlling a home by voice or chat, and this is for developing and debugging
+- Being a general MCP server for Home Assistant, for asking about or controlling a home. There are others for that, and this is for developing and debugging
+- An MCP server inside Home Assistant. It has one of its own
 - Serving over HTTP, which would need its own authentication
 - A tool for calling actions. In live mode `exec` does it, and the API server is one that can't change anything
 
@@ -152,3 +153,4 @@ Each phase has tests against a mocked Home Assistant, and is checked with a real
 - 2026-12-31: `ha-repl find` and `ha-repl sql` are added as commands too
 - 2026-12-31: The tool is `find_entities`, giving entities only, though the object tree holds more
 - 2026-12-31: The API server has `find_actions` too, since an agent often needs to know what an action takes
+- 2026-12-31: It's for developing integrations, and isn't to become a general MCP server for Home Assistant. Changing a device is a use for it only as part of testing code that does so

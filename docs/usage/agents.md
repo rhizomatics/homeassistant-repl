@@ -62,7 +62,12 @@ A failed query exits with status `1`, and with `--json` gives an `error` as `exe
 
 ## MCP Server
 
-`ha-repl mcp` gives an agent the same look-ups as tools of their own, over the [Model Context Protocol](https://modelcontextprotocol.io), so it doesn't need a shell. It works in [API mode](modes/api_mode.md), with nothing to install in Home Assistant, and none of its tools can change anything:
+`ha-repl mcp` gives an agent the same look-ups as tools of their own, over the [Model Context Protocol](https://modelcontextprotocol.io), so it doesn't need a shell.
+
+!!! note "For development, not for running your home"
+    These tools are for working on integrations and finding out why something went wrong. To ask an agent about your home, or have it turn things on and off, use an MCP server made for that, such as [Home Assistant's own](https://www.home-assistant.io/integrations/mcp_server/).
+
+It works in [API mode](modes/api_mode.md), with nothing to install in Home Assistant, and none of its tools can change anything:
 
 | Tool | What it does |
 | --- | --- |
@@ -168,6 +173,38 @@ A repository can carry everything the agent needs, so anyone who clones it, and 
 - **[Skills of its own](#adding-your-own-skills)**, for jobs that take more explaining than a paragraph.
 
 `ha-repl` ignores a repository's `.ha-repl` directory until you approve it with `ha-repl trust`, since its plugins run code and its config chooses the server - see [Trusting a Repo Directory](../configuration/client_configuration.md#trusting-a-repo-directory). The skill tells the agent not to run `ha-repl trust` itself.
+
+### Checking What Your Integration Does
+
+Say yours has an action, `mycomponent.evening`, that sets some lights. Whether it works is more than whether a light came on: it's what your code asked for, and what the light made of it. An agent can run the action on the development instance, and see both:
+
+```python
+async def try_it(hass):
+    from homeassistant.core import callback
+
+    calls = []
+
+    @callback
+    def note(event):
+        calls.append(event.data)
+
+    stop = hass.bus.async_listen("call_service", note)
+    try:
+        await hass.services.async_call("mycomponent", "evening", {}, blocking=True)
+    finally:
+        stop()
+    light = hass.states.get("light.office")
+    return {
+        "calls": [(c["domain"], c["service"], c["service_data"]) for c in calls],
+        "state": light.state,
+        "brightness": light.attributes.get("brightness"),
+        "supports": [str(mode) for mode in light.attributes.get("supported_color_modes", [])],
+    }
+
+await try_it(hass)
+```
+
+`calls` has every action run in the meantime, starting with your own, so a light that ignored a colour can be told from code that never sent one. Once it's right, have the agent turn what it found into a test in your integration's own suite.
 
 ### Supernotify as an Example
 
