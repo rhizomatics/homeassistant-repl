@@ -2542,6 +2542,7 @@
 </span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>  "permissions": [{ "action": "ha-live_exec", "resource": "*", "effect": "ask" }]
 </span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>}
 </span></code></pre></div>
+<p>At its prompt, choose <strong>Allow once</strong>. <strong>Allow always</strong> is saved for the project, and <code>exec</code> then runs there without asking, whatever this rule says, until you remove the saved approval.</p>
 <p>In Claude Code, whether you're asked depends on the <a href="https://code.claude.com/docs/en/permission-modes" class="external">permission mode</a>, and an <code>ask</code> rule asks in all of those that can. In <code>settings.json</code>:</p>
 <div class="language-json highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span>
 </span><span id="__span-5-2"><a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">"permissions"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"ask"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"mcp__ha-live__exec"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>

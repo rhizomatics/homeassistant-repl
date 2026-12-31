@@ -2609,7 +2609,7 @@
 </ul>
 <h2 id="open-questions">Open Questions<a class="headerlink" href="#open-questions" title="Permanent link">&para;</a></h2>
 <ol>
-<li>Phase 2 has still to be tried with a real agent refusing an <code>exec</code>, in each of Claude Code, OpenCode and pi. Is that part of phase 3?</li>
+<li>Refusing an <code>exec</code> has been tried in OpenCode, on 2026-12-31: the agent stopped, and the Live Server's log has no connection or run from it. It has still to be tried in Claude Code and pi. Is that part of phase 3?</li>
 <li>Claude Code asks before every use of a tool that has <code>anthropic/requiresUserInteraction</code> in its <code>_meta</code>, whatever the user's rules. Should <code>exec</code> have it? It would be safe without a rule, but could never be allowed</li>
 <li>Should <code>exec</code> be able to stop code that never waits, such as <code>time.sleep(60)</code>? It holds up all of Home Assistant, and cancelling can't reach it</li>
 </ol>

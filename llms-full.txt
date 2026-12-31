@@ -488,6 +488,8 @@ OpenCode [allows any tool that no rule mentions](https://opencode.ai/docs/permis
 }
 ```
 
+At its prompt, choose **Allow once**. **Allow always** is saved for the project, and `exec` then runs there without asking, whatever this rule says, until you remove the saved approval.
+
 In Claude Code, whether you're asked depends on the [permission mode](https://code.claude.com/docs/en/permission-modes), and an `ask` rule asks in all of those that can. In `settings.json`:
 
 ```json
