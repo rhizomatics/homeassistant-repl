@@ -26,7 +26,7 @@ claude plugin marketplace add rhizomatics/agent-plugins
 claude plugin install homeassistant-repl@rhizomatics
 ```
 
-For pi, OpenCode and other agents, see [Agent Skill](modes/exec_mode.md#agent-skill). The whole of this site is also available to agents as Markdown, from [`llms.txt`](https://homeassistant-repl.rhizomatics.org.uk/llms.txt).
+For pi, OpenCode, OpenChamber and other agents, see [Agent Skill](modes/exec_mode.md#agent-skill). The whole of this site is also available to agents as Markdown, from [`llms.txt`](https://homeassistant-repl.rhizomatics.org.uk/llms.txt).
 
 The skill tells the agent to prefer reading to writing, to fetch only what a task needs, and never to show tokens. It's guidance, not a wall: what actually limits an agent is which instance it can reach, with which token, and for how long.
 
@@ -288,7 +288,7 @@ A skill committed to a repo reaches the people who work on it. For anyone else, 
 - **For any agent**, the folder in a public repo is enough, with the [skills](https://github.com/vercel-labs/skills) installer: `npx skills add https://github.com/OWNER/REPO/tree/main/plugin/skills/NAME`
 - **For Claude Code**, as a plugin, listed in a [marketplace](https://code.claude.com/docs/en/plugins/create-marketplace), which is a repo with a `.claude-plugin/marketplace.json`
 
-[rhizomatics/agent-plugins](https://github.com/rhizomatics/agent-plugins) is a marketplace to copy from. It holds only the list. Each skill stays in its own tool's repo, so it changes along with the code it describes, as `ha-repl`'s does:
+[rhizomatics/agent-plugins](https://github.com/rhizomatics/agent-plugins) is a marketplace to copy from. Its `marketplace.json` holds only the list. Each skill stays in its own tool's repo, so it changes along with the code it describes, as `ha-repl`'s does:
 
 ```
 plugin/
@@ -309,6 +309,8 @@ The marketplace's entry points to that folder:
   "description": "Teaches an agent to run Python against a running Home Assistant with ha-repl"
 }
 ```
+
+OpenChamber's catalog and OpenCode need the files themselves, not a pointer, so the marketplace also has a [workflow](https://github.com/rhizomatics/agent-plugins/blob/main/.github/workflows/sync-skills.yml) that copies each skill into its `skills/` folder every day, with the [`index.json`](https://opencode.ai/docs/skills#catalogs) that OpenCode reads.
 
 Check both with `claude plugin validate`, on the marketplace's repo and on the `plugin` folder.
 
