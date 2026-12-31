@@ -46,7 +46,8 @@ DEFAULT_ACTIONS = 20
 
 PRIVACY = """\
 What these tools return goes to the model provider. Ask the user before looking up `person` or \
-`device_tracker` entities, or anything else that says where people are, and fetch only what the task needs."""
+`device_tracker` entities, or anything else that says where people are, as attributes can, and fetch only what \
+the task needs."""
 
 INSTRUCTIONS = f"""\
 Looks things up in a running Home Assistant, through its API. Nothing here can change it.
@@ -218,6 +219,13 @@ def add_find_tools(server: MCPServer, home: Findable) -> None:
         ] = None,
         area: Annotated[list[str] | None, Field(description="Areas, by name or id")] = None,
         label: Annotated[list[str] | None, Field(description="Labels, by name or id")] = None,
+        attributes: Annotated[
+            bool,
+            Field(
+                description="Also give each entity's state attributes, less any credentials: what it supports, such "
+                "as a light's `supported_color_modes`, and details such as its brightness"
+            ),
+        ] = False,
         limit: Annotated[int, Field(ge=1, le=MAX_LIMIT, description="The most to return")] = DEFAULT_LIMIT,
     ) -> dict[str, Any]:
         with explained():
@@ -225,6 +233,7 @@ def add_find_tools(server: MCPServer, home: Findable) -> None:
                 path,
                 object_type="entity",
                 limit=limit,
+                attributes=attributes,
                 domain=domain,
                 platform=integration,
                 area=area,
@@ -248,7 +257,8 @@ def add_find_tools(server: MCPServer, home: Findable) -> None:
     ) -> dict[str, Any]:
         """Find Home Assistant's actions (services), and what each one takes. This describes them, and can't run one.
 
-        `fields` has each field's description, whether it's required, and the selector for its values.
+        `fields` has each field's description, whether it's required, and the selector for its values. For what
+        one entity supports, use `find_entities` with `attributes`.
         `target` is what it can act on: null if it takes no target, and empty if it takes any.
         `supports_response` is whether it gives data back: `none`, `optional` or `only`.
         `total` is how many there are, and `truncated` whether that's more than were returned."""

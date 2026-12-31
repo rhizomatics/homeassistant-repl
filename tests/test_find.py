@@ -15,7 +15,7 @@ from nanoarrow.ipc import StreamWriter
 from homeassistant_repl.api_objtree import ApiObjTree, Cache
 from homeassistant_repl.cli import _find, _parser, _sql
 from homeassistant_repl.client import HaReplError
-from homeassistant_repl.find import as_text, find
+from homeassistant_repl.find import as_text, find, without_secrets
 from tests.test_api_objtree import AREA_REGISTRY, DEVICE_REGISTRY, ENTITY_REGISTRY, LABEL_REGISTRY, STATES, FakeClient
 
 RESPONSES = {
@@ -54,6 +54,37 @@ async def test_an_entity_is_described():
         "total": 1,
         "truncated": False,
     }
+
+
+async def test_attributes_come_when_asked_for():
+    tree = await _tree()
+    (lights,) = find(tree, "light.kitchen_lights", attributes=True)["found"]
+    assert lights["attributes"] == {"brightness": 200}  # its name being there already
+    assert "attributes" not in find(tree, "light.kitchen_lights")["found"][0]
+    assert "attributes" not in find(tree, "hue.activate_scene", attributes=True)["found"][0]
+
+
+@pytest.mark.parametrize(
+    "secret",
+    [
+        {"access_token": "abc"},
+        {"entity_picture": "/api/camera_proxy/camera.door?token=abc"},
+        {"entity_picture_local": "/api/media_player_proxy/media_player.tv?token=abc&cache=1"},
+        {"video_url": "https://example.com/recording.mp4"},
+        {"vpn_url": "https://example.com/abc"},
+        {"code": "1234"},
+        {"wifi_password": "abc"},
+        {"stream": "rtsp://user:abc@camera.example/1"},
+        {"still": "/api/image?authSig=abc"},
+        {"links": ["https://example.com/?access_token=abc"]},
+    ],
+)
+def test_credentials_are_left_out_of_attributes(secret: dict[str, Any]):
+    kept = {"brand": "Acme", "code_format": "number", "tokens": 3, "link": "https://example.com/?page=2"}
+    cleaned = without_secrets({**kept, **secret, "nested": {**secret, "a": 1}})
+    assert "abc" not in str(cleaned) and "1234" not in str(cleaned)
+    assert {**cleaned, "links": None, "nested": None} == {**kept, "links": None, "nested": None}
+    assert cleaned["nested"]["a"] == 1
 
 
 async def test_actions_are_found_unless_only_entities_are_wanted():
@@ -98,6 +129,15 @@ async def test_find_prints_a_line_each(capsys):
         "hue.activate_scene  (action)  Activate scene",
         "light.kitchen_lights  on  Kitchen Lights",
         "light.lounge_lamp  off",
+    ]
+
+
+async def test_find_prints_attributes_under_their_entity(capsys):
+    args = _args("find", "light.kitchen_lights", "--attributes")
+    assert await _find(_client(), args) == 0  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+    assert capsys.readouterr().out.splitlines() == [
+        "light.kitchen_lights  on  Kitchen Lights",
+        "    brightness: 200",
     ]
 
 

@@ -36,6 +36,7 @@ from pydantic import Field
 from .cli import inspected, limit_output, look_up
 from .client import Client, HaReplError
 from .config import Config
+from .find import without_secrets
 from .hints import notes
 from .mcp_server import IDLE, LOOKS, MAX_LIMIT, PRIVACY, Link, add_find_tools, explained, new_server
 from .plugins import bind_context, run_plugins
@@ -71,7 +72,7 @@ RUNS = ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_h
 # shielded. By way of `obj.hass`, as `hass` may not be exposed. The states are
 # as Home Assistant's API gives them, so that both servers' answers match.
 _FIND = """\
-async def look(path, limit, **filters):
+async def look(path, limit, attributes=False, **filters):
     from homeassistant.helpers import area_registry, device_registry, entity_registry
     from homeassistant.helpers.json import json_dumps
 
@@ -101,15 +102,18 @@ async def look(path, limit, **filters):
             area_id = device.area_id if device else None
         area = area_registry.async_get(hass).async_get_area(area_id) if area_id else None
         state = hass.states.get(entity_id)
-        attributes = state.attributes if state else {}
-        found.append({
+        given = dict(state.attributes) if state else {}
+        entity = {
             "entity_id": entity_id,
             "path": where,
-            "name": attributes.get("friendly_name"),
+            "name": given.pop("friendly_name", None),
             "state": state.state if state else None,
-            "unit": attributes.get("unit_of_measurement"),
+            "unit": given.get("unit_of_measurement"),
             "area": area.name if area else area_id,
-        })
+        }
+        if attributes:
+            entity["attributes"] = given
+        found.append(entity)
     return json_dumps({"found": found, "total": len(paths), "truncated": len(paths) > limit})
 """
 
@@ -156,7 +160,11 @@ class LiveHome(Link):
             raise HaReplError(_worded(error))
         if (text := result["value_tree"]) is None:
             raise HaReplError("too much to send: ask for fewer, with a lower limit or more filters")
-        return json.loads(text)
+        answer = json.loads(text)
+        for thing in answer["found"]:
+            if "attributes" in thing:
+                thing["attributes"] = without_secrets(thing["attributes"])
+        return answer
 
     async def inspect(self, expression: str) -> dict[str, Any]:
         """As `ha-repl --json inspect`, but with no plugins run."""

@@ -117,6 +117,13 @@ async def test_entities_are_found(ha: HomeAssistant):
         assert (await _find(client, limit=1))["truncated"] is True
 
 
+async def test_attributes_are_given_when_asked_for(ha: HomeAssistant):
+    async with McpClient(build(_home())) as client:
+        (lights,) = (await _find(client, path="light.kitchen_lights", attributes=True))["found"]
+        assert lights["attributes"] == {"brightness": 200}
+        assert "attributes" not in (await _find(client, path="light.kitchen_lights"))["found"][0]
+
+
 async def test_an_action_comes_with_what_it_takes(ha: HomeAssistant):
     async with McpClient(build(_home())) as client:
         found = await _find_actions(client, path="hue.activate_scene")

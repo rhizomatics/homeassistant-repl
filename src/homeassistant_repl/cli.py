@@ -162,6 +162,11 @@ def _parser() -> argparse.ArgumentParser:
     ):
         find_.add_argument(f"--{name}", action="append", help=f"{what}; can be given more than once")
     find_.add_argument("--type", choices=("entity", "action"), help="only entities, or only actions")
+    find_.add_argument(
+        "--attributes",
+        action="store_true",
+        help="also each entity's state attributes, such as what it supports and its brightness, less any credentials",
+    )
     find_.add_argument("--limit", type=_positive, default=DEFAULT_LIMIT, help="the most to show (default: %(default)s)")
 
     sql_ = sub.add_parser("sql", help="run one SELECT on the recorder's database; needs the ha_repl_server component")
@@ -499,6 +504,7 @@ async def _find(client: Client, args: argparse.Namespace) -> int:
         label=args.label,
         object_type=args.type,
         limit=args.limit,
+        attributes=args.attributes,
     )
     _emit(args, result, as_text(result))
     return 0

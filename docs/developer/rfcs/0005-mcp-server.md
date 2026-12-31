@@ -39,7 +39,7 @@ Choosing live mode is the decision to let an agent run Python inside Home Assist
 | Tool | What it does | Built on | API | Live | Read-only |
 | --- | --- | --- | --- | --- | --- |
 | `doctor` | Whether what that mode needs is in order | `ha-repl doctor` | Yes | Yes | Yes |
-| `find_entities` | Entities by path, name, domain, integration, area or label, with their states | `obj.find()` | Yes | Yes | Yes |
+| `find_entities` | Entities by path, name, domain, integration, area or label, with their states, and their attributes if asked for | `obj.find()` | Yes | Yes | Yes |
 | `find_actions` | Actions by name, path or integration, with the fields each takes | `obj.find()` | Yes | Yes | Yes |
 | `inspect` | What an expression names: type, signature, docstring and source | `ha-repl inspect` | | Yes | Yes |
 | `sql` | One `SELECT` on the recorder | `sql()` | | Yes | Yes |

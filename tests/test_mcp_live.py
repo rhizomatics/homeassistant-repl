@@ -13,12 +13,14 @@ import json
 import subprocess
 import sys
 import textwrap
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 import nanoarrow as na
 import nanoarrow.ipc
 import pytest
+from homeassistant.components.light import ColorMode, LightEntityFeature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import entity_registry as er
@@ -30,11 +32,14 @@ from custom_components.ha_repl_server.objtree import ObjTree
 from custom_components.ha_repl_server.session import SessionManager
 from custom_components.ha_repl_server.shield import Shield, ShieldedHass
 from homeassistant_repl import doctor, mcp_live, mcp_server
+from homeassistant_repl.api_objtree import ApiObjTree, Cache
 from homeassistant_repl.cli import main
 from homeassistant_repl.client import HaReplError
 from homeassistant_repl.config import Config, Server
+from homeassistant_repl.find import find
 from homeassistant_repl.mcp_live import LiveHome, build_live, find_code
 from tests.ha_testing import MockEntity, setup_test_component_platform
+from tests.test_api_objtree import FakeClient
 
 LOOK_UPS = ["doctor", "find_entities", "find_actions", "inspect", "sql"]
 
@@ -417,6 +422,45 @@ async def test_a_change_is_seen_at_once(ha: HomeAssistantFake, real: HomeAssista
         for state in ("on", "off"):
             real.states.async_set("switch.lamp", state)
             assert (await _call(client, "find_entities", path="switch.lamp"))["found"][0]["state"] == state
+
+
+async def test_attributes_are_those_api_mode_gives(ha: HomeAssistantFake, real: HomeAssistant):
+    # From the state, as a live entity's own are split between several
+    # properties, and what it supports isn't in `state_attributes`.
+    attributes = {
+        "friendly_name": "Lamp",
+        "supported_color_modes": [ColorMode.RGBW],
+        "supported_features": LightEntityFeature.EFFECT,
+        "since": datetime(2026, 12, 31, tzinfo=UTC),
+        "effects": {"rainbow"},
+        "rgb_color": (1, 2, 3),
+        "access_token": "abc",
+        "entity_picture": "/api/camera_proxy/camera.door?token=abc",
+    }
+    real.states.async_set("switch.lamp", "on", attributes)
+    async with McpClient(build_live(_home())) as client:
+        (lamp,) = (await _call(client, "find_entities", path="switch.lamp", attributes=True))["found"]
+        assert "attributes" not in (await _call(client, "find_entities", path="switch.lamp"))["found"][0]
+    assert lamp["name"] == "Lamp"
+    assert lamp["attributes"] == {
+        "supported_color_modes": ["rgbw"],
+        "supported_features": 4,
+        "since": "2026-12-31T00:00:00+00:00",
+        "effects": ["rainbow"],
+        "rgb_color": [1, 2, 3],
+    }
+
+    # What Home Assistant's API would send for the same state
+    state = real.states.get("switch.lamp")
+    assert state is not None
+    sent = json.loads(state.as_dict_json)
+    entry = {"entity_id": "switch.lamp", "platform": "test", "area_id": "shed"}
+    answers: dict[str, Any] = {"get_states": [sent], "config/entity_registry/list": [entry]}
+    answers |= {f"config/{kind}_registry/list": [] for kind in ("device", "area", "label")}
+    cache = Cache(FakeClient(answers), 0, with_actions=False)
+    await cache.refresh()
+    (as_api,) = find(ApiObjTree(cache), "switch.lamp", attributes=True)["found"]
+    assert {**as_api, "area": "Shed"} == lamp
 
 
 async def test_live_actions_are_found_as_api_mode_does(ha: HomeAssistantFake, real: HomeAssistant):

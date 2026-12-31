@@ -43,15 +43,18 @@ To an agent's permission system, every `ha-repl exec` looks the same, whether it
 ```bash
 ha-repl find --domain light --area Kitchen
 ha-repl --json find 'sensor.shed_.*' --type entity --limit 20
+ha-repl find light.shed --attributes
 ha-repl --json sql 'select state from state_history' --max-rows 10
 ```
+
+`--attributes` adds each entity's state attributes: what it supports, such as a light's `supported_color_modes`, and details such as its brightness. Credentials that Home Assistant is known to put there are left out, such as a camera's access token, and pictures, whose addresses have a token in them.
 
 A failed query exits with status `1`, and with `--json` gives an `error` as `exec` does, without a traceback.
 
 `ha-repl inspect` runs nothing in the expression it's given, but does run your [plugins](../configuration/plugins.md) first, unless given `--no-plugins`.
 
 !!! warning "Looking isn't private"
-    An entity's state can say who is at home, and a query can say who was. Whatever an agent reads goes to its model provider. `ha-repl find` and `ha-repl mcp` read Home Assistant's own API, so [shielded entities](../configuration/server_install.md#shielding-entities) aren't hidden from them. They are from [`ha-repl mcp live`](#live-mode-server).
+    An entity's state can say who is at home, its attributes where they are, and a query where they've been. Whatever an agent reads goes to its model provider. `ha-repl find` and `ha-repl mcp` read Home Assistant's own API, so [shielded entities](../configuration/server_install.md#shielding-entities) aren't hidden from them. They are from [`ha-repl mcp live`](#live-mode-server).
 
 ## MCP Server
 
@@ -59,7 +62,7 @@ A failed query exits with status `1`, and with `--json` gives an `error` as `exe
 
 | Tool | What it does |
 | --- | --- |
-| `find_entities` | Entities by id, path, domain, integration, area or label, with their state, unit and area |
+| `find_entities` | Entities by id, path, domain, integration, area or label, with their state, unit and area, and their attributes if asked for |
 | `find_actions` | Actions by name, path or integration, with the fields each one takes. It describes them, and can't run one |
 | `doctor` | Whether the configuration, connection and token are in order |
 
