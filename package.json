@@ -1,0 +1,11 @@
+{
+  "name": "homeassistant-repl-skill",
+  "private": true,
+  "description": "The ha-repl agent skill, as a pi package. The tool itself is Python, on PyPI as homeassistant-repl",
+  "license": "Apache-2.0",
+  "repository": "github:rhizomatics/homeassistant-repl",
+  "keywords": ["pi-package"],
+  "pi": {
+    "skills": ["./plugin/skills"]
+  }
+}

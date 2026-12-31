@@ -16,6 +16,7 @@
   - Actions that would reach a shielded entity are refused, whether by entity id, area, device, floor, label, group, scene or `all`
   - `obj` gives a read-only entity as a copy with nothing to call. A hidden one isn't in `obj`, `hass.states` or completion, and `sql` leaves out its states and statistics
   - It guards against mistakes, and isn't a security boundary: live sessions run any Python, and API mode doesn't come through the Live Server. See [Shielding Entities](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/#shielding-entities)
+- **The agent skill installs in [pi](https://pi.dev)**, with `pi install git:github.com/rhizomatics/homeassistant-repl`, and [Agent Skill](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/#agent-skill) now says how for OpenCode too
 
 ## 🐛 Bug fixes
 - A `token_command` no longer reads what's piped to `ha-repl exec -`

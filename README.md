@@ -143,6 +143,12 @@ To install the skill in Claude Code (2.1.275 or later) as a plugin:
 /plugin install homeassistant-repl --marketplace rhizomatics/agent-plugins
 ```
 
+In [pi](https://pi.dev):
+
+```bash
+pi install git:github.com/rhizomatics/homeassistant-repl
+```
+
 For other agents, `npx skills add https://github.com/rhizomatics/homeassistant-repl/tree/main/plugin/skills/ha-repl`; older Claude Code versions and the details are in
 [Agent Skill](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/#agent-skill).
 
