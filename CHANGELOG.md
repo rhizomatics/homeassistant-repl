@@ -4,6 +4,11 @@
     For live mode, generally the client and server component have to be on the same version. Different versions *might* work
     with each other for point releases
 
+# 1.6.1
+
+## 🐛 Bug fixes
+- **The Live Server's Configure form can be saved again.** It said "Not all required fields are filled in", as the two limits in the folded-away **Limits** section started empty. They now show what they're set to, 500 unless changed
+
 # 1.6.0
 
 ## ✨ Enhancements
