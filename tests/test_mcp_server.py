@@ -26,6 +26,21 @@ RESPONSES: dict[str, Any] = {
     "config/area_registry/list": AREA_REGISTRY,
     "config/label_registry/list": LABEL_REGISTRY,
 }
+ACTIONS: dict[str, Any] = {
+    "get_services": {
+        "hue": {
+            "activate_scene": {
+                "name": "Activate scene",
+                "description": "Activates a Hue scene",
+                "fields": {"transition": {"required": True, "selector": {"number": {}}}},
+                "target": {"entity": [{"domain": ["scene"]}]},
+            }
+        },
+        "mqtt": {"dump": {"fields": {}, "response": {"optional": True}}, "reload": {"fields": {}, "target": None}},
+    },
+    "get_config": {"language": "en"},
+    "frontend/get_translations": {"resources": {}},
+}
 
 
 class HomeAssistant:
@@ -57,7 +72,7 @@ def ha(monkeypatch) -> HomeAssistant:
             fake.calls.append(type_)
             if fake.failing:
                 raise fake.failing
-            return copy.deepcopy(RESPONSES[type_])
+            return copy.deepcopy({**RESPONSES, **ACTIONS}[type_])
 
     monkeypatch.setattr(mcp_server, "Client", Client)
     monkeypatch.setattr(doctor, "Client", Client)
@@ -74,16 +89,24 @@ async def _find(client: McpClient, **arguments: Any) -> dict[str, Any]:
     return result.structured_content
 
 
+async def _find_actions(client: McpClient, **arguments: Any) -> dict[str, Any]:
+    result: Any = await client.call_tool("find_actions", arguments)
+    assert not result.is_error, result.content
+    return result.structured_content
+
+
 async def test_every_tool_only_looks(ha: HomeAssistant):
     async with McpClient(build(_home())) as client:
         tools = (await client.list_tools()).tools
-        assert [tool.name for tool in tools] == ["doctor", "find_entities"]
+        assert [tool.name for tool in tools] == ["doctor", "find_entities", "find_actions"]
         for tool in tools:
             assert tool.annotations is not None
             assert tool.annotations.read_only_hint is True
             assert tool.annotations.destructive_hint is False
         await _find(client)
-    assert set(ha.calls) == set(RESPONSES)  # actions are not asked for either
+        await _find_actions(client)
+    assert "call_service" not in ha.calls
+    assert set(ha.calls) == {*RESPONSES, *ACTIONS}
 
 
 async def test_entities_are_found(ha: HomeAssistant):
@@ -92,6 +115,36 @@ async def test_entities_are_found(ha: HomeAssistant):
         assert [thing["entity_id"] for thing in found["found"]] == ["light.kitchen_lights", "light.lounge_lamp"]
         assert (await _find(client, area=["Kitchen"], domain=["light"]))["total"] == 1
         assert (await _find(client, limit=1))["truncated"] is True
+
+
+async def test_an_action_comes_with_what_it_takes(ha: HomeAssistant):
+    async with McpClient(build(_home())) as client:
+        found = await _find_actions(client, path="hue.activate_scene")
+        assert found["found"] == [
+            {
+                "action": "hue.activate_scene",
+                "path": "/hue/action/activate_scene",
+                "name": "Activate scene",
+                "description": "Activates a Hue scene",
+                "fields": {"transition": {"required": True, "selector": {"number": {}}}},
+                "target": {"entity": [{"domain": ["scene"]}]},
+                "supports_response": "none",
+            }
+        ]
+        dump, reload = (await _find_actions(client, integration=["mqtt"]))["found"]
+        assert (dump["target"], dump["supports_response"]) == (None, "optional")
+        assert reload["target"] == {}  # any
+
+
+async def test_entities_and_actions_are_fetched_apart(ha: HomeAssistant):
+    async with McpClient(build(_home())) as client:
+        await _find_actions(client)
+        await _find_actions(client)
+        assert ha.calls == list(ACTIONS)
+        ha.calls.clear()
+        await _find(client)
+        assert set(ha.calls) == set(RESPONSES)
+        assert len(ha.tokens) == 1
 
 
 async def test_a_mistake_is_explained_to_the_agent(ha: HomeAssistant):

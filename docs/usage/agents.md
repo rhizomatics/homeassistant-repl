@@ -60,6 +60,7 @@ A failed query exits with status `1`, and with `--json` gives an `error` as `exe
 | Tool | What it does |
 | --- | --- |
 | `find_entities` | Entities by id, path, domain, integration, area or label, with their state, unit and area |
+| `find_actions` | Actions by name, path or integration, with the fields each one takes. It describes them, and can't run one |
 | `doctor` | Whether the configuration, connection and token are in order |
 
 It needs the `mcp` extra. The agent starts it, once you've added it with the one of these for your agent:
