@@ -1450,6 +1450,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#open-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Open Questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#decisions" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2391,7 +2402,7 @@
 <td>2026-12-31</td>
 <td>Partially Implemented</td>
 <td></td>
-<td>Phase 1 in 1.6.0</td>
+<td>Phases 1 and 2 in 1.6.0</td>
 </tr>
 </tbody>
 </table>
@@ -2464,7 +2475,7 @@
 </tr>
 <tr>
 <td><code>find_entities</code></td>
-<td>Entities by path, name, domain, integration, area or label, with their states</td>
+<td>Entities by path, name, domain, integration, area or label, with their states, and their attributes if asked for</td>
 <td><code>obj.find()</code></td>
 <td>Yes</td>
 <td>Yes</td>
@@ -2567,7 +2578,7 @@
 <li>A token in the server's own environment can't be taken back while it runs. For a production instance the documentation says to use a <code>token_command</code>, or keep to <code>ha-repl exec</code> through the lease</li>
 </ul>
 <h3 id="sessions">Sessions<a class="headerlink" href="#sessions" title="Permanent link">&para;</a></h3>
-<p>Each live server process has a <a href="../../../usage/modes/exec_mode/">session</a> name of its own, so two agents don't overwrite each other's variables. It's reset when the server stops. An agent that cancels a call cancels the code running in Home Assistant, with the Live Server's existing <code>cancel</code> command.</p>
+<p>Each live server process has a <a href="../../../usage/modes/exec_mode/">session</a> name of its own, so two agents don't overwrite each other's variables. It's reset when the server stops, unless it was named with <code>-s</code> or <code>HASS_SESSION</code>. The look-ups have a connection apart from <code>exec</code>'s, so they aren't held up by it. An agent that cancels a call cancels the code running in Home Assistant, with the Live Server's existing <code>cancel</code> command.</p>
 <h3 id="dependency">Dependency<a class="headerlink" href="#dependency" title="Permanent link">&para;</a></h3>
 <p>The official Python SDK, <code>mcp</code>, as an optional extra, <code>homeassistant-repl[mcp]</code>. Installed beside <code>homeassistant-repl</code> 1.5.1, <code>mcp</code> 2.4.1 added 22 packages, among them a web server and <code>cryptography</code>, and took the environment from 77 MB to 102 MB. People who only want a shell shouldn't have to install that. <code>ha-repl mcp</code> without it says what to install.</p>
 <h3 id="the-skill">The Skill<a class="headerlink" href="#the-skill" title="Permanent link">&para;</a></h3>
@@ -2595,6 +2606,12 @@
 <li><strong>A plugin for each agent.</strong> Each has its own language and API to keep up with, to do what one MCP server does for all of them. A pi extension could add confirmation, and an <a href="https://openchamber.dev" class="external">OpenChamber</a> extension an object browser, but neither is needed for this</li>
 <li><strong>Speaking the protocol directly</strong>, without the SDK. Fewer packages, but the protocol has had two styles of connection since its 2026-07-28 revision, and agents use both</li>
 </ul>
+<h2 id="open-questions">Open Questions<a class="headerlink" href="#open-questions" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Phase 2 has still to be tried with a real agent refusing an <code>exec</code>, in each of Claude Code, OpenCode and pi. Is that part of phase 3?</li>
+<li>Claude Code asks before every use of a tool that has <code>anthropic/requiresUserInteraction</code> in its <code>_meta</code>, whatever the user's rules. Should <code>exec</code> have it? It would be safe without a rule, but could never be allowed</li>
+<li>Should <code>exec</code> be able to stop code that never waits, such as <code>time.sleep(60)</code>? It holds up all of Home Assistant, and cancelling can't reach it</li>
+</ol>
 <h2 id="decisions">Decisions<a class="headerlink" href="#decisions" title="Permanent link">&para;</a></h2>
 <ul>
 <li>2026-12-31: One MCP server for every agent, in the Python client, rather than a plugin for each. A native pi extension waits until someone asks for one</li>
