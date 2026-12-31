@@ -2072,10 +2072,19 @@ with each other for point releases</p>
 <h1 id="160">1.6.0<a class="headerlink" href="#160" title="Permanent link">&para;</a></h1>
 <h2 id="-enhancements">✨ Enhancements<a class="headerlink" href="#-enhancements" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong><code>ha-repl mcp</code>, an MCP server for agents to look things up with</strong>, through Home Assistant's API, so it needs no Live Server</li>
+<li>Two tools, <code>find_entities</code> and <code>doctor</code>. Neither can change anything, so an agent can be allowed them without being allowed to run code</li>
+<li>The connection and token are let go after 5 idle minutes, and a <code>token_command</code> is run again for the next</li>
+<li>An optional extra, <code>homeassistant-repl[mcp]</code>. See <a href="https://homeassistant-repl.rhizomatics.org.uk/usage/agents/#mcp-server">MCP Server</a></li>
+<li><strong><code>ha-repl find</code> and <code>ha-repl sql</code></strong>, to look up entities and actions, and query the recorder, from a shell. Each can be allowed by itself in an agent's permissions, where <code>exec</code> can't tell a query from anything else</li>
 <li><strong>Shield entities from shells and agents</strong>, hidden altogether or read-only, in the integration's <strong>Configure</strong></li>
 <li>Actions that would reach a shielded entity are refused, whether by entity id, area, device, floor, label, group, scene or <code>all</code></li>
 <li><code>obj</code> gives a read-only entity as a copy with nothing to call. A hidden one isn't in <code>obj</code>, <code>hass.states</code> or completion, and <code>sql</code> leaves out its states and statistics</li>
 <li>It guards against mistakes, and isn't a security boundary: live sessions run any Python, and API mode doesn't come through the Live Server. See <a href="https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/#shielding-entities">Shielding Entities</a></li>
+</ul>
+<h2 id="-bug-fixes">🐛 Bug fixes<a class="headerlink" href="#-bug-fixes" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A <code>token_command</code> no longer reads what's piped to <code>ha-repl exec -</code></li>
 </ul>
 <h1 id="151">1.5.1<a class="headerlink" href="#151" title="Permanent link">&para;</a></h1>
 <h2 id="-enhancements_1">✨ Enhancements<a class="headerlink" href="#-enhancements_1" title="Permanent link">&para;</a></h2>
@@ -2090,7 +2099,7 @@ with each other for point releases</p>
 <li>In <code>ha-repl --json exec</code>, <code>error</code> has a new <code>notes</code> list, for these and any other notes on the exception</li>
 <li>Those from inside Home Assistant, such as <code>obj</code> in live mode, need the Live Server at this version</li>
 </ul>
-<h2 id="-bug-fixes">🐛 Bug fixes<a class="headerlink" href="#-bug-fixes" title="Permanent link">&para;</a></h2>
+<h2 id="-bug-fixes_1">🐛 Bug fixes<a class="headerlink" href="#-bug-fixes_1" title="Permanent link">&para;</a></h2>
 <ul>
 <li>The Event Catalogue's filters no longer make Safari pause, on macOS or iOS</li>
 </ul>
@@ -2203,7 +2212,7 @@ with each other for point releases</p>
 <li>No code runs on the server to provide this, only values cached already by Home Assistant core</li>
 <li>A transparent pie as the integration's icon in Home Assistant, in place of the old one</li>
 </ul>
-<h2 id="-bug-fixes_1">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_1" title="Permanent link">&para;</a></h2>
+<h2 id="-bug-fixes_2">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_2" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Completing after something Home Assistant couldn't follow, such as <code>e.</code> in a comprehension, stopped the shell with <code>Exception 'incomplete'</code>. The client now copes with an older server's answer too.</li>
 </ul>
@@ -2258,7 +2267,7 @@ with each other for point releases</p>
 <ul>
 <li>The <a href="https://homeassistant-repl.rhizomatics.org.uk/events/">Event Catalogue</a> has an <a href="https://homeassistant-repl.rhizomatics.org.uk/events/rss.xml">RSS feed</a>: each update to the catalogue lists the events that are new, removed, changed, and upcoming or going on Home Assistant's dev branch</li>
 </ul>
-<h2 id="-bug-fixes_2">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_2" title="Permanent link">&para;</a></h2>
+<h2 id="-bug-fixes_3">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_3" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Code inside Home Assistant that takes more than 30 seconds without printing - waiting on an event, say - is waited for. Before, the connection was reported lost after 30 seconds and made again, though the code was still running</li>
 </ul>
@@ -2276,7 +2285,7 @@ with each other for point releases</p>
 <ul>
 <li>The <a href="https://homeassistant-repl.rhizomatics.org.uk/events/">Event Catalogue</a> is a work in progress now, no longer experimental: it's in the top menu, listed for search engines and in <code>llms.txt</code> for agents, and carries on being built up</li>
 </ul>
-<h2 id="-bug-fixes_3">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_3" title="Permanent link">&para;</a></h2>
+<h2 id="-bug-fixes_4">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_4" title="Permanent link">&para;</a></h2>
 <ul>
 <li>In live mode, <code>obj.values()</code> and <code>obj.items()</code> at the root of the tree work, and <code>"mqtt" in obj</code> is true for an integration <code>obj.keys()</code> lists. Each of the integrations' bare names was taken for an entity id, so looking one up failed</li>
 <li>In live mode, raising an exception whose own message can't be made - its <code>__str__</code> raises - is reported as an error, with <code>&lt;exception str() failed&gt;</code> for its message. Before, the command failed instead of answering</li>
@@ -2292,7 +2301,7 @@ with each other for point releases</p>
 </ul>
 </li>
 </ul>
-<h2 id="-bug-fixes_4">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_4" title="Permanent link">&para;</a></h2>
+<h2 id="-bug-fixes_5">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_5" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>help</code> without calling it, and <code>help?</code>, say how to use help, rather than showing a function's address or a bare signature (<a href="https://github.com/rhizomatics/homeassistant-repl/issues/44" class="external">#44</a>)</li>
 <li><code>thing?</code> for a name the shell doesn't have says so in a line, rather than with a <code>NameError</code> traceback - <code>sql?</code> in API mode says <code>sql</code> is only in live mode (<a href="https://github.com/rhizomatics/homeassistant-repl/issues/44" class="external">#44</a>)</li>
@@ -2324,7 +2333,7 @@ with each other for point releases</p>
 <li><code>sql("</code> completes table names after <code>from</code> and <code>join</code>, a table's columns after its name or alias and a <code>.</code>, and elsewhere the columns of the tables named so far - in single or triple quotes, over several lines. <code>sql.table("</code> completes table names</li>
 </ul>
 <h1 id="0141">0.14.1<a class="headerlink" href="#0141" title="Permanent link">&para;</a></h1>
-<h2 id="-bug-fixes_5">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_5" title="Permanent link">&para;</a></h2>
+<h2 id="-bug-fixes_6">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_6" title="Permanent link">&para;</a></h2>
 <ul>
 <li>The live server loads again on Home Assistant 2026.8.x. 0.14.0 imported <code>probatio</code>, which Home Assistant only ships from 2026.9</li>
 </ul>

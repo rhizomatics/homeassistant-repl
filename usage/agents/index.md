@@ -26,6 +26,51 @@ For other agents, see [Agent Skill](https://homeassistant-repl.rhizomatics.org.u
 
 The skill tells the agent to prefer reading to writing, to fetch only what a task needs, and never to show tokens. It's guidance, not a wall: what actually limits an agent is which instance it can reach, with which token, and for how long.
 
+## Looking Without Running Code
+
+To an agent's permission system, every `ha-repl exec` looks the same, whether it reads a state or opens a door. These only look, so you can allow them and still be asked about `exec`:
+
+| Command          | What it does                                                                                                               | Needs the Live Server        |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `ha-repl find`   | Entities and actions, with [`obj.find()`](https://homeassistant-repl.rhizomatics.org.uk/usage/obj_tree/index.md)'s filters | No                           |
+| `ha-repl sql`    | One `SELECT` on the recorder                                                                                               | Yes                          |
+| `ha-repl doctor` | Checks the set-up                                                                                                          | No, but says if it's missing |
+
+```bash
+ha-repl find --domain light --area Kitchen
+ha-repl --json find 'sensor.shed_.*' --type entity --limit 20
+ha-repl --json sql 'select state from state_history' --max-rows 10
+```
+
+A failed query exits with status `1`, and with `--json` gives an `error` as `exec` does, without a traceback.
+
+`ha-repl inspect` runs nothing in the expression it's given, but does run your [plugins](https://homeassistant-repl.rhizomatics.org.uk/configuration/plugins/index.md) first, unless given `--no-plugins`.
+
+Looking isn't private
+
+An entity's state can say who is at home, and a query can say who was. Whatever an agent reads goes to its model provider. `ha-repl find` and the MCP server read Home Assistant's own API, so [shielded entities](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/#shielding-entities) aren't hidden from them.
+
+## MCP Server
+
+`ha-repl mcp` gives an agent the same look-ups as tools of their own, over the [Model Context Protocol](https://modelcontextprotocol.io), so it doesn't need a shell. It works in [API mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/api_mode/index.md), with nothing to install in Home Assistant, and none of its tools can change anything:
+
+| Tool            | What it does                                                                              |
+| --------------- | ----------------------------------------------------------------------------------------- |
+| `find_entities` | Entities by id, path, domain, integration, area or label, with their state, unit and area |
+| `doctor`        | Whether the configuration, connection and token are in order                              |
+
+It needs the `mcp` extra. The agent starts it, once you've added it with the one of these for your agent:
+
+```bash
+claude mcp add home-assistant -- uvx --from 'homeassistant-repl[mcp]' ha-repl mcp
+opencode mcp add home-assistant -- uvx --from 'homeassistant-repl[mcp]' ha-repl mcp
+pi mcp add home-assistant -- uvx --from 'homeassistant-repl[mcp]' ha-repl mcp
+```
+
+Which Home Assistant it uses is settled when it starts, as for any other command: `HASS_SERVER` and `HASS_TOKEN`, or your [`config.toml`](https://homeassistant-repl.rhizomatics.org.uk/configuration/client_configuration/index.md). To name one, put `--server dev` before `mcp`. The agent can't change it.
+
+The server lasts as long as the agent's session, but lets go of its connection and token after 5 minutes with nothing to do. A `token_command` is run again for the next connection, so once access [on a lease](#keeping-access-on-a-lease) has ended, that fails. A token in the server's environment stays there until the agent stops it.
+
 ## Developing a Marketplace Integration
 
 You're working on a custom component for the [Home Assistant Marketplace](https://www.home-assistant.io/integrations/marketplace/), and the agent is writing code with you. With `ha-repl` it can try an expression on a live instance before putting it in the code, see how the component actually behaved with real configuration, and reproduce an issue someone has reported.
