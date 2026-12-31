@@ -1,8 +1,8 @@
 {
- "home_assistant": "2026.12.3",
- "source_url": "https://github.com/home-assistant/core/blob/2026.12.3/{path}#L{line}",
- "dev": "c60f2abf07265b5cbcefc59d118a39f4853ab12f",
- "dev_source_url": "https://github.com/home-assistant/core/blob/c60f2abf07265b5cbcefc59d118a39f4853ab12f/{path}#L{line}",
+ "home_assistant": "2026.12.4",
+ "source_url": "https://github.com/home-assistant/core/blob/2026.12.4/{path}#L{line}",
+ "dev": "fa6bf8a76258bf51b9fecfc80e38f748ad04685e",
+ "dev_source_url": "https://github.com/home-assistant/core/blob/fa6bf8a76258bf51b9fecfc80e38f748ad04685e/{path}#L{line}",
  "counts": {
   "event": 153,
   "entity_event_type": 26,
@@ -11,7 +11,7 @@
   "unknown": 56
  },
  "dev_counts": {
-  "upcoming": 3,
+  "upcoming": 4,
   "going": 0
  },
  "events": [
@@ -932,7 +932,7 @@
    "domain": "imap",
    "integration": "IMAP",
    "module": "homeassistant.components.imap.coordinator",
-   "line": 60,
+   "line": 61,
    "constant": "EVENT_IMAP",
    "path": "homeassistant/components/imap/coordinator.py"
   },
@@ -1084,7 +1084,7 @@
    "domain": "knx",
    "integration": "KNX",
    "module": "homeassistant.components.knx.const",
-   "line": 108,
+   "line": 109,
    "constant": "EVENT_KNX_STATE_CHANGED",
    "path": "homeassistant/components/knx/const.py",
    "upcoming": true
@@ -2403,7 +2403,7 @@
    "domain": "huawei_lte",
    "integration": "Huawei LTE",
    "module": "homeassistant.components.huawei_lte.event",
-   "line": 15,
+   "line": 17,
    "constant": "EVENT_TYPE_RECEIVED",
    "path": "homeassistant/components/huawei_lte/event.py",
    "upcoming": true
@@ -2421,6 +2421,21 @@
    "line": 45,
    "constant": "EVENT_TYPE_REMOVED",
    "path": "homeassistant/components/transmission/const.py"
+  },
+  {
+   "event_type": "rotation",
+   "kind": "entity_event_type",
+   "certain": true,
+   "evidence": [
+    "event entity type"
+   ],
+   "domain": "matter",
+   "integration": "Matter",
+   "module": "homeassistant.components.matter.event",
+   "line": 68,
+   "constant": "EVENT_TYPE_ROTATION",
+   "path": "homeassistant/components/matter/event.py",
+   "upcoming": true
   },
   {
    "event_type": "scanned",

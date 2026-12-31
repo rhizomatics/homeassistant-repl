@@ -6,7 +6,14 @@
     <description>Event types Home Assistant core fires, as they're added, removed and changed in its releases and on its dev branch.</description>
     <language>en</language>
     <atom:link href="https://homeassistant-repl.rhizomatics.org.uk/events/rss.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Thu, 31 Dec 2026 18:24:07 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 18:39:56 +0000</lastBuildDate>
+    <item>
+      <title>Home Assistant 2026.12.4: 1 upcoming</title>
+      <link>https://homeassistant-repl.rhizomatics.org.uk/events/</link>
+      <description>&lt;h3&gt;Upcoming, on the dev branch&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;code&gt;rotation&lt;/code&gt; - Matter (EVENT_TYPE_ROTATION)&lt;/li&gt;&lt;/ul&gt;</description>
+      <pubDate>Thu, 31 Dec 2026 18:39:56 +0000</pubDate>
+      <guid isPermaLink="false">event-catalogue-427f20eeb137416f72c44d43cdea47f8a51db4bd</guid>
+    </item>
     <item>
       <title>Corrections, at Home Assistant 2026.12.3: 5 changed</title>
       <link>https://homeassistant-repl.rhizomatics.org.uk/events/</link>

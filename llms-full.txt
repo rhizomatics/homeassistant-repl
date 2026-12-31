@@ -2962,7 +2962,7 @@ Home Assistant core only
 
 Only Home Assistant itself and the integrations that ship with it are covered. Events fired by Marketplace integrations, or any other custom component, aren't in the catalogue, though they share the same event bus.
 
-As of Home Assistant **2026.12.3**, the latest release that changed it: 153 events, 26 event entity types, and 56 constants not yet decided. On the dev branch, for an upcoming release: 3 upcoming, and 0 going.
+As of Home Assistant **2026.12.4**, the latest release that changed it: 153 events, 26 event entity types, and 56 constants not yet decided. On the dev branch, for an upcoming release: 4 upcoming, and 0 going.
 
 Download: [CSV, for a spreadsheet](https://homeassistant-repl.rhizomatics.org.uk/events/events.csv) · [JSON](https://homeassistant-repl.rhizomatics.org.uk/events/events.json) · Follow: [RSS feed](https://homeassistant-repl.rhizomatics.org.uk/events/rss.xml) of events new, removed, upcoming, going and changed, each time the catalogue is updated
 
@@ -3155,6 +3155,7 @@ Standard events and entity events only, without links to their source. Every ent
 | `Pressed`                              | Entity event | [HomeLink](https://homeassistant-repl.rhizomatics.org.uk/domains/#domain-gentex_homelink)                      | `EVENT_PRESSED`                              | event entity type                                                                                                            |
 | `received` upcoming                    | Entity event | [Huawei LTE](https://homeassistant-repl.rhizomatics.org.uk/domains/#domain-huawei_lte)                         | `EVENT_TYPE_RECEIVED`                        | event entity type                                                                                                            |
 | `removed`                              | Entity event | [Transmission](https://homeassistant-repl.rhizomatics.org.uk/domains/#domain-transmission)                     | `EVENT_TYPE_REMOVED`                         | event entity type                                                                                                            |
+| `rotation` upcoming                    | Entity event | [Matter](https://homeassistant-repl.rhizomatics.org.uk/domains/#domain-matter)                                 | `EVENT_TYPE_ROTATION`                        | event entity type                                                                                                            |
 | `scanned`                              | Entity event | [UniFi Protect](https://homeassistant-repl.rhizomatics.org.uk/domains/#domain-unifiprotect)                    | `EVENT_TYPE_NFC_SCANNED`                     | event entity type                                                                                                            |
 | `sent`                                 | Entity event | [System Bridge](https://homeassistant-repl.rhizomatics.org.uk/domains/#domain-system_bridge)                   | `EVENT_SENT`                                 | event entity type                                                                                                            |
 | `session_authorized`                   | Entity event | [Peblar](https://homeassistant-repl.rhizomatics.org.uk/domains/#domain-peblar)                                 | `EVENT_SESSION_AUTHORIZED`                   | event entity type                                                                                                            |
@@ -3192,7 +3193,7 @@ Home Assistant core only
 
 Marketplace integrations, and any other custom component, have domains too, and aren't in the catalogue yet.
 
-As of Home Assistant **2026.12.3**, the latest release that changed it: 1600 domains, 67 of them with entities of their own, and 353 with actions. On the dev branch, for an upcoming release: 4 upcoming, and 0 going.
+As of Home Assistant **2026.12.4**, the latest release that changed it: 1600 domains, 67 of them with entities of their own, and 353 with actions. On the dev branch, for an upcoming release: 4 upcoming, and 0 going.
 
 Download: [CSV, for a spreadsheet](https://homeassistant-repl.rhizomatics.org.uk/domains/domains.csv) · [JSON](https://homeassistant-repl.rhizomatics.org.uk/domains/domains.json) · Follow: [RSS feed](https://homeassistant-repl.rhizomatics.org.uk/domains/rss.xml) of domains new, removed, upcoming, going and changed, each time the catalogue is updated
 

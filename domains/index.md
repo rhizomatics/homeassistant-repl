@@ -25,7 +25,7 @@ Home Assistant core only
 
 Marketplace integrations, and any other custom component, have domains too, and aren't in the catalogue yet.
 
-As of Home Assistant **2026.12.3**, the latest release that changed it: 1600 domains, 67 of them with entities of their own, and 353 with actions. On the dev branch, for an upcoming release: 4 upcoming, and 0 going.
+As of Home Assistant **2026.12.4**, the latest release that changed it: 1600 domains, 67 of them with entities of their own, and 353 with actions. On the dev branch, for an upcoming release: 4 upcoming, and 0 going.
 
 Download: [CSV, for a spreadsheet](https://homeassistant-repl.rhizomatics.org.uk/domains/domains.csv) · [JSON](https://homeassistant-repl.rhizomatics.org.uk/domains/domains.json) · Follow: [RSS feed](https://homeassistant-repl.rhizomatics.org.uk/domains/rss.xml) of domains new, removed, upcoming, going and changed, each time the catalogue is updated
 
