@@ -45,11 +45,22 @@ For [pi](https://pi.dev), as a package:
 pi install git:github.com/rhizomatics/homeassistant-repl
 ```
 
-For [OpenCode](https://opencode.ai), and anything built on it, into the project's `.agents/skills/`, or with `-g` for all your projects:
+For [OpenCode](https://opencode.ai), and anything built on it, add this to `~/.config/opencode/opencode.json` for all your projects, or to one project's `opencode.json`. It works with any model, and picks up new versions of the skill by itself:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "skills": ["https://raw.githubusercontent.com/rhizomatics/agent-plugins/main/skills/"]
+}
+```
+
+Or install a copy, into the project's `.agents/skills/`, or with `-g` for all your projects:
 
 ```bash
 npx skills add https://github.com/rhizomatics/homeassistant-repl/tree/main/plugin/skills/ha-repl -a opencode
 ```
+
+For [OpenChamber](https://openchamber.dev), either use the OpenCode configuration above, or add `rhizomatics/agent-plugins` as a source in **Settings → Skills → Catalog**, and install `ha-repl` from it. A skill installed from the catalog is a copy, so it doesn't update by itself.
 
 For other agents that support skills, copy the `plugin/skills/ha-repl` directory into the agent's skills directory (for example `.claude/skills/` or `.agents/skills/`), or use the [skills](https://github.com/vercel-labs/skills) installer:
 
