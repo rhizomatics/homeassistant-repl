@@ -126,7 +126,9 @@ In [pi](https://pi.dev):
 pi install git:github.com/rhizomatics/homeassistant-repl
 ```
 
-For other agents, `npx skills add https://github.com/rhizomatics/homeassistant-repl/tree/main/plugin/skills/ha-repl`; older Claude Code versions and the details are in [Agent Skill](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/#agent-skill).
+In [OpenChamber](https://openchamber.dev), add `rhizomatics/agent-plugins` as a source in Settings → Skills → Catalog.
+
+For other agents, `npx skills add https://github.com/rhizomatics/homeassistant-repl/tree/main/plugin/skills/ha-repl`; OpenCode's own configuration, older Claude Code versions and the details are in [Agent Skill](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/#agent-skill).
 
 **Privacy:** an agent using `ha-repl` can read anything in Home Assistant, including people's names, emails and locations, and sends what it reads to its model provider. See [Privacy](https://homeassistant-repl.rhizomatics.org.uk/help/privacy/) before using it on the Home Assistant that runs your home.
 
@@ -199,11 +201,22 @@ For [pi](https://pi.dev), as a package:
 pi install git:github.com/rhizomatics/homeassistant-repl
 ```
 
-For [OpenCode](https://opencode.ai), and anything built on it, into the project's `.agents/skills/`, or with `-g` for all your projects:
+For [OpenCode](https://opencode.ai), and anything built on it, add this to `~/.config/opencode/opencode.json` for all your projects, or to one project's `opencode.json`. It works with any model, and picks up new versions of the skill by itself:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "skills": ["https://raw.githubusercontent.com/rhizomatics/agent-plugins/main/skills/"]
+}
+```
+
+Or install a copy, into the project's `.agents/skills/`, or with `-g` for all your projects:
 
 ```bash
 npx skills add https://github.com/rhizomatics/homeassistant-repl/tree/main/plugin/skills/ha-repl -a opencode
 ```
+
+For [OpenChamber](https://openchamber.dev), either use the OpenCode configuration above, or add `rhizomatics/agent-plugins` as a source in **Settings → Skills → Catalog**, and install `ha-repl` from it. A skill installed from the catalog is a copy, so it doesn't update by itself.
 
 For other agents that support skills, copy the `plugin/skills/ha-repl` directory into the agent's skills directory (for example `.claude/skills/` or `.agents/skills/`), or use the [skills](https://github.com/vercel-labs/skills) installer:
 
@@ -384,7 +397,7 @@ claude plugin marketplace add rhizomatics/agent-plugins
 claude plugin install homeassistant-repl@rhizomatics
 ```
 
-For pi, OpenCode and other agents, see [Agent Skill](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/#agent-skill). The whole of this site is also available to agents as Markdown, from [`llms.txt`](https://homeassistant-repl.rhizomatics.org.uk/llms.txt).
+For pi, OpenCode, OpenChamber and other agents, see [Agent Skill](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/#agent-skill). The whole of this site is also available to agents as Markdown, from [`llms.txt`](https://homeassistant-repl.rhizomatics.org.uk/llms.txt).
 
 The skill tells the agent to prefer reading to writing, to fetch only what a task needs, and never to show tokens. It's guidance, not a wall: what actually limits an agent is which instance it can reach, with which token, and for how long.
 
@@ -653,7 +666,7 @@ A skill committed to a repo reaches the people who work on it. For anyone else, 
 - **For any agent**, the folder in a public repo is enough, with the [skills](https://github.com/vercel-labs/skills) installer: `npx skills add https://github.com/OWNER/REPO/tree/main/plugin/skills/NAME`
 - **For Claude Code**, as a plugin, listed in a [marketplace](https://code.claude.com/docs/en/plugins/create-marketplace), which is a repo with a `.claude-plugin/marketplace.json`
 
-[rhizomatics/agent-plugins](https://github.com/rhizomatics/agent-plugins) is a marketplace to copy from. It holds only the list. Each skill stays in its own tool's repo, so it changes along with the code it describes, as `ha-repl`'s does:
+[rhizomatics/agent-plugins](https://github.com/rhizomatics/agent-plugins) is a marketplace to copy from. Its `marketplace.json` holds only the list. Each skill stays in its own tool's repo, so it changes along with the code it describes, as `ha-repl`'s does:
 
 ```text
 plugin/
@@ -674,6 +687,8 @@ The marketplace's entry points to that folder:
   "description": "Teaches an agent to run Python against a running Home Assistant with ha-repl"
 }
 ```
+
+OpenChamber's catalog and OpenCode need the files themselves, not a pointer, so the marketplace also has a [workflow](https://github.com/rhizomatics/agent-plugins/blob/main/.github/workflows/sync-skills.yml) that copies each skill into its `skills/` folder every day, with the [`index.json`](https://opencode.ai/docs/skills#catalogs) that OpenCode reads.
 
 Check both with `claude plugin validate`, on the marketplace's repo and on the `plugin` folder.
 

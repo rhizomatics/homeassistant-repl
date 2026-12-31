@@ -117,7 +117,9 @@ In [pi](https://pi.dev):
 pi install git:github.com/rhizomatics/homeassistant-repl
 ```
 
-For other agents, `npx skills add https://github.com/rhizomatics/homeassistant-repl/tree/main/plugin/skills/ha-repl`; older Claude Code versions and the details are in [Agent Skill](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/#agent-skill).
+In [OpenChamber](https://openchamber.dev), add `rhizomatics/agent-plugins` as a source in Settings → Skills → Catalog.
+
+For other agents, `npx skills add https://github.com/rhizomatics/homeassistant-repl/tree/main/plugin/skills/ha-repl`; OpenCode's own configuration, older Claude Code versions and the details are in [Agent Skill](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/#agent-skill).
 
 **Privacy:** an agent using `ha-repl` can read anything in Home Assistant, including people's names, emails and locations, and sends what it reads to its model provider. See [Privacy](https://homeassistant-repl.rhizomatics.org.uk/help/privacy/) before using it on the Home Assistant that runs your home.
 

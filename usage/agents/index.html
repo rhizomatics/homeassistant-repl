@@ -2402,7 +2402,7 @@
 <div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>claude<span class="w"> </span>plugin<span class="w"> </span>marketplace<span class="w"> </span>add<span class="w"> </span>rhizomatics/agent-plugins
 </span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>claude<span class="w"> </span>plugin<span class="w"> </span>install<span class="w"> </span>homeassistant-repl@rhizomatics
 </span></code></pre></div>
-<p>For pi, OpenCode and other agents, see <a href="../modes/exec_mode/#agent-skill">Agent Skill</a>. The whole of this site is also available to agents as Markdown, from <a href="https://homeassistant-repl.rhizomatics.org.uk/llms.txt"><code>llms.txt</code></a>.</p>
+<p>For pi, OpenCode, OpenChamber and other agents, see <a href="../modes/exec_mode/#agent-skill">Agent Skill</a>. The whole of this site is also available to agents as Markdown, from <a href="https://homeassistant-repl.rhizomatics.org.uk/llms.txt"><code>llms.txt</code></a>.</p>
 <p>The skill tells the agent to prefer reading to writing, to fetch only what a task needs, and never to show tokens. It's guidance, not a wall: what actually limits an agent is which instance it can reach, with which token, and for how long.</p>
 <p>To teach it about your own component or your own way of working, <a href="#adding-your-own-skills">add skills of your own</a> beside this one.</p>
 <h2 id="looking-without-running-code">Looking Without Running Code<a class="headerlink" href="#looking-without-running-code" title="Permanent link">&para;</a></h2>
@@ -2717,7 +2717,7 @@
 <li><strong>For any agent</strong>, the folder in a public repo is enough, with the <a href="https://github.com/vercel-labs/skills" class="external">skills</a> installer: <code>npx skills add https://github.com/OWNER/REPO/tree/main/plugin/skills/NAME</code></li>
 <li><strong>For Claude Code</strong>, as a plugin, listed in a <a href="https://code.claude.com/docs/en/plugins/create-marketplace" class="external">marketplace</a>, which is a repo with a <code>.claude-plugin/marketplace.json</code></li>
 </ul>
-<p><a href="https://github.com/rhizomatics/agent-plugins" class="external">rhizomatics/agent-plugins</a> is a marketplace to copy from. It holds only the list. Each skill stays in its own tool's repo, so it changes along with the code it describes, as <code>ha-repl</code>'s does:</p>
+<p><a href="https://github.com/rhizomatics/agent-plugins" class="external">rhizomatics/agent-plugins</a> is a marketplace to copy from. Its <code>marketplace.json</code> holds only the list. Each skill stays in its own tool's repo, so it changes along with the code it describes, as <code>ha-repl</code>'s does:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>plugin/
 </span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>  .claude-plugin/plugin.json     # name, description, licence
 </span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>  skills/ha-repl/SKILL.md
@@ -2733,6 +2733,7 @@
 </span><span id="__span-12-8"><a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="w">  </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Teaches an agent to run Python against a running Home Assistant with ha-repl"</span>
 </span><span id="__span-12-9"><a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="p">}</span>
 </span></code></pre></div>
+<p>OpenChamber's catalog and OpenCode need the files themselves, not a pointer, so the marketplace also has a <a href="https://github.com/rhizomatics/agent-plugins/blob/main/.github/workflows/sync-skills.yml" class="external">workflow</a> that copies each skill into its <code>skills/</code> folder every day, with the <a href="https://opencode.ai/docs/skills#catalogs" class="external"><code>index.json</code></a> that OpenCode reads.</p>
 <p>Check both with <code>claude plugin validate</code>, on the marketplace's repo and on the <code>plugin</code> folder.</p>
 <h2 id="debugging-your-own-home-assistant">Debugging Your Own Home Assistant<a class="headerlink" href="#debugging-your-own-home-assistant" title="Permanent link">&para;</a></h2>
 <p>Here the instance is the real one: something at home isn't working - an automation didn't fire, an integration keeps going unavailable, the database has grown - and you want an agent to help find out why. With <code>ha-repl</code> it can read states and their history through <a href="../sql/"><code>sql</code></a>, the entity and device registries, config entries and their state, and anything else <code>hass</code> holds, then explain what it found.</p>
