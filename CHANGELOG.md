@@ -20,6 +20,7 @@
   - `obj` gives a read-only entity as a copy with nothing to call. A hidden one isn't in `obj`, `hass.states` or completion, and `sql` leaves out its states and statistics
   - It guards against mistakes, and isn't a security boundary: live sessions run any Python, and API mode doesn't come through the Live Server. See [Shielding Entities](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/#shielding-entities)
 - **The agent skill installs in [pi](https://pi.dev)**, with `pi install git:github.com/rhizomatics/homeassistant-repl`, and [Agent Skill](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/#agent-skill) now says how for OpenCode too
+- **How to add [skills of your own](https://homeassistant-repl.rhizomatics.org.uk/usage/agents/#adding-your-own-skills)** for coding agents, share them, and when to use one rather than an `ha-repl` plugin
 
 ## 🐛 Bug fixes
 - A `token_command` no longer reads what's piped to `ha-repl exec -`

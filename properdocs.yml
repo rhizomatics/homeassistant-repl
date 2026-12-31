@@ -113,12 +113,14 @@ plugins:
         APIs, trying out code snippets and hotfixing issues directly against a running Home
         Assistant instance. `api` mode uses only the standard Home Assistant HTTP/WebSocket API;
         an optional `live` mode, via a Marketplace companion component, adds direct access to the
-        core Python API as `hass`.
+        core Python API as `hass`. Coding agents can use it through `ha-repl exec`, an MCP server
+        (`ha-repl mcp`, or `ha-repl mcp live`) and an Agent Skill, and developers can add skills of
+        their own beside it.
       sections:
         Start here:
           - index.md: Overview of what Home Assistant REPL does, api vs live mode, and getting started
-          - usage/modes/exec_mode.md: Running one-shot snippets with `ha-repl exec` - options, JSON output, exit codes, sessions and tips for coding agents
-          - usage/agents.md: Giving a coding agent `ha-repl` - developing a Marketplace integration against a development instance, debugging your own Home Assistant, and keeping a production token on a lease with fnox and mise
+          - usage/modes/exec_mode.md: Running one-shot snippets with `ha-repl exec` - options, JSON output, exit codes, sessions, tips for coding agents, and installing the `ha-repl` Agent Skill in Claude Code, OpenCode, pi and others
+          - usage/agents.md: Giving a coding agent `ha-repl` - installing its skill, writing and sharing skills of your own, the look-up commands `find` and `sql`, the MCP servers `ha-repl mcp` and `ha-repl mcp live`, developing a Marketplace integration against a development instance, debugging your own Home Assistant, and keeping a production token on a lease with fnox and mise
         Reference:
           - usage/modes/live_mode.md: Installing the server component, the live shell, and which statements run locally or inside Home Assistant
           - usage/obj_tree.md: The `obj` object tree - path and entity id lookup, `find()` filters and `show()`
@@ -126,7 +128,7 @@ plugins:
           - usage/sql.md: The `sql` object for querying the Recorder database, and its result and table objects
           - usage/debug_console.md: How `ha-repl` compares with Home Assistant 2026.11's own browser Debug console, which suits what, and using `obj`, the registries, help and source links inside it
           - configuration/client_configuration.md: The client's `config.toml` - named servers, tokens from the environment or a command, which server is used, a repo's `.ha-repl` layered over home, and `ha-repl trust`
-          - configuration/plugins.md: Plugins - Python run at the start of every session, locally or inside Home Assistant, including those a component ships for its developers; also run by `exec`
+          - configuration/plugins.md: `ha-repl` plugins - Python run at the start of every session, locally or inside Home Assistant, including those a component ships for its developers; which commands run them, `exec` among them; and how they differ from an agent's own plugins and skills
           - configuration/server_install.md: Installing the `ha_repl_server` component, switching `hass` and `sql` on with time limits, completion's limits, stopping running code and the log
           - help/privacy.md: What `ha-repl` can reach in Home Assistant, where it goes when an agent reads it, and keeping the exposure down
           - configuration/fnox.md: Keeping the Home Assistant token and URL in fnox, for people and for coding agents with no terminal

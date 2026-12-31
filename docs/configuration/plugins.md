@@ -37,6 +37,19 @@ def stale(hours=24):
 
 The interactive banner lists the files that were loaded. `--no-plugins` skips them all.
 
+## Where Plugins Run
+
+Plugins are for `ha-repl` sessions, whoever starts one: you at the prompt, a script, or an agent. Commands that only look something up don't run them.
+
+| Runs plugins | Doesn't |
+| ------------ | ------- |
+| The interactive shell, in `api` and `live` modes | `ha-repl find`, `sql` and `doctor` |
+| `ha-repl exec` and `ha-repl inspect` | `ha-repl mcp` |
+| `exec` in [`ha-repl mcp live`](../usage/agents.md#live-mode-server), before its first use | The other tools in `ha-repl mcp live` |
+
+!!! note "Not the same as an agent's plugins or skills"
+    Coding agents have plugins too, such as the Claude Code one that installs the [`ha-repl` skill](../usage/agents.md#the-skill). Those are the agent's own, and `ha-repl` doesn't load them. A plugin on this page is code, which adds names to a session. To tell an agent how to go about something, [write a skill](../usage/agents.md#adding-your-own-skills).
+
 ## How a Plugin Runs
 
 A file is run as though its contents had been typed at the prompt, one statement at a time:
