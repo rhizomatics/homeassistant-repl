@@ -4,7 +4,7 @@
  "dev": "c60f2abf07265b5cbcefc59d118a39f4853ab12f",
  "dev_source_url": "https://github.com/home-assistant/core/blob/c60f2abf07265b5cbcefc59d118a39f4853ab12f/{path}#L{line}",
  "counts": {
-  "event": 129,
+  "event": 153,
   "entity_event_type": 26,
   "data_key": 6,
   "not_event": 125,
@@ -115,6 +115,20 @@
    "path": "homeassistant/components/automation/const.py"
   },
   {
+   "event_type": "bang_olufsen_websocket_event",
+   "kind": "event",
+   "certain": true,
+   "evidence": [
+    "fired"
+   ],
+   "domain": "bang_olufsen",
+   "integration": "Bang & Olufsen",
+   "module": "homeassistant.components.bang_olufsen.const",
+   "line": 252,
+   "constant": "BEO_WEBSOCKET_EVENT",
+   "path": "homeassistant/components/bang_olufsen/const.py"
+  },
+  {
    "event_type": "bluetooth.event_driven_history",
    "kind": "event",
    "certain": false,
@@ -127,6 +141,20 @@
    "line": 22,
    "constant": "EVENT_DRIVEN_STORAGE_KEY",
    "path": "homeassistant/components/bluetooth/storage.py"
+  },
+  {
+   "event_type": "bthome_ble_event",
+   "kind": "event",
+   "certain": true,
+   "evidence": [
+    "fired"
+   ],
+   "domain": "bthome",
+   "integration": "BTHome",
+   "module": "homeassistant.components.bthome.const",
+   "line": 15,
+   "constant": "BTHOME_BLE_EVENT",
+   "path": "homeassistant/components/bthome/const.py"
   },
   {
    "event_type": "button_pressed",
@@ -263,6 +291,62 @@
    "line": 43,
    "constant": "EVENT_DATA_ENTRY_FLOW_PROGRESSED",
    "path": "homeassistant/data_entry_flow.py"
+  },
+  {
+   "event_type": "deconz_alarm_event",
+   "kind": "event",
+   "certain": true,
+   "evidence": [
+    "fired"
+   ],
+   "domain": "deconz",
+   "integration": "deCONZ",
+   "module": "homeassistant.components.deconz.deconz_event",
+   "line": 30,
+   "constant": "CONF_DECONZ_ALARM_EVENT",
+   "path": "homeassistant/components/deconz/deconz_event.py"
+  },
+  {
+   "event_type": "deconz_event",
+   "kind": "event",
+   "certain": true,
+   "evidence": [
+    "fired"
+   ],
+   "domain": "deconz",
+   "integration": "deCONZ",
+   "module": "homeassistant.components.deconz.deconz_event",
+   "line": 29,
+   "constant": "CONF_DECONZ_EVENT",
+   "path": "homeassistant/components/deconz/deconz_event.py"
+  },
+  {
+   "event_type": "deconz_presence_event",
+   "kind": "event",
+   "certain": true,
+   "evidence": [
+    "fired"
+   ],
+   "domain": "deconz",
+   "integration": "deCONZ",
+   "module": "homeassistant.components.deconz.deconz_event",
+   "line": 31,
+   "constant": "CONF_DECONZ_PRESENCE_EVENT",
+   "path": "homeassistant/components/deconz/deconz_event.py"
+  },
+  {
+   "event_type": "deconz_relative_rotary_event",
+   "kind": "event",
+   "certain": true,
+   "evidence": [
+    "fired"
+   ],
+   "domain": "deconz",
+   "integration": "deCONZ",
+   "module": "homeassistant.components.deconz.deconz_event",
+   "line": 32,
+   "constant": "CONF_DECONZ_RELATIVE_ROTARY_EVENT",
+   "path": "homeassistant/components/deconz/deconz_event.py"
   },
   {
    "event_type": "demo_button_pressed",
@@ -495,6 +579,20 @@
    "line": 27,
    "constant": "EVENT_FLOOR_REGISTRY_UPDATED",
    "path": "homeassistant/helpers/floor_registry.py"
+  },
+  {
+   "event_type": "folder_watcher",
+   "kind": "event",
+   "certain": true,
+   "evidence": [
+    "fired"
+   ],
+   "domain": "folder_watcher",
+   "integration": "Folder watcher",
+   "module": "homeassistant.components.folder_watcher.const",
+   "line": 8,
+   "constant": "DOMAIN",
+   "path": "homeassistant/components/folder_watcher/const.py"
   },
   {
    "event_type": "foursquare.checkin",
@@ -753,6 +851,20 @@
    "line": 42,
    "constant": "EVENT_BUTTON_RELEASE",
    "path": "homeassistant/components/homeworks/__init__.py"
+  },
+  {
+   "event_type": "hue_event",
+   "kind": "event",
+   "certain": true,
+   "evidence": [
+    "fired"
+   ],
+   "domain": "hue",
+   "integration": "Philips Hue",
+   "module": "homeassistant.components.hue.const",
+   "line": 17,
+   "constant": "ATTR_HUE_EVENT",
+   "path": "homeassistant/components/hue/const.py"
   },
   {
    "event_type": "idteck_prox_keycard",
@@ -1115,6 +1227,20 @@
    "path": "homeassistant/const.py"
   },
   {
+   "event_type": "lutron_caseta_button_event",
+   "kind": "event",
+   "certain": true,
+   "evidence": [
+    "fired"
+   ],
+   "domain": "lutron_caseta",
+   "integration": "Lutron Caséta",
+   "module": "homeassistant.components.lutron_caseta.const",
+   "line": 11,
+   "constant": "LUTRON_CASETA_BUTTON_EVENT",
+   "path": "homeassistant/components/lutron_caseta/const.py"
+  },
+  {
    "event_type": "lutron_event",
    "kind": "event",
    "certain": true,
@@ -1126,6 +1252,20 @@
    "module": "homeassistant.components.lutron.event",
    "line": 117,
    "path": "homeassistant/components/lutron/event.py"
+  },
+  {
+   "event_type": "mailgun_message_received",
+   "kind": "event",
+   "certain": true,
+   "evidence": [
+    "fired"
+   ],
+   "domain": "mailgun",
+   "integration": "Mailgun",
+   "module": "homeassistant.components.mailgun",
+   "line": 26,
+   "constant": "MESSAGE_RECEIVED",
+   "path": "homeassistant/components/mailgun/__init__.py"
   },
   {
    "event_type": "manual_alarm_bad_code_attempt",
@@ -1155,6 +1295,20 @@
    "path": "homeassistant/components/matrix/__init__.py"
   },
   {
+   "event_type": "minio",
+   "kind": "event",
+   "certain": true,
+   "evidence": [
+    "fired"
+   ],
+   "domain": "minio",
+   "integration": "Minio",
+   "module": "homeassistant.components.minio.const",
+   "line": 10,
+   "constant": "DOMAIN",
+   "path": "homeassistant/components/minio/const.py"
+  },
+  {
    "event_type": "mobile_app_notification_action",
    "kind": "event",
    "certain": true,
@@ -1166,6 +1320,34 @@
    "module": "",
    "line": 0,
    "note": "Fired by the Companion apps, through mobile_app's fire_event webhook, when a notification's action is chosen"
+  },
+  {
+   "event_type": "nanoleaf_event",
+   "kind": "event",
+   "certain": true,
+   "evidence": [
+    "fired"
+   ],
+   "domain": "nanoleaf",
+   "integration": "Nanoleaf",
+   "module": "homeassistant.components.nanoleaf.const",
+   "line": 5,
+   "constant": "NANOLEAF_EVENT",
+   "path": "homeassistant/components/nanoleaf/const.py"
+  },
+  {
+   "event_type": "nest_event",
+   "kind": "event",
+   "certain": true,
+   "evidence": [
+    "fired"
+   ],
+   "domain": "nest",
+   "integration": "Google Nest",
+   "module": "homeassistant.components.nest.events",
+   "line": 16,
+   "constant": "NEST_EVENT",
+   "path": "homeassistant/components/nest/events.py"
   },
   {
    "event_type": "netgear_lte_sms",
@@ -1275,6 +1457,20 @@
    "line": 289,
    "constant": "EVENT_PANELS_UPDATED",
    "path": "homeassistant/const.py"
+  },
+  {
+   "event_type": "pilight_received",
+   "kind": "event",
+   "certain": true,
+   "evidence": [
+    "fired"
+   ],
+   "domain": "pilight",
+   "integration": "Pilight",
+   "module": "homeassistant.components.pilight",
+   "line": 37,
+   "constant": "EVENT",
+   "path": "homeassistant/components/pilight/__init__.py"
   },
   {
    "event_type": "point_webhook_received",
@@ -1483,6 +1679,20 @@
    "path": "homeassistant/components/simplisafe/__init__.py"
   },
   {
+   "event_type": "slimproto_event",
+   "kind": "event",
+   "certain": true,
+   "evidence": [
+    "fired"
+   ],
+   "domain": "slimproto",
+   "integration": "SlimProto (Squeezebox players)",
+   "module": "homeassistant.components.slimproto.const",
+   "line": 7,
+   "constant": "PLAYER_EVENT",
+   "path": "homeassistant/components/slimproto/const.py"
+  },
+  {
    "event_type": "smartthings.button",
    "kind": "event",
    "certain": true,
@@ -1555,6 +1765,20 @@
    "path": "homeassistant/components/tag/const.py"
   },
   {
+   "event_type": "tasmota_event",
+   "kind": "event",
+   "certain": true,
+   "evidence": [
+    "fired"
+   ],
+   "domain": "tasmota",
+   "integration": "Tasmota",
+   "module": "homeassistant.components.tasmota.const",
+   "line": 24,
+   "constant": "TASMOTA_EVENT",
+   "path": "homeassistant/components/tasmota/const.py"
+  },
+  {
    "event_type": "themes_updated",
    "kind": "event",
    "certain": true,
@@ -1570,9 +1794,10 @@
   {
    "event_type": "timer.cancelled",
    "kind": "event",
-   "certain": false,
+   "certain": true,
    "evidence": [
-    "named where a variable is fired"
+    "named where a variable is fired",
+    "overrides.toml"
    ],
    "domain": "timer",
    "integration": "Timer",
@@ -1598,9 +1823,10 @@
   {
    "event_type": "timer.finished",
    "kind": "event",
-   "certain": false,
+   "certain": true,
    "evidence": [
-    "named where a variable is fired"
+    "named where a variable is fired",
+    "overrides.toml"
    ],
    "domain": "timer",
    "integration": "Timer",
@@ -1612,9 +1838,10 @@
   {
    "event_type": "timer.paused",
    "kind": "event",
-   "certain": false,
+   "certain": true,
    "evidence": [
-    "named where a variable is fired"
+    "named where a variable is fired",
+    "overrides.toml"
    ],
    "domain": "timer",
    "integration": "Timer",
@@ -1626,9 +1853,10 @@
   {
    "event_type": "timer.restarted",
    "kind": "event",
-   "certain": false,
+   "certain": true,
    "evidence": [
-    "named where a variable is fired"
+    "named where a variable is fired",
+    "overrides.toml"
    ],
    "domain": "timer",
    "integration": "Timer",
@@ -1640,9 +1868,10 @@
   {
    "event_type": "timer.started",
    "kind": "event",
-   "certain": false,
+   "certain": true,
    "evidence": [
-    "named where a variable is fired"
+    "named where a variable is fired",
+    "overrides.toml"
    ],
    "domain": "timer",
    "integration": "Timer",
@@ -1692,6 +1921,20 @@
    "line": 40,
    "constant": "EVENT_STARTED_TORRENT",
    "path": "homeassistant/components/transmission/const.py"
+  },
+  {
+   "event_type": "twilio_data_received",
+   "kind": "event",
+   "certain": true,
+   "evidence": [
+    "fired"
+   ],
+   "domain": "twilio",
+   "integration": "Twilio",
+   "module": "homeassistant.components.twilio",
+   "line": 19,
+   "constant": "RECEIVED_DATA",
+   "path": "homeassistant/components/twilio/__init__.py"
   },
   {
    "event_type": "upb.scene_changed",
@@ -1748,6 +1991,20 @@
    "path": "homeassistant/auth/__init__.py"
   },
   {
+   "event_type": "wemo_subscription_event",
+   "kind": "event",
+   "certain": true,
+   "evidence": [
+    "fired"
+   ],
+   "domain": "wemo",
+   "integration": "Belkin WeMo",
+   "module": "homeassistant.components.wemo.const",
+   "line": 5,
+   "constant": "WEMO_SUBSCRIPTION_EVENT",
+   "path": "homeassistant/components/wemo/const.py"
+  },
+  {
    "event_type": "xiaomi_aqara.click",
    "kind": "event",
    "certain": true,
@@ -1800,6 +2057,48 @@
    "path": "homeassistant/components/xiaomi_aqara/binary_sensor.py"
   },
   {
+   "event_type": "xiaomi_ble_event",
+   "kind": "event",
+   "certain": true,
+   "evidence": [
+    "fired"
+   ],
+   "domain": "xiaomi_ble",
+   "integration": "Xiaomi BLE",
+   "module": "homeassistant.components.xiaomi_ble.const",
+   "line": 18,
+   "constant": "XIAOMI_BLE_EVENT",
+   "path": "homeassistant/components/xiaomi_ble/const.py"
+  },
+  {
+   "event_type": "yolink_event",
+   "kind": "event",
+   "certain": true,
+   "evidence": [
+    "fired"
+   ],
+   "domain": "yolink",
+   "integration": "YoLink",
+   "module": "homeassistant.components.yolink.const",
+   "line": 15,
+   "constant": "YOLINK_EVENT",
+   "path": "homeassistant/components/yolink/const.py"
+  },
+  {
+   "event_type": "zha_event",
+   "kind": "event",
+   "certain": true,
+   "evidence": [
+    "overrides.toml"
+   ],
+   "domain": "zha",
+   "integration": "Zigbee Home Automation",
+   "module": "zha.application.const",
+   "line": 0,
+   "constant": "ZHA_EVENT",
+   "note": "Fired by homeassistant.components.zha.helpers, for a remote's button or other device event"
+  },
+  {
    "event_type": "zwave_js_device_added_to_registry",
    "kind": "event",
    "certain": false,
@@ -1811,6 +2110,48 @@
    "module": "homeassistant.components.zwave_js.const",
    "line": 42,
    "constant": "EVENT_DEVICE_ADDED_TO_REGISTRY",
+   "path": "homeassistant/components/zwave_js/const.py"
+  },
+  {
+   "event_type": "zwave_js_notification",
+   "kind": "event",
+   "certain": true,
+   "evidence": [
+    "fired"
+   ],
+   "domain": "zwave_js",
+   "integration": "Z-Wave",
+   "module": "homeassistant.components.zwave_js.const",
+   "line": 56,
+   "constant": "ZWAVE_JS_NOTIFICATION_EVENT",
+   "path": "homeassistant/components/zwave_js/const.py"
+  },
+  {
+   "event_type": "zwave_js_value_notification",
+   "kind": "event",
+   "certain": true,
+   "evidence": [
+    "fired"
+   ],
+   "domain": "zwave_js",
+   "integration": "Z-Wave",
+   "module": "homeassistant.components.zwave_js.const",
+   "line": 55,
+   "constant": "ZWAVE_JS_VALUE_NOTIFICATION_EVENT",
+   "path": "homeassistant/components/zwave_js/const.py"
+  },
+  {
+   "event_type": "zwave_js_value_updated",
+   "kind": "event",
+   "certain": true,
+   "evidence": [
+    "fired"
+   ],
+   "domain": "zwave_js",
+   "integration": "Z-Wave",
+   "module": "homeassistant.components.zwave_js.const",
+   "line": 57,
+   "constant": "ZWAVE_JS_VALUE_UPDATED_EVENT",
    "path": "homeassistant/components/zwave_js/const.py"
   },
   {

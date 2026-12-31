@@ -16,6 +16,11 @@
 - **A timeout now stops code that never waits**, such as a loop that doesn't end, which would hold up all of Home Assistant until it was restarted. For `ha-repl exec -t SECONDS`, and `exec` in `ha-repl mcp live`, where it's 30 seconds unless changed
   - Ctrl-C and the Stop button still can't reach such code, so the interactive shell, which has no timeout, isn't covered
   - Needs the Live Server at this version, and not on Windows
+- **Look up the events Home Assistant fires**, with `ha-repl find --type event`, or `find_events` in both MCP servers. Home Assistant accepts any name when something listens for an event, so a misspelt one never runs, with no error
+  - Uses the [Event Catalogue](https://homeassistant-repl.rhizomatics.org.uk/events/), a copy of which now comes with `ha-repl`, so works with no Home Assistant to connect to
+  - With one, it counts each event's listeners, and shows any for an event that isn't in the catalogue, with what may have been meant
+  - The agent skill says to look here before listening for an event
+- **24 more events in the Event Catalogue**, among them `hue_event`, `deconz_event`, `nest_event`, `zha_event` and three of Z-Wave JS's. It had missed those fired with a constant that isn't named `EVENT_*`
 
 # 1.6.1
 

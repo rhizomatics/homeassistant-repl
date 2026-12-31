@@ -108,6 +108,8 @@ class Scan:
         # (module, constant) -> roles it's used in
         self.roles: dict[tuple[str, str], set[str]] = defaultdict(set)
         self.fired_literals: dict[str, tuple[str, int]] = {}
+        # Those fired by a constant with another sort of name, such as ATTR_HUE_EVENT
+        self.fired_constants: dict[str, tuple[str, str]] = {}
         for module in self.modules.values():
             self._uses(module)
 
@@ -205,6 +207,9 @@ class Scan:
                     literal = self.string(name, first)
                     if literal is not None and isinstance(first, (ast.Constant, ast.JoinedStr)):
                         self.fired_literals.setdefault(literal, (name, node.lineno))
+                    where = self.resolve_node(name, first)
+                    if literal is not None and where is not None and not where[1].startswith("EVENT_"):
+                        self.fired_constants.setdefault(literal, where)
                     if len(node.args) > 1 and isinstance(node.args[1], ast.Dict):
                         for key in node.args[1].keys:
                             if key is not None:
@@ -253,6 +258,12 @@ class Scan:
                 found.append(self._entry(module, value, kind, certain, evidence, line, constant))
                 if kind == EVENT and value is not None:
                     declared.add(value)
+        for value, (module_name, constant) in sorted(self.fired_constants.items()):
+            if value not in declared:
+                declared.add(value)
+                module = self.modules[module_name]
+                line = module.assigned[constant][1]
+                found.append(self._entry(module, value, EVENT, True, ["fired"], line, constant))
         for value, (module_name, line) in sorted(self.fired_literals.items()):
             if value not in declared:
                 found.append(
@@ -348,6 +359,7 @@ def apply_overrides(entries: list[Entry], overrides: dict[str, Any]) -> list[str
                 integration=add.get("integration"),
                 module=add.get("module", ""),
                 line=0,
+                constant=add.get("constant"),
                 note=add.get("note"),
             )
         )

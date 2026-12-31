@@ -32,13 +32,15 @@ The skill tells the agent to prefer reading to writing, to fetch only what a tas
 
 To teach it about your own component or your own way of working, [add skills of your own](#adding-your-own-skills) beside this one.
 
+![Example Query on OpenChamber using Big Pickle Model](../assets/screenshots/openchamber_bigpickle_query.png)
+
 ## Looking Without Running Code
 
 To an agent's permission system, every `ha-repl exec` looks the same, whether it reads a state or opens a door. These only look, so you can allow them and still be asked about `exec`:
 
 | Command | What it does | Needs the Live Server |
 | --- | --- | --- |
-| `ha-repl find` | Entities and actions, with [`obj.find()`](obj_tree.md)'s filters | No |
+| `ha-repl find` | Entities and actions, with [`obj.find()`](obj_tree.md)'s filters, and [events](#finding-events) | No |
 | `ha-repl sql` | One `SELECT` on the recorder | Yes |
 | `ha-repl doctor` | Checks the set-up | No, but says if it's missing |
 
@@ -46,6 +48,7 @@ To an agent's permission system, every `ha-repl exec` looks the same, whether it
 ha-repl find --domain light --area Kitchen
 ha-repl --json find 'sensor.shed_.*' --type entity --limit 20
 ha-repl find light.shed --attributes
+ha-repl find --type event 'timer.*'
 ha-repl --json sql 'select state from state_history' --max-rows 10
 ```
 
@@ -56,6 +59,23 @@ Finding nothing isn't an error, but `find` says so if nothing at all has the dom
 A failed query exits with status `1`, and with `--json` gives an `error` as `exec` does, without a traceback.
 
 `ha-repl inspect` runs nothing in the expression it's given, but does run your [plugins](../configuration/plugins.md) first, unless given `--no-plugins`.
+
+### Finding Events
+
+Home Assistant accepts any name when something listens for an event, so a listener for a misspelt one never runs, with no error. It has no list of its events to check against either, so `ha-repl find --type event` uses the [Event Catalogue](../events/index.md), with its corrections. A copy comes with `ha-repl`, so this works without a Home Assistant to connect to:
+
+```
+$ ha-repl find --type event 'timer.fin'
+timer.finished  timer  homeassistant.components.timer.const.EVENT_TIMER_FINISHED  (0 listeners)
+timer_finished  (not in the catalogue, 1 listener)
+    Did you mean: 'timer.finished'?
+```
+
+- Give an event type, the name of its constant, or a regular expression for either, matched from its start. `--platform hue` gives an integration's events, and `--platform homeassistant` those of Home Assistant itself
+- *Probably* is for one that the code suggests is fired, without it being certain
+- With a Home Assistant to ask, each event has the number of listeners it has now. Any that are listened for but aren't in the catalogue are shown too. Those may well be right, as the catalogue doesn't cover custom integrations
+- If a name is something else, such as the `event_type` of an event entity, it says so
+- With `--json`, `catalogue_release` is the Home Assistant release the catalogue was made from, not the one you're connected to, `constant` where to import the name from, and `source` a link to its code
 
 !!! warning "Looking isn't private"
     An entity's state can say who is at home, its attributes where they are, and a query where they've been. Whatever an agent reads goes to its model provider. `ha-repl find` and `ha-repl mcp` read Home Assistant's own API, so [shielded entities](../configuration/server_install.md#shielding-entities) aren't hidden from them. They are from [`ha-repl mcp live`](#live-mode-server).
@@ -73,6 +93,7 @@ It works in [API mode](modes/api_mode.md), with nothing to install in Home Assis
 | --- | --- |
 | `find_entities` | Entities by id, path, domain, integration, area or label, with their state, unit and area, and their attributes if asked for |
 | `find_actions` | Actions by name, path or integration, with the fields each one takes. It describes them, and can't run one |
+| `find_events` | The [events Home Assistant fires](#finding-events), by name, constant or integration, and how many listeners each has |
 | `doctor` | Whether the configuration, connection and token are in order |
 
 It needs the `mcp` extra. The agent starts it, once you've added it with the one of these for your agent:
@@ -94,6 +115,7 @@ The server lasts as long as the agent's session, but lets go of its connection a
 | Tool | What it does | Can change things |
 | --- | --- | --- |
 | `find_entities`, `find_actions` | As above, but leaving out [hidden entities](../configuration/server_install.md#shielding-entities), and disabled ones | No |
+| `find_events` | As above | No |
 | `doctor` | As above, and the Live Server too | No |
 | `inspect` | What a name in Home Assistant is: its type, signature, docstring and source, without running it | No |
 | `sql` | One `SELECT` on the recorder, with up to 100 rows unless asked for more | No |

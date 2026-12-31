@@ -34,6 +34,8 @@ from . import doctor
 from .api_objtree import ApiObjTree, Cache
 from .client import Client, HaReplError, client_version
 from .config import Config, resolve_connection
+from .events import find_events as look_up_events
+from .events import listeners
 from .find import DEFAULT_LIMIT, find
 
 # Seconds without a question after which the connection is closed.
@@ -97,6 +99,15 @@ class Link:
         """What `ha-repl doctor` says of what this mode needs."""
         checks = await asyncio.to_thread(doctor.examine, self.server, self.token, config=self.config, live=self.live)
         return doctor.as_dict(checks)
+
+    async def listening(self) -> dict[str, int] | HaReplError:
+        """The listeners each event type has, or why that can't be told: the
+        catalogue is worth having without them."""
+        try:
+            async with self.use() as client:
+                return await listeners(client.url, client.token)
+        except HaReplError as err:
+            return err
 
     async def close(self) -> None:
         if self._closing is not None:
@@ -200,9 +211,11 @@ class Findable(Protocol):
 
     async def find(self, path: str, *, object_type: str, limit: int, **filters: Any) -> dict[str, Any]: ...
 
+    async def listening(self) -> dict[str, int] | HaReplError: ...
+
 
 def add_find_tools(server: MCPServer, home: Findable) -> None:
-    """The two find tools, which take and give the same in either mode."""
+    """The three find tools, which take and give the same in either mode."""
 
     @server.tool(title="Find entities", description=f"{_FIND_ENTITIES} {home.which}", annotations=LOOKS)
     async def find_entities(
@@ -266,6 +279,33 @@ def add_find_tools(server: MCPServer, home: Findable) -> None:
         nothing has the integration or path given, which may be mistyped."""
         with explained():
             return await home.find(path, object_type="action", limit=limit, platform=integration)
+
+    @server.tool(title="Find events", annotations=LOOKS)
+    async def find_events(
+        path: Annotated[
+            str,
+            Field(
+                description="An event type, its constant's name, or a regular expression for either, matched from "
+                "its start: `state_changed`, `EVENT_TIMER_.*`, `.*button`. Every event if left out."
+            ),
+        ] = "/",
+        integration: Annotated[
+            list[str] | None,
+            Field(description="Integrations that fire them, such as `hue`. Core's own are from `homeassistant`"),
+        ] = None,
+        limit: Annotated[int, Field(ge=1, le=MAX_LIMIT, description="The most to return")] = DEFAULT_ACTIONS,
+    ) -> dict[str, Any]:
+        """Find the event types Home Assistant fires on its bus. Look here before listening for one, as Home
+        Assistant accepts any name, and a listener for a wrong one never runs.
+
+        They're from a catalogue made from the source of Home Assistant `catalogue_release`, which doesn't cover
+        custom integrations. `constant` is where to import its name from, and `certain` is false if it's only
+        probably fired. `listeners` is how many it has in the running Home Assistant now, and one that's listened
+        for but isn't in the catalogue has `catalogued` false. `release` is `upcoming` for one that's not in a
+        release yet, and `going` for one that the next hasn't got. Read `notes`: it says if a name is something
+        else, such as an event entity's `event_type`, or may be mistyped. The data an event carries isn't here."""
+        with explained():
+            return look_up_events(path, integration=integration, limit=limit, listening=await home.listening())
 
 
 def build(home: Home) -> MCPServer:
