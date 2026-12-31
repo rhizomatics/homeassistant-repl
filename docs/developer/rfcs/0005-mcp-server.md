@@ -2,7 +2,7 @@
 
 | Raised | Status | Closed | Implementation |
 | --- | --- | --- | --- |
-| 2026-12-31 | Partially Implemented | | Phase 1 in 1.6.0 |
+| 2026-12-31 | Partially Implemented | | Phases 1 and 2 in 1.6.0 |
 
 `ha-repl mcp`: the client as a local [Model Context Protocol](https://modelcontextprotocol.io) server, so an agent has separate tools for looking and for running code, and its user can give each a different permission.
 
@@ -102,7 +102,7 @@ A command lasts seconds, but an MCP server lasts as long as the agent's session,
 
 ### Sessions
 
-Each live server process has a [session](../../usage/modes/exec_mode.md) name of its own, so two agents don't overwrite each other's variables. It's reset when the server stops. An agent that cancels a call cancels the code running in Home Assistant, with the Live Server's existing `cancel` command.
+Each live server process has a [session](../../usage/modes/exec_mode.md) name of its own, so two agents don't overwrite each other's variables. It's reset when the server stops, unless it was named with `-s` or `HASS_SESSION`. The look-ups have a connection apart from `exec`'s, so they aren't held up by it. An agent that cancels a call cancels the code running in Home Assistant, with the Live Server's existing `cancel` command.
 
 ### Dependency
 

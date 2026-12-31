@@ -96,7 +96,7 @@ async def _examine_live_server(client: Client) -> list[Check]:
                 Check(
                     "live server",
                     "failed",
-                    "not installed, or not set up: `live`, `exec`, `inspect` and `sql` need it, `api`, `find` and `mcp` don't",
+                    "not installed, or not set up: `live`, `exec`, `inspect`, `sql` and `mcp live` need it, `api`, `find` and `mcp` don't",
                     f"See {_INSTALL}",
                 )
             ]
@@ -105,7 +105,7 @@ async def _examine_live_server(client: Client) -> list[Check]:
                 Check(
                     "live server",
                     "failed",
-                    "the token's user isn't an administrator, as `live`, `exec`, `inspect` and `sql` need",
+                    "the token's user isn't an administrator, as `live`, `exec`, `inspect`, `sql` and `mcp live` need",
                     "Use a token made by an administrator",
                 )
             ]
