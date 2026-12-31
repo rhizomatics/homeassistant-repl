@@ -255,7 +255,7 @@ def _run(args: argparse.Namespace) -> int:
             )
             asyncio.run(serve_live(home))
         else:
-            asyncio.run(serve(Home(args.server, args.token, config, args.ttl)))
+            asyncio.run(serve(Home(args.server, args.token, config)))
         return 0
     connection = resolve_connection(args.server, args.token, config)
     args.server_name = connection.name

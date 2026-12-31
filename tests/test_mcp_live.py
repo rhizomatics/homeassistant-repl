@@ -412,6 +412,13 @@ async def test_live_entities_are_found_less_the_hidden(ha: HomeAssistantFake, re
     assert ha.manager.names == []
 
 
+async def test_a_change_is_seen_at_once(ha: HomeAssistantFake, real: HomeAssistant):
+    async with McpClient(build_live(_home())) as client:
+        for state in ("on", "off"):
+            real.states.async_set("switch.lamp", state)
+            assert (await _call(client, "find_entities", path="switch.lamp"))["found"][0]["state"] == state
+
+
 async def test_live_actions_are_found_as_api_mode_does(ha: HomeAssistantFake, real: HomeAssistant):
     async with McpClient(build_live(_home())) as client:
         found = await _call(client, "find_actions", path="switch.turn_on")

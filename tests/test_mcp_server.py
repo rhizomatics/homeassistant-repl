@@ -79,8 +79,8 @@ def ha(monkeypatch) -> HomeAssistant:
     return fake
 
 
-def _home(token: str | None = "secret", ttl: float = 30, idle: float = 60, config: Config | None = None) -> Home:
-    return Home("http://ha.example:8123", token, config or Config(), ttl, idle)
+def _home() -> Home:
+    return Home("http://ha.example:8123", "secret", Config())
 
 
 async def _find(client: McpClient, **arguments: Any) -> dict[str, Any]:
@@ -140,7 +140,7 @@ async def test_entities_and_actions_are_fetched_apart(ha: HomeAssistant):
     async with McpClient(build(_home())) as client:
         await _find_actions(client)
         await _find_actions(client)
-        assert ha.calls == list(ACTIONS)
+        assert ha.calls == [*ACTIONS, *ACTIONS]
         ha.calls.clear()
         await _find(client)
         assert set(ha.calls) == set(RESPONSES)
@@ -161,17 +161,23 @@ async def test_nothing_connects_until_it_is_asked_something(ha: HomeAssistant):
         await _find(client)
         await _find(client)
         assert len(ha.tokens) == 1
-        assert ha.calls.count("get_states") == 1
     assert ha.open == 0
 
 
-async def test_what_is_known_is_refreshed_once_old(ha: HomeAssistant):
-    home = _home(ttl=0)
-    await home.tree()
-    await home.tree()
-    assert ha.calls.count("get_states") == 2
+async def test_a_change_is_seen_at_once(ha: HomeAssistant, monkeypatch):
+    states = copy.deepcopy(STATES)
+    actions = copy.deepcopy(ACTIONS["get_services"])
+    monkeypatch.setitem(RESPONSES, "get_states", states)
+    monkeypatch.setitem(ACTIONS, "get_services", actions)
+    async with McpClient(build(_home())) as client:
+        assert (await _find(client, path="light.lounge_lamp"))["found"][0]["state"] == "off"
+        states[1]["state"] = "on"
+        assert (await _find(client, path="light.lounge_lamp"))["found"][0]["state"] == "on"
+
+        assert (await _find_actions(client, integration=["mqtt"]))["total"] == 2
+        del actions["mqtt"]["dump"]
+        assert (await _find_actions(client, integration=["mqtt"]))["total"] == 1
     assert len(ha.tokens) == 1
-    await home.close()
 
 
 async def test_an_idle_connection_is_closed_and_the_token_asked_for_again(ha: HomeAssistant, monkeypatch):
@@ -184,7 +190,7 @@ async def test_an_idle_connection_is_closed_and_the_token_asked_for_again(ha: Ho
 
     monkeypatch.setattr(Server, "resolve_token", lease)
     config = Config(servers={"dev": Server("dev", "http://ha.example:8123", token_command="lease")})
-    home = Home("dev", None, config, 30, idle=0.02)
+    home = Home("dev", None, config, idle=0.02)
     for expected in (["first"], ["first", "second"]):
         await home.tree()
         assert ha.tokens == expected

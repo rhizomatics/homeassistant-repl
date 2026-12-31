@@ -129,32 +129,19 @@ class Home(Link):
     # What to say of the entities `find` goes through
     which = "and a disabled one has no state."
 
-    def __init__(self, server: str | None, token: str | None, config: Config, ttl: float, idle: float = IDLE) -> None:
-        super().__init__(server, token, config, idle)
-        self.ttl = ttl
-        self._cache: Cache | None = None
-
     async def tree(self, *, actions: bool = False) -> ApiObjTree:
-        """Home Assistant's entities, or its `actions`, no older than `ttl`.
-        Only the kind asked for is sure to be there: neither is held up by
-        the other, or fails with it."""
+        """Home Assistant's entities, or its `actions`, as they are now. Not
+        kept for a while, as the shell's are by its `ttl`: an agent looks
+        again to see what a change did. Only the kind asked for is there, so
+        neither is held up by the other, or fails with it."""
         async with self.use() as client:
-            if self._cache is None:
-                self._cache = Cache(client, self.ttl, with_actions=False)
-            if actions:
-                if self._cache.actions_are_stale():
-                    await self._cache.refresh_actions()
-            elif self._cache.is_stale():
-                await self._cache.refresh()
-            return ApiObjTree(self._cache)
+            cache = Cache(client, 0, with_actions=False)
+            await (cache.refresh_actions() if actions else cache.refresh())
+            return ApiObjTree(cache)
 
     async def find(self, path: str, *, object_type: str, limit: int, **filters: Any) -> dict[str, Any]:
         tree = await self.tree(actions=object_type == "action")
         return find(tree, path, object_type=object_type, limit=limit, **filters)
-
-    async def _disconnect(self) -> None:
-        self._cache = None
-        await super()._disconnect()
 
 
 @contextlib.contextmanager
