@@ -125,8 +125,8 @@ baf,Big Ass Fans,device,,binary_sensor; climate; fan; light; number; sensor; swi
 baidu,Baidu,not_set,,tts,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/baidu
 balay,Balay,virtual,,,,,,home_connect,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/balay
 balboa,Balboa Spa Client,device,,binary_sensor; climate; event; fan; light; select; switch; time,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/balboa
-bambu_lab,Bambu Lab,device,,binary_sensor; button; camera; light; sensor,,,1.1,,,,True,,https://github.com/home-assistant/core/tree/3951580df854c56e54bd9fbde37563bdd19a285b/homeassistant/components/bambu_lab
-bang_olufsen,Bang & Olufsen,device,action,binary_sensor; event; media_player; sensor,beolink_allstandby; beolink_expand; beolink_join; beolink_leave; beolink_unexpand,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/bang_olufsen
+bambu_lab,Bambu Lab,device,,binary_sensor; button; camera; light; sensor,,,1.1,,,,True,,https://github.com/home-assistant/core/tree/c60f2abf07265b5cbcefc59d118a39f4853ab12f/homeassistant/components/bambu_lab
+bang_olufsen,Bang & Olufsen,device,action,binary_sensor; event; media_player; sensor,beolink_allstandby; beolink_expand; beolink_join; beolink_leave; beolink_unexpand,bang_olufsen_websocket_event,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/bang_olufsen
 battery,Battery,system,,,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/battery
 bauknecht,Bauknecht,virtual,,,,,,whirlpool,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/bauknecht
 bayesian,Bayesian,service,action,binary_sensor,reload,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/bayesian
@@ -175,7 +175,7 @@ bsblan,BSB-LAN,device,action,button; climate; number; sensor; water_heater,set_h
 bswitch,BSwitch,virtual,,,,,,switchbee,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/bswitch
 bt_home_hub_5,BT Home Hub 5,not_set,,device_tracker,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/bt_home_hub_5
 bt_smarthub,BT Smart Hub,not_set,,device_tracker,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/bt_smarthub
-bthome,BTHome,not_set,,binary_sensor; event; sensor,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/bthome
+bthome,BTHome,not_set,,binary_sensor; event; sensor,,bthome_ble_event,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/bthome
 bticino,BTicino,virtual,,,,,,netatmo,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/bticino
 bubendorff,Bubendorff,virtual,,,,,,netatmo,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/bubendorff
 bugu,Bugu,virtual,,,,,,midea,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/bugu
@@ -262,7 +262,7 @@ ddwrt,DD-WRT,not_set,,device_tracker,,,,,,,,,https://github.com/home-assistant/c
 deako,Deako,not_set,,light,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/deako
 debug_console,Debug console,service,,,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/debug_console
 debugpy,Remote Python Debugger,service,action,,start,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/debugpy
-deconz,deCONZ,hub,action,alarm_control_panel; binary_sensor; button; climate; cover; fan; light; lock; number; scene; select; sensor; siren; switch,configure; device_refresh; remove_orphaned_entries,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/deconz
+deconz,deCONZ,hub,action,alarm_control_panel; binary_sensor; button; climate; cover; fan; light; lock; number; scene; select; sensor; siren; switch,configure; device_refresh; remove_orphaned_entries,deconz_alarm_event; deconz_event; deconz_presence_event; deconz_relative_rotary_event,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/deconz
 decora_wifi,Leviton Decora Wi-Fi,hub,,light,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/decora_wifi
 decorquip,Decorquip Dream,virtual,,,,,,motion_blinds,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/decorquip
 default_config,Default Config,system,,,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/default_config
@@ -313,7 +313,7 @@ duco,Duco,hub,,binary_sensor; fan; number; select; sensor; switch,,,1.1,,,,,,htt
 dunehd,Dune HD,device,,media_player,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/dunehd
 duotecno,Duotecno,hub,,binary_sensor; climate; cover; light; switch,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/duotecno
 duquesne_light,Duquesne Light,virtual,,,,,,opower,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/duquesne_light
-dvla,DVLA Vehicle Enquiry Service,service,,sensor,,,1.1,,,,True,,https://github.com/home-assistant/core/tree/3951580df854c56e54bd9fbde37563bdd19a285b/homeassistant/components/dvla
+dvla,DVLA Vehicle Enquiry Service,service,,sensor,,,1.1,,,,True,,https://github.com/home-assistant/core/tree/c60f2abf07265b5cbcefc59d118a39f4853ab12f/homeassistant/components/dvla
 dwd_weather_warnings,Deutscher Wetterdienst (DWD) Weather Warnings,service,,sensor,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/dwd_weather_warnings
 dynalite,Philips Dynalite,not_set,action,cover; light; switch,request_area_preset; request_channel_level,dynalite_packet; dynalite_preset,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/dynalite
 dyson_infrared,Dyson Infrared,device,,fan,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/dyson_infrared
@@ -433,7 +433,7 @@ fluss,Fluss+,not_set,,button; cover,,,1.1,,,,,,https://github.com/home-assistant
 flux,Flux,not_set,,switch,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/flux
 flux_led,Magic Home,not_set,action,button; light; number; select; sensor; switch,set_custom_effect; set_music_mode; set_zones,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/flux_led
 folder,Folder,service,,sensor,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/folder
-folder_watcher,Folder watcher,not_set,,event,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/folder_watcher
+folder_watcher,Folder watcher,not_set,,event,,folder_watcher,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/folder_watcher
 fonte_flamme,Fonte Flamme,virtual,,,,,,palazzetti,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/fonte_flamme
 foobot,Foobot,not_set,,sensor,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/foobot
 foreca,Foreca,service,action,sensor; weather,get_15_minute_forecast; get_3_hour_forecast; get_air_quality_forecast; get_forecasts_extra; get_minute_forecast,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/foreca
@@ -600,7 +600,7 @@ hr_energy_qube,Qube heat pump,hub,,binary_sensor; select; sensor; switch; water_
 html5,HTML5 Push Notifications,service,action,event; notify,dismiss_message; send_message,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/html5
 http,HTTP,system,,,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/http
 huawei_lte,Huawei LTE,device,action,binary_sensor; button; device_tracker; notify; select; sensor; switch,resume_integration; suspend_integration,,3.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/huawei_lte
-hue,Philips Hue,hub,action,binary_sensor; event; light; scene; select; sensor; switch,activate_scene; hue_activate_scene,,1.2,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/hue
+hue,Philips Hue,hub,action,binary_sensor; event; light; scene; select; sensor; switch,activate_scene; hue_activate_scene,hue_event,1.2,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/hue
 hue_ble,Philips Hue BLE,device,,light,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/hue_ble
 huisbaasje,EnergyFlip,device,,sensor,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/huisbaasje
 humidifier,Humidifier,entity,entity; action,,set_humidity; set_mode; toggle; turn_off; turn_on,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/humidifier
@@ -798,14 +798,14 @@ luftdaten,Sensor.Community,device,,sensor,,,1.1,,,,,,https://github.com/home-ass
 lunatone,Lunatone,hub,,binary_sensor; light; sensor,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/lunatone
 lupusec,Lupus Electronics LUPUSEC,hub,,alarm_control_panel; binary_sensor; switch,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/lupusec
 lutron,Lutron,hub,,binary_sensor; cover; event; fan; light; scene; select; switch,,lutron_event,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/lutron
-lutron_caseta,Lutron Caséta,hub,,binary_sensor; button; cover; event; fan; light; scene; switch,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/lutron_caseta
+lutron_caseta,Lutron Caséta,hub,,binary_sensor; button; cover; event; fan; light; scene; switch,,lutron_caseta_button_event,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/lutron_caseta
 luxaflex,Luxaflex,virtual,,,,,,hunterdouglas_powerview,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/luxaflex
 lw12wifi,LAGUTE LW-12,not_set,,light,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/lw12wifi
 lyngdorf,Lyngdorf,device,,media_player; number; remote; select; sensor,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/lyngdorf
 lyric,Honeywell Lyric,hub,action,binary_sensor; climate; select; sensor; switch,set_hold_time,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/lyric
 madeco,Madeco,virtual,,,,,,motion_blinds,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/madeco
 madvr,madVR Envy,device,,binary_sensor; remote; sensor,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/madvr
-mailgun,Mailgun,service,,notify,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/mailgun
+mailgun,Mailgun,service,,notify,,mailgun_message_received,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/mailgun
 manual,Manual alarm control panel,helper,,alarm_control_panel,,manual_alarm_bad_code_attempt,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/manual
 manual_mqtt,Manual MQTT alarm control panel,not_set,,alarm_control_panel,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/manual_mqtt
 map_tiles,Map tiles,system,,,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/map_tiles
@@ -854,7 +854,7 @@ mikrotik,MikroTik,device,,binary_sensor; button; device_tracker; select; sensor;
 mill,Mill,not_set,action,climate; number; sensor,set_room_temperature,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/mill
 min_max,Min/Max,helper,action,sensor,reload,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/min_max
 minecraft_server,Minecraft Server,service,,binary_sensor; sensor,,,3.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/minecraft_server
-minio,Minio,not_set,action,,get; put; remove,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/minio
+minio,Minio,not_set,action,,get; put; remove,minio,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/minio
 mitsubishi_comfort,Mitsubishi Comfort,hub,,climate,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/mitsubishi_comfort
 mjpeg,MJPEG IP Camera,not_set,,camera,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/mjpeg
 moat,Moat,device,,sensor,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/moat
@@ -901,7 +901,7 @@ nad,NAD,not_set,,media_player,,,,,,,,,https://github.com/home-assistant/core/tre
 nad_infrared,NAD Infrared,device,,media_player,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/nad_infrared
 nam,Nettigo Air Monitor,device,,button; sensor,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/nam
 namecheapdns,Namecheap DynamicDNS,service,,,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/namecheapdns
-nanoleaf,Nanoleaf,device,,button; event; light,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/nanoleaf
+nanoleaf,Nanoleaf,device,,button; event; light,,nanoleaf_event,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/nanoleaf
 nasweb,NASweb,hub,,alarm_control_panel; climate; sensor; switch,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/nasweb
 nature_remo,Nature Remo,hub,,sensor,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/nature_remo
 neato,Neato Botvac,hub,action,button; camera; sensor; switch; vacuum,custom_cleaning,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/neato
@@ -910,7 +910,7 @@ neff,Neff,virtual,,,,,,home_connect,,,,,https://github.com/home-assistant/core/t
 neo,Neo,virtual,,,,,,shelly,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/neo
 neopool,NeoPool,hub,action,binary_sensor; button; light; number; select; sensor; switch; time,get_device_time; set_device_time,,6.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/neopool
 ness_alarm,Ness Alarm,not_set,action,alarm_control_panel; binary_sensor,aux; panic,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/ness_alarm
-nest,Google Nest,hub,action,camera; climate; event; sensor,set_fan_timer,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/nest
+nest,Google Nest,hub,action,camera; climate; event; sensor,set_fan_timer,nest_event,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/nest
 netatmo,Netatmo,hub,action,binary_sensor; button; camera; climate; cover; fan; light; select; sensor; switch,clear_temperature_setting; register_webhook; set_camera_light; set_person_away; set_persons_home; set_preset_mode_with_end_datetime; set_schedule; set_temperature_with_end_datetime; set_temperature_with_time_period; unregister_webhook,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/netatmo
 netdata,Netdata,not_set,,sensor,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/netdata
 netgear,NETGEAR,hub,,button; device_tracker; sensor; switch; update,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/netgear
@@ -1045,7 +1045,7 @@ philips_js,Philips TV,device,,binary_sensor; light; media_player; remote; switch
 pi_hole,Pi-hole,device,action,binary_sensor; sensor; switch; update,disable,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/pi_hole
 picnic,Picnic,service,action,sensor; todo,add_product,,1.2,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/picnic
 picotts,Pico TTS,service,,tts,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/picotts
-pilight,Pilight,not_set,action,binary_sensor; light; sensor; switch,send,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/pilight
+pilight,Pilight,not_set,action,binary_sensor; light; sensor; switch,send,pilight_received,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/pilight
 pinecil,Pinecil,virtual,,,,,,iron_os,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/pinecil
 ping,Ping (ICMP),service,,binary_sensor; device_tracker; sensor,,,1.2,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/ping
 pioneer,Pioneer,not_set,,media_player,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/pioneer
@@ -1252,7 +1252,7 @@ sleep_as_android,Sleep as Android,service,,event; sensor,,,1.1,,,,,,https://gith
 sleepiq,SleepIQ,hub,,binary_sensor; button; light; number; select; sensor; switch,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/sleepiq
 slide,Slide,not_set,,cover,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/slide
 slide_local,Slide Local,device,,button; cover; switch,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/slide_local
-slimproto,SlimProto (Squeezebox players),device,,media_player,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/slimproto
+slimproto,SlimProto (Squeezebox players),device,,media_player,,slimproto_event,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/slimproto
 sma,SMA Solar,device,,sensor,,,1.2,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/sma
 smappee,Smappee,hub,,binary_sensor; sensor; switch,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/smappee
 smarla,Swing2Sleep Smarla,device,,button; number; sensor; switch; update,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/smarla
@@ -1288,7 +1288,7 @@ songpal,Sony Songpal,device,action,media_player,set_sound_setting,,1.1,,,,,,http
 sonos,Sonos,hub,action,binary_sensor; button; media_player; number; select; sensor; switch,clear_sleep_timer; get_queue; play_queue; remove_from_queue; restore; set_sleep_timer; snapshot; update_alarm,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/sonos
 sony_infrared,Sony Infrared,device,,media_player,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/sony_infrared
 sony_projector,Sony Projector,not_set,,switch,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/sony_projector
-sony_tv_rs232,Sony TV RS-232,device,,media_player,,,1.1,,,,True,,https://github.com/home-assistant/core/tree/3951580df854c56e54bd9fbde37563bdd19a285b/homeassistant/components/sony_tv_rs232
+sony_tv_rs232,Sony TV RS-232,device,,media_player,,,1.1,,,,True,,https://github.com/home-assistant/core/tree/c60f2abf07265b5cbcefc59d118a39f4853ab12f/homeassistant/components/sony_tv_rs232
 soundtouch,Bose SoundTouch,device,action,media_player,add_zone_slave; create_zone; play_everywhere; remove_zone_slave,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/soundtouch
 spaceapi,SpaceAPI,service,,,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/spaceapi
 spc,Vanderbilt SPC,not_set,,alarm_control_panel; binary_sensor,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/spc
@@ -1357,7 +1357,7 @@ tami4,Tami4 Edge / Edge+,device,,button; sensor,,,1.1,,,,,,https://github.com/ho
 tank_utility,Tank Utility,not_set,,sensor,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/tank_utility
 tankerkoenig,Tankerkoenig,service,action,binary_sensor; sensor,get_opening_times,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/tankerkoenig
 tapsaff,Taps Aff,not_set,,binary_sensor,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/tapsaff
-tasmota,Tasmota,not_set,,binary_sensor; camera; cover; fan; light; sensor; switch,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/tasmota
+tasmota,Tasmota,not_set,,binary_sensor; camera; cover; fan; light; sensor; switch,,tasmota_event,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/tasmota
 tautulli,Tautulli,hub,,sensor,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/tautulli
 tcp,TCP,not_set,,binary_sensor; sensor,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/tcp
 technove,TechnoVE,device,,binary_sensor; number; sensor; switch,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/technove
@@ -1439,7 +1439,7 @@ tts,Text-to-speech (TTS),entity,entity; action,notify,clear_cache; say; speak,,,
 turbofonte,TurboFonte,virtual,,,,,,palazzetti,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/turbofonte
 tuya,Tuya,hub,action,alarm_control_panel; binary_sensor; button; camera; climate; cover; event; fan; humidifier; light; number; scene; select; sensor; siren; switch; vacuum; valve,get_feeder_meal_plan; set_feeder_meal_plan,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/tuya
 twentemilieu,Twente Milieu,service,,calendar; sensor,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/twentemilieu
-twilio,Twilio,service,,,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/twilio
+twilio,Twilio,service,,,,twilio_data_received,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/twilio
 twilio_call,Twilio Call,not_set,,notify,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/twilio_call
 twilio_sms,Twilio SMS,not_set,,notify,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/twilio_sms
 twinkly,Twinkly,device,,light; select,,,1.2,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/twinkly
@@ -1532,7 +1532,7 @@ webmin,Webmin,device,,sensor,,,1.1,,,,,,https://github.com/home-assistant/core/t
 webostv,LG webOS TV,device,action,media_player; notify; switch,button; command; select_sound_output,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/webostv
 websocket_api,Home Assistant WebSocket API,system,,sensor,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/websocket_api
 weheat,Weheat,hub,,binary_sensor; sensor,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/weheat
-wemo,Belkin WeMo,not_set,action,binary_sensor; fan; light; sensor; switch,reset_filter_life; set_humidity,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/wemo
+wemo,Belkin WeMo,not_set,action,binary_sensor; fan; light; sensor; switch,reset_filter_life; set_humidity,wemo_subscription_event,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/wemo
 whirlpool,Whirlpool Appliances,hub,,binary_sensor; button; climate; light; number; select; sensor,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/whirlpool
 whisper,Whisper,virtual,,,,,,wyoming,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/whisper
 whois,Whois,service,,sensor,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/whois
@@ -1561,7 +1561,7 @@ xbox,Xbox,hub,,binary_sensor; image; media_player; remote; sensor,,,1.3,,,,,,htt
 xeoma,Xeoma,not_set,,camera,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/xeoma
 xiaomi,Xiaomi,not_set,,camera; device_tracker,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/xiaomi
 xiaomi_aqara,Xiaomi Gateway (Aqara),hub,action,binary_sensor; cover; light; lock; sensor; switch,add_device; play_ringtone; remove_device; stop_ringtone,xiaomi_aqara.click; xiaomi_aqara.cube_action; xiaomi_aqara.motion; xiaomi_aqara.movement,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/xiaomi_aqara
-xiaomi_ble,Xiaomi BLE,device,,binary_sensor; event; sensor,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/xiaomi_ble
+xiaomi_ble,Xiaomi BLE,device,,binary_sensor; event; sensor,,xiaomi_ble_event,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/xiaomi_ble
 xiaomi_miio,Xiaomi Home,hub,action,air_quality; alarm_control_panel; binary_sensor; button; device_tracker; fan; humidifier; light; number; remote; select; sensor; switch; vacuum,fan_reset_filter; fan_set_extra_features; light_eyecare_mode_off; light_eyecare_mode_on; light_night_light_mode_off; light_night_light_mode_on; light_reminder_off; light_reminder_on; light_set_delayed_turn_off; light_set_scene; remote_learn_command; remote_set_led_off; remote_set_led_on; switch_set_power_mode; switch_set_power_price; switch_set_wifi_led_off; switch_set_wifi_led_on; vacuum_clean_segment; vacuum_clean_zone; vacuum_goto; vacuum_remote_control_move; vacuum_remote_control_move_step; vacuum_remote_control_start; vacuum_remote_control_stop,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/xiaomi_miio
 xiaomi_tv,Xiaomi TV,not_set,,media_player,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/xiaomi_tv
 xiaomi_weather,Xiaomi Weather,service,,weather,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/xiaomi_weather
@@ -1579,19 +1579,19 @@ yardian,Yardian,device,action,binary_sensor; button; sensor; switch,start_irriga
 yeelight,Yeelight,device,action,binary_sensor; light,set_auto_delay_off_scene; set_color_flow_scene; set_color_scene; set_color_temp_scene; set_hsv_scene; set_mode; set_music_mode; start_flow,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/yeelight
 yeelightsunflower,Yeelight Sunflower,not_set,,light,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/yeelightsunflower
 yi,Yi Home Cameras,device,,camera,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/yi
-yolink,YoLink,hub,action,binary_sensor; climate; cover; light; lock; number; select; sensor; siren; switch; valve,play_on_speaker_hub,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/yolink
+yolink,YoLink,hub,action,binary_sensor; climate; cover; light; lock; number; select; sensor; siren; switch; valve,play_on_speaker_hub,yolink_event,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/yolink
 yoto,Yoto,hub,,binary_sensor; media_player; number; select; sensor; switch; time,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/yoto
 youless,YouLess,device,,sensor,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/youless
 youtube,YouTube,service,,sensor,,,2.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/youtube
 zabbix,Zabbix,not_set,,sensor,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/zabbix
 zamg,GeoSphere Austria,service,,sensor; weather,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/zamg
 zbox_hub,Z-Box Hub,virtual,,,,,,fibaro,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/zbox_hub
-zendure,Zendure,device,,binary_sensor; sensor,,,1.1,,,,True,,https://github.com/home-assistant/core/tree/3951580df854c56e54bd9fbde37563bdd19a285b/homeassistant/components/zendure
+zendure,Zendure,device,,binary_sensor; sensor,,,1.1,,,,True,,https://github.com/home-assistant/core/tree/c60f2abf07265b5cbcefc59d118a39f4853ab12f/homeassistant/components/zendure
 zengge,Zengge,system,,light,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/zengge
 zeroconf,Zero-configuration networking (zeroconf),system,,,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/zeroconf
 zerproc,Zerproc,hub,,light,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/zerproc
 zeversolar,Zeversolar,device,,sensor,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/zeversolar
-zha,Zigbee Home Automation,hub,action,alarm_control_panel; binary_sensor; button; climate; cover; device_tracker; event; fan; infrared; light; lock; number; select; sensor; siren; switch; update; valve,clear_lock_user_code; disable_lock_user_code; enable_lock_user_code; issue_zigbee_cluster_command; issue_zigbee_group_command; permit; remove; set_lock_user_code; set_zigbee_cluster_attribute; warning_device_squawk; warning_device_warn,,5.2,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/zha
+zha,Zigbee Home Automation,hub,action,alarm_control_panel; binary_sensor; button; climate; cover; device_tracker; event; fan; infrared; light; lock; number; select; sensor; siren; switch; update; valve,clear_lock_user_code; disable_lock_user_code; enable_lock_user_code; issue_zigbee_cluster_command; issue_zigbee_group_command; permit; remove; set_lock_user_code; set_zigbee_cluster_attribute; warning_device_squawk; warning_device_warn,zha_event,5.2,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/zha
 zhong_hong,ZhongHong,hub,,climate,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/zhong_hong
 ziggo_mediabox_xl,Ziggo Mediabox XL,not_set,,media_player,,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/ziggo_mediabox_xl
 zimi,zimi,hub,,cover; fan; light; sensor; switch,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/zimi
@@ -1601,5 +1601,5 @@ zondergas,ZonderGas,virtual,,,,,,energyzero,,,,,https://github.com/home-assistan
 zone,Zone,system,entity; action,,reload,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/zone
 zoneminder,ZoneMinder,not_set,action,binary_sensor; camera; sensor; switch,set_run_state,,,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/zoneminder
 zonneplan,Zonneplan,hub,action,binary_sensor; number; select; sensor,get_electricity_prices,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/zonneplan
-zwave_js,Z-Wave,hub,action,binary_sensor; button; climate; cover; event; fan; humidifier; light; lock; number; select; sensor; siren; switch; update,bulk_set_partial_config_parameters; clear_lock_usercode; delete_all_credentials; delete_all_users; delete_credential; delete_user; get_credential_capabilities; get_lock_usercode; get_users; invoke_cc_api; multicast_set_value; ping; refresh_notifications; refresh_value; reset_meter; set_config_parameter; set_credential; set_lock_configuration; set_lock_usercode; set_user; set_value,zwave_js_device_added_to_registry,1.2,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/zwave_js
+zwave_js,Z-Wave,hub,action,binary_sensor; button; climate; cover; event; fan; humidifier; light; lock; number; select; sensor; siren; switch; update,bulk_set_partial_config_parameters; clear_lock_usercode; delete_all_credentials; delete_all_users; delete_credential; delete_user; get_credential_capabilities; get_lock_usercode; get_users; invoke_cc_api; multicast_set_value; ping; refresh_notifications; refresh_value; reset_meter; set_config_parameter; set_credential; set_lock_configuration; set_lock_usercode; set_user; set_value,zwave_js_device_added_to_registry; zwave_js_notification; zwave_js_value_notification; zwave_js_value_updated,1.2,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/zwave_js
 zwave_me,Z-Wave.Me,hub,,binary_sensor; button; climate; cover; fan; light; lock; number; sensor; siren; switch,,,1.1,,,,,,https://github.com/home-assistant/core/tree/2026.12.3/homeassistant/components/zwave_me

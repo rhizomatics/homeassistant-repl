@@ -2105,6 +2105,11 @@ with each other for point releases</p>
 <li><strong>A timeout now stops code that never waits</strong>, such as a loop that doesn't end, which would hold up all of Home Assistant until it was restarted. For <code>ha-repl exec -t SECONDS</code>, and <code>exec</code> in <code>ha-repl mcp live</code>, where it's 30 seconds unless changed</li>
 <li>Ctrl-C and the Stop button still can't reach such code, so the interactive shell, which has no timeout, isn't covered</li>
 <li>Needs the Live Server at this version, and not on Windows</li>
+<li><strong>Look up the events Home Assistant fires</strong>, with <code>ha-repl find --type event</code>, or <code>find_events</code> in both MCP servers. Home Assistant accepts any name when something listens for an event, so a misspelt one never runs, with no error</li>
+<li>Uses the <a href="https://homeassistant-repl.rhizomatics.org.uk/events/">Event Catalogue</a>, a copy of which now comes with <code>ha-repl</code>, so works with no Home Assistant to connect to</li>
+<li>With one, it counts each event's listeners, and shows any for an event that isn't in the catalogue, with what may have been meant</li>
+<li>The agent skill says to look here before listening for an event</li>
+<li><strong>24 more events in the Event Catalogue</strong>, among them <code>hue_event</code>, <code>deconz_event</code>, <code>nest_event</code>, <code>zha_event</code> and three of Z-Wave JS's. It had missed those fired with a constant that isn't named <code>EVENT_*</code></li>
 </ul>
 <h1 id="161">1.6.1<a class="headerlink" href="#161" title="Permanent link">&para;</a></h1>
 <h2 id="-bug-fixes">🐛 Bug fixes<a class="headerlink" href="#-bug-fixes" title="Permanent link">&para;</a></h2>

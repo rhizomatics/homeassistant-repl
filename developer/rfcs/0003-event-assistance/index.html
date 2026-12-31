@@ -1278,6 +1278,17 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#phase-2-looking-events-up-170" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Phase 2: Looking Events Up, 1.7.0
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -2398,7 +2409,7 @@
 <li><strong>Probable</strong>, from heuristics, and only for a value shaped like an event type (no spaces or <code>/</code>, with a <code>_</code> or <code>.</code>): named in a function that fires a variable, as timer's events are, or starting with its integration's domain. A single word, or a value with spaces or a <code>/</code>, is probably not an event</li>
 </ul>
 </li>
-<li>Event types fired as string literals, with no constant, are added as certain events</li>
+<li>Event types fired as string literals, with no constant, are added as certain events, as are those fired with a constant of another name, such as <code>ATTR_HUE_EVENT</code>, since 1.7.0</li>
 <li><code>dev/events/overrides.toml</code> corrects entries by module and constant, and adds events no scan of core can find. An override that matches nothing is reported, so a stale one is noticed</li>
 <li>A weekly GitHub Action scans the latest release and opens a pull request when the catalogue changes - its entries, not just the release or line numbers, which any release moves. Each entry stores its file and line, and one <code>source_url</code> template makes the links, so the catalogue isn't rewritten for each release. Merging it publishes the page with the docs</li>
 <li>The page, <code>/events/</code>, has CSV and JSON downloads. It was unlisted while under review, and is now in the top menu, the sitemap, site search and <code>llms.txt</code>, with <code>llms-full.txt</code> given its standard and entity events only</li>
@@ -2409,17 +2420,25 @@
 <li><code>mobile_app_notification_action</code> and <code>ios.action_fired</code>. The Companion apps name these, and fire them through <code>mobile_app</code>'s generic <code>fire_event</code> webhook, so they're only in core's source as data. They are in <code>overrides.toml</code>, the first of a class: events named outside Home Assistant</li>
 <li><code>persistent_notifications_updated</code>, which nothing in core fires on the bus. It's the name of a dispatcher signal, so the listener is waiting for an event that never comes: the case <a href="#biggest-issue">Biggest Issue</a> describes, seen in a real installation</li>
 </ul>
+<h3 id="phase-2-looking-events-up-170">Phase 2: Looking Events Up, 1.7.0<a class="headerlink" href="#phase-2-looking-events-up-170" title="Permanent link">&para;</a></h3>
+<p><code>ha-repl find --type event</code>, and <code>find_events</code> in both of <a href="../0005-mcp-server/">RFC0005</a>'s MCP servers, search the catalogue by event type, constant or integration. They add how many listeners a running Home Assistant has for each, and any listened for that the catalogue lacks, with the nearest event to one that may be misspelt. A name the catalogue has as something else, such as an event entity's <code>event_type</code>, is explained.</p>
+<ul>
+<li><code>src/homeassistant_repl/event_catalogue.json</code> is the package's copy, less what isn't a name and the evidence for each. <code>dev/catalogues.py</code> writes it with the catalogue, and a test checks they match</li>
+<li>The listeners are from the REST API's <code>/api/events</code>. Without a Home Assistant to ask, the catalogue is still searched, and a note says why there are no listeners</li>
+<li>An event that isn't in the catalogue is never called wrong, as custom integrations aren't covered</li>
+</ul>
+<p>Still to consider, once this has been used: an event's data fields, by reading the names, and not the values, from those the recorder has kept.</p>
 <h2 id="architecture-nobody-owns-an-event-type">Architecture: Nobody Owns an Event Type<a class="headerlink" href="#architecture-nobody-owns-an-event-type" title="Permanent link">&para;</a></h2>
 <p>Firing is as unchecked as listening. Beyond a 64 character limit, <code>async_fire</code> accepts any event type from any caller, so an integration, or a live mode snippet, can fire <code>homeassistant_stop</code> or another integration's events, and every listener for it runs. Firing from outside needs an admin, through the websocket <code>fire_event</code> command or the REST API, and is marked <code>origin=remote</code>, but almost no listener checks that.</p>
 <p>Event types have no namespaces, owners or schemas. The catalogue can supply the first part: which integration declares and fires each event type. With that, "fired by an integration that doesn't own it" is something a tool can point out, whether <code>ha-repl</code> when a snippet fires one, or a check across the catalogue itself.</p>
 <h2 id="open-questions">Open Questions<a class="headerlink" href="#open-questions" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Where the job runs: a GitHub Action in this repo, against the latest Home Assistant release, beta, or both? <em>Phase 1: this repo, the latest release, weekly</em></li>
-<li>Does the JSON ship inside the <code>homeassistant-repl</code> package, be fetched from the docs site, or both?</li>
+<li>Does the JSON ship inside the <code>homeassistant-repl</code> package, be fetched from the docs site, or both? <em>Phase 2: inside the package, so it works offline and tells nobody what's looked up. It's as old as the installed version, so an answer says which release it's from</em></li>
 <li>The overrides file's format: per integration, per constant, or per event type? <em>Phase 1: per module and constant, or event type for one with no constant</em></li>
 <li>Should Marketplace integrations be included later, for example the most installed ones from the Marketplace's own index?</li>
 <li>Events named outside Home Assistant, such as the Companion apps', can only come from overrides. Is there a source to take them from, such as the Companion app documentation?</li>
-<li>Should <code>ha-repl</code> warn when a snippet fires an event type the catalogue says another integration owns, or a core lifecycle event?</li>
+<li>Should <code>ha-repl</code> warn when a snippet fires an event type the catalogue says another integration owns, or a core lifecycle event? <em>Not for now: tests do that on purpose</em></li>
 </ol>
 
 
