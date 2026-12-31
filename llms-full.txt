@@ -39,17 +39,7 @@ This is primarily for developers of custom components, and their LLM agents, tho
 
 Get started with a single line at [Quick Start](https://homeassistant-repl.rhizomatics.org.uk/quick_start/)
 
-## Try It
-
-Start a throwaway Home Assistant on your own machine, with demo devices and your integration in it, and explore it from the inside. It needs only [uv](https://docs.astral.sh/uv/), and deletes itself after 4 hours:
-
-```bash
-uv tool install homeassistant-repl
-ha-repl scratch start --component custom_components/mything
-ha-repl live
-```
-
-Leave out `--component` to explore Home Assistant itself. See [Scratch Home Assistant](https://homeassistant-repl.rhizomatics.org.uk/usage/scratch/).
+No Home Assistant to try it on? `ha-repl scratch start` starts a [throwaway one](https://homeassistant-repl.rhizomatics.org.uk/usage/scratch/) on your own machine.
 
 ## Features
 
@@ -555,7 +545,7 @@ Try it once with something harmless, such as `1 + 1`, before relying on it. If y
 
 You're working on a custom component for the [Home Assistant Marketplace](https://www.home-assistant.io/integrations/marketplace/), and the agent is writing code with you. With `ha-repl` it can try an expression on a live instance before putting it in the code, see how the component actually behaved with real configuration, and reproduce an issue someone has reported.
 
-Give it a development instance, never the one running your house. The quickest is a [scratch Home Assistant](https://homeassistant-repl.rhizomatics.org.uk/usage/scratch/index.md): `ha-repl scratch start --component custom_components/mycomponent` starts one on your machine, with your component and demo devices in it, and the skill has an agent start its own. A devcontainer, or a preview environment that starts Home Assistant with your component and `ha_repl_server` already installed, means the agent can call services and change things without anything real at stake.
+Give it a development instance, never the one running your house. The quickest is a [scratch Home Assistant](https://homeassistant-repl.rhizomatics.org.uk/usage/scratch/index.md). A devcontainer, or a preview environment that starts Home Assistant with your component and `ha_repl_server` already installed, means the agent can call services and change things without anything real at stake.
 
 A repository can carry everything the agent needs, so anyone who clones it, and their agent, gets the same set-up:
 
@@ -1004,47 +994,7 @@ ha-repl scratch stop
 
 It needs [uv](https://docs.astral.sh/uv/getting-started/installation/), and Linux, macOS or WSL. There's no container, so Docker isn't needed. The first start downloads Home Assistant, which takes a minute or two. After that it's ready in about 20 seconds. Allow about 1 GB of disk and 330 MB of memory while it's there.
 
-## Exploring from the Inside
-
-Some of what Home Assistant does isn't clear from its source: it depends on what is loaded, on which class overrides what, and on the order things happen in. It's often quicker to ask one that's running. Here nothing is at stake, so you can go further than looking.
-
-What does a light make of a colour it's given?
-
-```bash
-ha-repl exec - <<'PY'
-await hass.services.async_call("light", "turn_on", {"entity_id": "light.bed_light", "rgb_color": [255, 128, 0]}, blocking=True)
-{str(k): v for k, v in hass.states.get("light.bed_light").attributes.items() if "color" in k}
-PY
-```
-
-The answer has the colour converted to `hs_color` and `xy_color`, and `color_mode` changed to `hs`.
-
-Which of an entity's own methods does Home Assistant call for that, and in what order? Wrap them, and see:
-
-```bash
-ha-repl exec - <<'PY'
-async def order(hass, entity_id):
-    entity = hass.data["entity_components"]["light"].get_entity(entity_id)
-    called = []
-    for name in dir(type(entity)):
-        method = getattr(entity, name) if name.startswith("async_") else None
-        if callable(method):
-            def watched(*args, _name=name, _method=method, **kwargs):
-                called.append(_name)
-                return _method(*args, **kwargs)
-            setattr(entity, name, watched)
-    await hass.services.async_call("light", "turn_on", {"entity_id": entity_id}, blocking=True)
-    return called
-
-await order(hass, "light.kitchen_lights")
-PY
-```
-
-```text
-['async_request_call', 'async_set_context', 'async_turn_on', 'async_write_ha_state']
-```
-
-`ha-repl scratch restart` puts everything you've changed in memory back as it was. For the object tree, `show()`, and `thing??` for a link to the source, use [the live shell](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/index.md).
+To see what you can find out with it, see [Exploring from the Inside](https://homeassistant-repl.rhizomatics.org.uk/usage/exploring/index.md).
 
 ## With Your Integration
 
@@ -1107,6 +1057,62 @@ The [skill](https://homeassistant-repl.rhizomatics.org.uk/usage/agents/#the-skil
 **It isn't a sandbox.** Home Assistant and your integration run as you, with everything you can reach, just as they do under `pytest`. Don't use it to try code you don't trust.
 
 Only your own machine can connect to it, and its token is in a file only you can read. It isn't cut off from the network: Home Assistant and your integration can still reach out. For something others can open, or with add-ons or an MQTT broker, use a devcontainer or a preview environment.
+
+# Exploring from the Inside
+
+Some of what Home Assistant does isn't clear from its source: it depends on what is loaded, on which class overrides what, and on the order things happen in. It's often quicker to ask one that's running.
+
+Use a [scratch Home Assistant](https://homeassistant-repl.rhizomatics.org.uk/usage/scratch/index.md) for this. Nothing is at stake there, so you can go further than looking, and it has the demo devices these examples use:
+
+```bash
+ha-repl scratch start
+```
+
+## What an Action Really Does
+
+What does a light make of a colour it's given?
+
+```bash
+ha-repl exec - <<'PY'
+await hass.services.async_call("light", "turn_on", {"entity_id": "light.bed_light", "rgb_color": [255, 128, 0]}, blocking=True)
+{str(k): v for k, v in hass.states.get("light.bed_light").attributes.items() if "color" in k}
+PY
+```
+
+The answer has the colour converted to `hs_color` and `xy_color`, and `color_mode` changed to `hs`.
+
+## What Is Called, and in What Order
+
+Which of an entity's own methods does Home Assistant call for that, and in what order? Wrap them, and see:
+
+```bash
+ha-repl exec - <<'PY'
+async def order(hass, entity_id):
+    entity = hass.data["entity_components"]["light"].get_entity(entity_id)
+    called = []
+    for name in dir(type(entity)):
+        method = getattr(entity, name) if name.startswith("async_") else None
+        if callable(method):
+            def watched(*args, _name=name, _method=method, **kwargs):
+                called.append(_name)
+                return _method(*args, **kwargs)
+            setattr(entity, name, watched)
+    await hass.services.async_call("light", "turn_on", {"entity_id": entity_id}, blocking=True)
+    return called
+
+await order(hass, "light.kitchen_lights")
+PY
+```
+
+```text
+['async_request_call', 'async_set_context', 'async_turn_on', 'async_write_ha_state']
+```
+
+## Going Further
+
+- `ha-repl scratch restart` puts everything you've changed in memory back as it was
+- For the object tree, `show()`, and `thing??` for a link to the source, use [the live shell](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/index.md)
+- To do the same with your own integration, [start one with it in](https://homeassistant-repl.rhizomatics.org.uk/usage/scratch/#with-your-integration)
 # Reference
 
 # Live Mode

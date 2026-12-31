@@ -1690,6 +1690,8 @@
       
         
       
+        
+      
     
     
     
@@ -1844,6 +1846,36 @@
   
   
     <li class="md-nav__item">
+      <a href="../exploring/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m7 17 3.2-6.8L17 7l-3.2 6.8zm5-5.9a.9.9 0 0 0-.9.9.9.9 0 0 0 .9.9.9.9 0 0 0 .9-.9.9.9 0 0 0-.9-.9M12 2a10 10 0 0 1 10 10 10 10 0 0 1-10 10A10 10 0 0 1 2 12 10 10 0 0 1 12 2m0 2a8 8 0 0 0-8 8 8 8 0 0 0 8 8 8 8 0 0 0 8-8 8 8 0 0 0-8-8"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+    Exploring from the Inside
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../obj_tree/" class="md-nav__link">
         
   
@@ -1936,17 +1968,6 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc">
-      
-        <li class="md-nav__item">
-  <a href="#exploring-from-the-inside" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Exploring from the Inside
-      
-    </span>
-  </a>
-  
-</li>
       
         <li class="md-nav__item">
   <a href="#with-your-integration" class="md-nav__link">
@@ -2079,7 +2100,7 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10_8" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10_9" >
         
           
           <div class="md-nav__link md-nav__container">
@@ -2103,14 +2124,14 @@
             </a>
             
               
-              <label class="md-nav__link " for="__nav_10_8" id="__nav_10_8_label" tabindex="">
+              <label class="md-nav__link " for="__nav_10_9" id="__nav_10_9_label" tabindex="">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_10_8_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_10_8">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_10_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10_9">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2326,41 +2347,12 @@
 </span></code></pre></div>
 <p><code>stop</code> deletes everything. If you forget, it does that by itself after 4 hours.</p>
 <p>It needs <a href="https://docs.astral.sh/uv/getting-started/installation/" class="external">uv</a>, and Linux, macOS or WSL. There's no container, so Docker isn't needed. The first start downloads Home Assistant, which takes a minute or two. After that it's ready in about 20 seconds. Allow about 1 GB of disk and 330 MB of memory while it's there.</p>
-<h2 id="exploring-from-the-inside">Exploring from the Inside<a class="headerlink" href="#exploring-from-the-inside" title="Permanent link">&para;</a></h2>
-<p>Some of what Home Assistant does isn't clear from its source: it depends on what is loaded, on which class overrides what, and on the order things happen in. It's often quicker to ask one that's running. Here nothing is at stake, so you can go further than looking.</p>
-<p>What does a light make of a colour it's given?</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ha-repl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;'PY'</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="s">await hass.services.async_call("light", "turn_on", {"entity_id": "light.bed_light", "rgb_color": [255, 128, 0]}, blocking=True)</span>
-</span><span id="__span-3-3"><a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="s">{str(k): v for k, v in hass.states.get("light.bed_light").attributes.items() if "color" in k}</span>
-</span><span id="__span-3-4"><a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="s">PY</span>
-</span></code></pre></div>
-<p>The answer has the colour converted to <code>hs_color</code> and <code>xy_color</code>, and <code>color_mode</code> changed to <code>hs</code>.</p>
-<p>Which of an entity's own methods does Home Assistant call for that, and in what order? Wrap them, and see:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>ha-repl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-<span class="w"> </span><span class="s">&lt;&lt;'PY'</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="s">async def order(hass, entity_id):</span>
-</span><span id="__span-4-3"><a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="s">    entity = hass.data["entity_components"]["light"].get_entity(entity_id)</span>
-</span><span id="__span-4-4"><a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="s">    called = []</span>
-</span><span id="__span-4-5"><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="s">    for name in dir(type(entity)):</span>
-</span><span id="__span-4-6"><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="s">        method = getattr(entity, name) if name.startswith("async_") else None</span>
-</span><span id="__span-4-7"><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="s">        if callable(method):</span>
-</span><span id="__span-4-8"><a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="s">            def watched(*args, _name=name, _method=method, **kwargs):</span>
-</span><span id="__span-4-9"><a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="s">                called.append(_name)</span>
-</span><span id="__span-4-10"><a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="s">                return _method(*args, **kwargs)</span>
-</span><span id="__span-4-11"><a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="s">            setattr(entity, name, watched)</span>
-</span><span id="__span-4-12"><a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="s">    await hass.services.async_call("light", "turn_on", {"entity_id": entity_id}, blocking=True)</span>
-</span><span id="__span-4-13"><a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="s">    return called</span>
-</span><span id="__span-4-14"><a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a>
-</span><span id="__span-4-15"><a id="__codelineno-4-15" name="__codelineno-4-15" href="#__codelineno-4-15"></a><span class="s">await order(hass, "light.kitchen_lights")</span>
-</span><span id="__span-4-16"><a id="__codelineno-4-16" name="__codelineno-4-16" href="#__codelineno-4-16"></a><span class="s">PY</span>
-</span></code></pre></div>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>['async_request_call', 'async_set_context', 'async_turn_on', 'async_write_ha_state']
-</span></code></pre></div>
-<p><code>ha-repl scratch restart</code> puts everything you've changed in memory back as it was. For the object tree, <code>show()</code>, and <code>thing??</code> for a link to the source, use <a href="../modes/live_mode/">the live shell</a>.</p>
+<p>To see what you can find out with it, see <a href="../exploring/">Exploring from the Inside</a>.</p>
 <h2 id="with-your-integration">With Your Integration<a class="headerlink" href="#with-your-integration" title="Permanent link">&para;</a></h2>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>ha-repl<span class="w"> </span>scratch<span class="w"> </span>start<span class="w"> </span>--component<span class="w"> </span>custom_components/mything
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>ha-repl<span class="w"> </span>scratch<span class="w"> </span>start<span class="w"> </span>--component<span class="w"> </span>custom_components/mything
 </span></code></pre></div>
 <p>It's linked, not copied, so after changing the code:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>ha-repl<span class="w"> </span>scratch<span class="w"> </span>restart
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>ha-repl<span class="w"> </span>scratch<span class="w"> </span>restart
 </span></code></pre></div>
 <p>That takes about 10 seconds, and keeps the configuration. What your integration's manifest requires is installed for you. Repeat <code>--component</code> to have more than one.</p>
 <p>To set it up:</p>
@@ -2369,7 +2361,7 @@
 <li><strong>From YAML</strong>, edit <code>configuration.yaml</code> in the <code>config</code> directory it names, and restart</li>
 <li>
 <p><strong>From code</strong>, run its config flow:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>ha-repl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s1">'await hass.config_entries.flow.async_init("mything", context={"source": "user"}, data={"host": "192.0.2.1"})'</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>ha-repl<span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s1">'await hass.config_entries.flow.async_init("mything", context={"source": "user"}, data={"host": "192.0.2.1"})'</span>
 </span></code></pre></div>
 </li>
 </ul>
@@ -2405,7 +2397,7 @@
 <p>There's one for each project, which is the git repository or worktree you're in. Agents working in separate worktrees don't share one.</p>
 <h2 id="which-server-is-used">Which Server Is Used<a class="headerlink" href="#which-server-is-used" title="Permanent link">&para;</a></h2>
 <p><code>ha-repl</code> uses the scratch Home Assistant by itself only if you've set no other server and no token. If you have, name it:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-9-1"><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>ha-repl<span class="w"> </span>--server<span class="w"> </span>scratch<span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s1">'...'</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>ha-repl<span class="w"> </span>--server<span class="w"> </span>scratch<span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s1">'...'</span>
 </span></code></pre></div>
 <p>It's never used in place of a server you've configured. See <a href="../../configuration/client_configuration/#which-server-is-used">Which Server Is Used</a>.</p>
 <h2 id="for-coding-agents">For Coding Agents<a class="headerlink" href="#for-coding-agents" title="Permanent link">&para;</a></h2>

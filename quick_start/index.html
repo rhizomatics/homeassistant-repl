@@ -6,7 +6,7 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
-        <meta name="description" content="Python REPL Shell for Home Assistant Developers">
+        <meta name="description" content="To try it without a Home Assistant of your own, start a scratch one.">
       
       
       
@@ -616,17 +616,6 @@
       Table of contents
     </label>
     <ul class="md-nav__list" data-md-component="toc">
-      
-        <li class="md-nav__item">
-  <a href="#try-it-without-your-own-home-assistant" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Try It Without Your Own Home Assistant
-      
-    </span>
-  </a>
-  
-</li>
       
         <li class="md-nav__item">
   <a href="#no-server-install" class="md-nav__link">
@@ -1777,6 +1766,8 @@
       
         
       
+        
+      
     
     
     
@@ -1930,6 +1921,36 @@
   
   
     <li class="md-nav__item">
+      <a href="../usage/exploring/" class="md-nav__link">
+        
+  
+  
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m7 17 3.2-6.8L17 7l-3.2 6.8zm5-5.9a.9.9 0 0 0-.9.9.9.9 0 0 0 .9.9.9.9 0 0 0 .9-.9.9.9 0 0 0-.9-.9M12 2a10 10 0 0 1 10 10 10 10 0 0 1-10 10A10 10 0 0 1 2 12 10 10 0 0 1 12 2m0 2a8 8 0 0 0-8 8 8 8 0 0 0 8 8 8 8 0 0 0 8-8 8 8 0 0 0-8-8"/></svg>
+  
+  <span class="md-ellipsis">
+    
+  
+    Exploring from the Inside
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../usage/obj_tree/" class="md-nav__link">
         
   
@@ -2047,7 +2068,7 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10_8" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_10_9" >
         
           
           <div class="md-nav__link md-nav__container">
@@ -2071,14 +2092,14 @@
             </a>
             
               
-              <label class="md-nav__link " for="__nav_10_8" id="__nav_10_8_label" tabindex="0">
+              <label class="md-nav__link " for="__nav_10_9" id="__nav_10_9_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_10_8_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_10_8">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_10_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_10_9">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -2239,22 +2260,16 @@
 
 
 <h1 id="quick-start">Quick Start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h1>
-<h2 id="try-it-without-your-own-home-assistant">Try It Without Your Own Home Assistant<a class="headerlink" href="#try-it-without-your-own-home-assistant" title="Permanent link">&para;</a></h2>
-<p>This starts a throwaway Home Assistant on your machine, with demo devices, and opens the live shell on it. It needs only <a href="https://docs.astral.sh/uv/getting-started/installation/" class="external">uv</a>:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>homeassistant-repl
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>ha-repl<span class="w"> </span>scratch<span class="w"> </span>start
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>ha-repl<span class="w"> </span>live
-</span></code></pre></div>
-<p><code>ha-repl scratch stop</code> deletes it. See <a href="../usage/scratch/">Scratch Home Assistant</a>.</p>
+<p>To try it without a Home Assistant of your own, start a <a href="../usage/scratch/">scratch one</a>.</p>
 <h2 id="no-server-install">No Server Install<a class="headerlink" href="#no-server-install" title="Permanent link">&para;</a></h2>
 <p>Use the <code>api</code> mode with <code>uv</code> (traditional install also available via <code>pip install homeassistant-repl</code>).</p>
 <p>If Home Assistant is available via <code>http://homeassistant.local:8123</code> then you can skip the <code>--server</code> argument. </p>
 <p>If not running inside a Home Assistant add-on, like <a href="https://github.com/hassio-addons/app-vscode" class="external">Studio Code Server</a> or <a href="https://github.com/hassio-addons/app-ssh" class="external">Advanced SSH &amp; Web Terminal</a>,you will also need to create a <a href="https://contributors.home-assistant.io/core/internals/auth-api/#long-lived-access-tokens" class="external">Long Lived Access Token</a> by going to the personal settings on your Home Assistant mobile or desktop app.</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uvx<span class="w"> </span>--from<span class="w"> </span>homeassistant-repl<span class="w"> </span>ha-repl<span class="w"> </span>--token<span class="w"> </span><span class="o">&lt;&lt;&lt;</span>my<span class="w"> </span>long<span class="w"> </span>lived<span class="w"> </span>access<span class="w"> </span>token&gt;&gt;&gt;
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uvx<span class="w"> </span>--from<span class="w"> </span>homeassistant-repl<span class="w"> </span>ha-repl<span class="w"> </span>--token<span class="w"> </span><span class="o">&lt;&lt;&lt;</span>my<span class="w"> </span>long<span class="w"> </span>lived<span class="w"> </span>access<span class="w"> </span>token&gt;&gt;&gt;
 </span></code></pre></div>
 <p>Or install the command so all you have to type is <code>ha-repl</code> in future:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>homeassistant-repl
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>ha-repl
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>homeassistant-repl
+</span><span id="__span-1-2"><a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>ha-repl
 </span></code></pre></div>
 <h2 id="first-steps-with-the-shell">First Steps with the Shell<a class="headerlink" href="#first-steps-with-the-shell" title="Permanent link">&para;</a></h2>
 <p>The shell is a full Python REPL shell, with multi-line editing, history by statement or block, etc, living inside an asyncio loop that exposes the live Home Assistant instance as:</p>
@@ -2269,13 +2284,13 @@
 <li><code>show(thing)</code> - <a href="../usage/modes/live_mode/#looking-inside-objects">looks inside</a> any <code>hass</code> object, with its attributes and their values in colour</li>
 </ul>
 <p>So I can write code at the command line like:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">pir</span> <span class="o">=</span> <span class="n">obj</span><span class="p">[</span><span class="s2">"/rflink/binary_sensor/hall_pir"</span><span class="p">]</span>
-</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">pir</span><span class="o">.</span><span class="n">state</span> <span class="o">=</span> <span class="s2">"on"</span>  <span class="c1"># non-strict mode, sets entity state with repl as context</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">pir</span> <span class="o">=</span> <span class="n">obj</span><span class="p">[</span><span class="s2">"/rflink/binary_sensor/hall_pir"</span><span class="p">]</span>
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="o">&gt;&gt;&gt;</span> <span class="n">pir</span><span class="o">.</span><span class="n">state</span> <span class="o">=</span> <span class="s2">"on"</span>  <span class="c1"># non-strict mode, sets entity state with repl as context</span>
 </span></code></pre></div>
 <p>The return value of the object is returned to the shell, value printed and available to Python code as <code>_</code>. Tracebacks are printed also, as if they were local (in general everything feels like its local)</p>
 <p>The <code>homeassistant-api</code> integration can be used like:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="o">&gt;&gt;&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">hass_api</span><span class="o">.</span><span class="n">get_domain</span><span class="p">(</span><span class="s1">'cover'</span><span class="p">))</span>
-</span><span id="__span-4-2"><a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="mi">12</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="o">&gt;&gt;&gt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">hass_api</span><span class="o">.</span><span class="n">get_domain</span><span class="p">(</span><span class="s1">'cover'</span><span class="p">))</span>
+</span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="mi">12</span>
 </span></code></pre></div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
@@ -2285,10 +2300,10 @@
 <h2 id="starting-the-shell">Starting the Shell<a class="headerlink" href="#starting-the-shell" title="Permanent link">&para;</a></h2>
 <p>Use the <code>HASS_SERVER</code> environment variable, exported or in a local <code>.env</code> file, or the <code>--server</code> command line argument if the Home Assistant server is not running locally at usual address( i.e. <code>http://homeassistant.local:8123</code>). A <a href="https://contributors.home-assistant.io/core/internals/auth-api/#long-lived-access-tokens" class="external">long lived access token</a> is needed at <code>--token</code> or in an <code>HASS_TOKEN</code> environment variable.</p>
 <p>The quickest way to run the shell is using <em>uv</em>, which you can do without cloning this repo or making any other downloads.</p>
-<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>uvx<span class="w"> </span>--from<span class="w"> </span>homeassistant-repl<span class="w"> </span>ha-repl<span class="w">         </span>
+<p><div class="language-bash highlight"><pre><span></span><code><span id="__span-4-1"><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>uvx<span class="w"> </span>--from<span class="w"> </span>homeassistant-repl<span class="w"> </span>ha-repl<span class="w">         </span>
 </span></code></pre></div>
 Get help on the arguments in the usual way,</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>uvx<span class="w"> </span>--from<span class="w"> </span>homeassistant-repl<span class="w"> </span>ha-repl<span class="w"> </span>--help<span class="w">       </span>,
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>uvx<span class="w"> </span>--from<span class="w"> </span>homeassistant-repl<span class="w"> </span>ha-repl<span class="w"> </span>--help<span class="w">       </span>,
 </span></code></pre></div>
 
 

@@ -166,6 +166,11 @@
         <changefreq>daily</changefreq>
     </url>
     <url>
+        <loc>https://homeassistant-repl.rhizomatics.org.uk/usage/exploring/</loc>
+        <lastmod>2026-12-31</lastmod>
+        <changefreq>daily</changefreq>
+    </url>
+    <url>
         <loc>https://homeassistant-repl.rhizomatics.org.uk/usage/obj_tree/</loc>
         <lastmod>2026-12-31</lastmod>
         <changefreq>daily</changefreq>

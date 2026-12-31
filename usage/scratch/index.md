@@ -21,47 +21,7 @@ ha-repl scratch stop
 
 It needs [uv](https://docs.astral.sh/uv/getting-started/installation/), and Linux, macOS or WSL. There's no container, so Docker isn't needed. The first start downloads Home Assistant, which takes a minute or two. After that it's ready in about 20 seconds. Allow about 1 GB of disk and 330 MB of memory while it's there.
 
-## Exploring from the Inside
-
-Some of what Home Assistant does isn't clear from its source: it depends on what is loaded, on which class overrides what, and on the order things happen in. It's often quicker to ask one that's running. Here nothing is at stake, so you can go further than looking.
-
-What does a light make of a colour it's given?
-
-```bash
-ha-repl exec - <<'PY'
-await hass.services.async_call("light", "turn_on", {"entity_id": "light.bed_light", "rgb_color": [255, 128, 0]}, blocking=True)
-{str(k): v for k, v in hass.states.get("light.bed_light").attributes.items() if "color" in k}
-PY
-```
-
-The answer has the colour converted to `hs_color` and `xy_color`, and `color_mode` changed to `hs`.
-
-Which of an entity's own methods does Home Assistant call for that, and in what order? Wrap them, and see:
-
-```bash
-ha-repl exec - <<'PY'
-async def order(hass, entity_id):
-    entity = hass.data["entity_components"]["light"].get_entity(entity_id)
-    called = []
-    for name in dir(type(entity)):
-        method = getattr(entity, name) if name.startswith("async_") else None
-        if callable(method):
-            def watched(*args, _name=name, _method=method, **kwargs):
-                called.append(_name)
-                return _method(*args, **kwargs)
-            setattr(entity, name, watched)
-    await hass.services.async_call("light", "turn_on", {"entity_id": entity_id}, blocking=True)
-    return called
-
-await order(hass, "light.kitchen_lights")
-PY
-```
-
-```text
-['async_request_call', 'async_set_context', 'async_turn_on', 'async_write_ha_state']
-```
-
-`ha-repl scratch restart` puts everything you've changed in memory back as it was. For the object tree, `show()`, and `thing??` for a link to the source, use [the live shell](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/index.md).
+To see what you can find out with it, see [Exploring from the Inside](https://homeassistant-repl.rhizomatics.org.uk/usage/exploring/index.md).
 
 ## With Your Integration
 
