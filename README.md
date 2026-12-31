@@ -1,6 +1,6 @@
 # Home Assistant REPL
 
-[![Rhizomatics Open Source](https://img.shields.io/badge/rhizomatics%20open%20source-lightseagreen)](https://github.com/rhizomatics) [![managed by hq](https://raw.githubusercontent.com/rhizomatics/hq/main/assets/badge-managed-by-hq.svg)](https://hq.rhizomatics.org.uk/) [![Quality scale: Platinum (self-assessed)](https://img.shields.io/badge/quality%20scale-platinum%20(self--assessed)-e5e4e2)](https://github.com/rhizomatics/homeassistant-repl/blob/main/custom_components/ha_repl_server/quality_scale.yaml)
+[![Rhizomatics Open Source](https://img.shields.io/badge/rhizomatics%20open%20source-lightseagreen)](https://github.com/rhizomatics) [![managed by hq](https://raw.githubusercontent.com/rhizomatics/hq/main/assets/badge-managed-by-hq.svg)](https://hq.rhizomatics.org.uk/) [![Home Assistant Marketplace][marketplacebadge]][marketplace] [![Quality scale: Platinum (self-assessed)](https://img.shields.io/badge/quality%20scale-platinum%20(self--assessed)-e5e4e2)](https://github.com/rhizomatics/homeassistant-repl/blob/main/custom_components/ha_repl_server/quality_scale.yaml)
 <!-- ha-marketplace:exclude-start -->
 ![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/rhizomatics/homeassistant-repl/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/homeassistant-repl)](https://pypi.org/project/homeassistant-repl/)
@@ -14,14 +14,14 @@
 
 <img src="https://homeassistant-repl.rhizomatics.org.uk/assets/icon.png" width="128" height="128" align="left" alt="A slice of cherry pie, drawn like a 1990s Visual Basic icon">
 
-A REPL shell custom designed for Home Assistant custom component developers, tinkerers and native Python speakers. Makes it easy as pie!
+A REPL shell designed for Home Assistant custom component developers, tinkerers and native Python speakers. Makes it easy as pie!
 
-It is an opinionated REPL ([Read-Eval-Print-Loop](https://en.wikipedia.org/wiki/Read–eval–print_loop)) shell that aims are to make it easier without any configuration to:
+It is an opinionated REPL ([Read-Eval-Print-Loop](https://en.wikipedia.org/wiki/Read–eval–print_loop)) shell, with an optional Live Server on Home Assistant Marketplace, makes it easier to:
 
-- Exploring of the APIs in context of a live working instance
-- Trialling out snippets of code
-- Debugging code (but see note below)
-- Hotfixing issues that don't have built in support to do so from existing components.
+- Explore APIs in context of a live working instance
+- Trial snippets of code
+- Debug code (but see note below)
+- Hotfix issues that don't have built in support to do so from existing components.
 
 <!-- termynal -->
 ```bash
@@ -45,49 +45,65 @@ Home Assistant REPL (API client mode) connected to ws://homeassistant.local:8123
 {None, 'door', 'duration', 'connectivity', 'timestamp', 'temperature', 'light', 'enum'}
 ```
 
+!!! tip inline end "Event Catalogue"
+    There's no good single source of Events in Home Assistant, so Home Assistant REPL provides one, every week
+    analyzing the code base for core platform and all the integrations that ship with Home Assistant. The resulting
+    [Event Catalogue](https://homeassistant-repl.rhizomatics.org.uk/events/) has a sortable table of events, shows ones
+    being added or removed in the next release, and an RSS feed to keep up to date. Its companion, the
+    [Domain Catalogue](https://homeassistant-repl.rhizomatics.org.uk/domains/), does the same for integrations' domains.
+
 If you're not already comfortable using Python tools to manipulate data on the fly, or better REPL shells in other languages, this is a great way to learn, and faster at the keyboard than clicking around Jupyter notebooks.
 
 This is primarily for developers of custom components, and their LLM agents, though may be of interest for other folk tinkering with Home Assistant. It is a potentially sharp tool, so NOT appropriate for general Home Assistant users.
 
+Get started with a single line at [Quick Start](https://homeassistant-repl.rhizomatics.org.uk/quick_start/)
+
 ## Features
 
-- Multi-line editing, with a whole statement or block per history entry - Up brings back the complete `for` loop, to edit any line of it
-- Integrated with `rich` and `pygments` for pretty object printouts and stack traces
-- Reuses session and history features from `prompt-toolkit`
-- Access to all entities via an [Object Tree](https://homeassistant-repl.rhizomatics.org.uk/usage/obj_tree/) dictionary like interface
-- Tab completion for objects, function signatures, entity IDs and Object Tree paths.
-- IPython style `thing?` help, and `thing??` for a link to its source on GitHub at the version running
+### API Mode (No Server Required)
+
+- Usable from command line, inside `ipython` shell, Marimo notebooks, Home Assistant Debug Console or plain `python -m asyncio`
+- Full featured Python shell
+    - Dedicated shell that can be run without installation with `uv`
+    - Multi-line editing
+      - Whole statement or block per history entry - Up brings back the complete `for` loop, to edit any line of it
+    - Integrated with `rich` and `pygments` for pretty object printouts and stack traces
+    - Reuses session and history features from `prompt-toolkit`
+    - Auto-awaits coroutines for easy shell use (can be switched off or overridden)
+- Easy access to Home Assistant
+  - Access to all entities via an [Object Tree](https://homeassistant-repl.rhizomatics.org.uk/usage/obj_tree/) dictionary like interface
+ - Tab completion for objects, function signatures, entity IDs and Object Tree paths.
+ - IPython style `thing?` help, and `thing??` for a link to its source on GitHub at the version running
 - Integrated with [homeassistant-api](https://pypi.org/project/HomeAssistant-API/) as `hass_api` object
-- Auto-awaits coroutines for easy shell use (can be switched off or overridden)
-- Dedicated shell that can be run without installation with `uv`
-- Add in your own [plugins](https://homeassistant-repl.rhizomatics.org.uk/configuration/plugins/) or package up a plugin with your component to help other developers
-- Usable from inside `ipython` shell, Marimo notebooks or plain `python -m asyncio`
+- Extensible
+  - Save time with commonly used routines by adding your own [plugins](https://homeassistant-repl.rhizomatics.org.uk/configuration/plugins/) 
+  - Package up a plugin with your component to help other developers
+  - Add [skills of your own](https://homeassistant-repl.rhizomatics.org.uk/usage/agents/#adding-your-own-skills) for coding agents
 
-All of the above works with standard Home Assistant APIs, referred to as [`api` mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/api_mode/).
+API Mode with standard Home Assistant REST and WebSocket APIs, find out more at [`api` mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/api_mode/).
 
-Home Assistant REPL also has an advanced [`live` mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/live_mode/) that taps directly into a live Home Assistant using an optional server component available via the [Home Assistant Marketplace](https://www.home-assistant.io/integrations/marketplace/) where you have access to the central `hass` object.
-
-Get started with a single line at [Quick Start](https://homeassistant-repl.rhizomatics.org.uk/quick_start/)
 
 ## Advanced Modes
 
-These modes require a custom component to be [installed](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/) on the target Home Assistant server via Marketplace, or use the supplied scripts to install on a local devcontainer. It adds:
+[`live`](https://homeassistant-replrhizomaticsorguk/usage/modes/live_mode/) and [`exec`](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/) modes require a Live Server to be [installed](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/) on the target Home Assistant server as a Marketplace component (or use the supplied scripts to install on a local devcontainer). 
 
-- Full access to the core Home Assistant Python API via `hass`
-- Read/write access to the actual objects, e.g. entities and their helpers
-- Agent friendly non-interactive mode using [Exec Mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/)
+`live` mode is for interactive human use, and `exec` mode geared for agents or shell scripts. Both modes have:
+
+- Direct access to the core Home Assistant Python API via `hass` variable
+  - Code executes as if it were running on server, including type-ahead on objects inside server memory
+- Read/write access to entities, devices, config entries and other Home Assistant Python objects
+- An `sql` variable with direct access to Home Assistant's internal database, where state lives
+  - Browse tables and schemas, send SQL queries, extract dataframes, use the simplified virtual views
 - A frisson of danger
 
+The live server also has entities, switches and a pre-built dashboard to make it easier to monitor and control, and all remote access is controlled by standard Home Assistant tokens.
 
 ## Installing the Live Server
 
-Live and exec modes need the Live Server integration on the Home Assistant they connect to; API mode doesn't. It's for
-Home Assistant 2026.8 or later, and lets admin users run any Python inside Home Assistant, so only install it where
+Requires Home Assistant 2026.8 or later, and since admin users can run any Python inside Home Assistant, only install it where
 every admin account is fully trusted.
 
-1. In the Marketplace (HACS on older Home Assistant), search for *Home Assistant REPL* and choose **Download**. While
-   it isn't in the default repository, add `https://github.com/rhizomatics/homeassistant-repl` as a custom repository
-   first, from the top-right menu
+1. In the Marketplace (HACS on older Home Assistant), search for *Home Assistant REPL* and choose **Download**. It's in the default repository, so need to register a custom repo first.
 2. Restart Home Assistant
 3. Go to **Settings > Devices & services > Add integration**, choose **Home Assistant REPL Live Server**, and confirm
    that you understand what it allows. There is nothing else to fill in
@@ -116,7 +132,7 @@ See the [Roadmap](https://homeassistant-repl.rhizomatics.org.uk/help/roadmap/) f
 
 ## Home Assistant's Debug Console
 
-Home Assistant 2026.11 added its own browser-based Python console, the [Debug console](https://www.home-assistant.io/integrations/debug_console/). See [Debug Console](https://homeassistant-repl.rhizomatics.org.uk/usage/debug_console/) for how it compares, and which suits what.
+Home Assistant 2026.11 added its own browser-based Python console, the [Debug console](https://www.home-assistant.io/integrations/debug_console/). See [Debug Console](https://homeassistant-repl.rhizomatics.org.uk/usage/debug_console/) for how it compares, and which suits what, and how to use REPL features from inside Debug Console.
 
 ## Agent Support
 
@@ -128,7 +144,15 @@ To install the skill in Claude Code (2.1.275 or later) as a plugin:
 /plugin install homeassistant-repl --marketplace rhizomatics/agent-plugins
 ```
 
-For other agents, `npx skills add https://github.com/rhizomatics/homeassistant-repl/tree/main/plugin/skills/ha-repl`; older Claude Code versions and the details are in
+In [pi](https://pi.dev):
+
+```bash
+pi install git:github.com/rhizomatics/homeassistant-repl
+```
+
+In [OpenChamber](https://openchamber.dev), add `rhizomatics/agent-plugins` as a source in Settings → Skills → Catalog.
+
+For other agents, `npx skills add https://github.com/rhizomatics/homeassistant-repl/tree/main/plugin/skills/ha-repl`; OpenCode's own configuration, older Claude Code versions and the details are in
 [Agent Skill](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/#agent-skill).
 
 **Privacy:** an agent using `ha-repl` can read anything in Home Assistant, including people's names, emails and
@@ -154,3 +178,6 @@ These are all current with Python v3, there are others like dreampie that didn't
 ### Other Home Assistant CLIs
 - [ha-tool](https://github.com/szsolt/ha-tool) - Query tool for entities and history
 - [homeassistant-cli](https://pypi.org/project/homeassistant-cli/) - Simplified API calls for command line use
+
+[marketplace]: https://www.home-assistant.io/integrations/marketplace
+[marketplacebadge]: https://img.shields.io/badge/Home%20Assistant-Marketplace-blue.svg

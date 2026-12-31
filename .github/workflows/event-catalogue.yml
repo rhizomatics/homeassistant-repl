@@ -1,11 +1,12 @@
-# Rebuilds the event catalogue (dev/events/events.json) from the latest Home Assistant release's source,
-# and proposes the change as a pull request, for review before the docs site publishes it on merge. Nothing is
-# installed or run from Home Assistant: dev/events/scan.py only parses its source.
+# Rebuilds the event and domain catalogues (dev/events/events.json and dev/domains/domains.json) from the latest
+# Home Assistant release's source, and proposes any change as one pull request, for review before the docs site
+# publishes it on merge. Nothing is installed or run from Home Assistant: dev/catalogues.py only parses its source,
+# once for both.
 #
 # A pull request opened with this workflow's token doesn't trigger the CI workflows on itself, and the repo
 # setting "Allow GitHub Actions to create and approve pull requests" has to be on for it to be opened at all.
 
-name: Event catalogue
+name: Event and domain catalogues
 
 on:
   schedule:
@@ -33,7 +34,7 @@ jobs:
         persist-credentials: false
     # 3.14, as Home Assistant's own source is: an older parser can't read some of its files
     - name: Install uv
-      uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
         python-version: 3.14
 
@@ -76,11 +77,11 @@ jobs:
         DEV: ${{ steps.release.outputs.dev }}
       run: |
         # --keep-if-same: a new release or dev commit that only moves line
-        # numbers leaves events.json as it is, so there's no pull request for it
-        summary=$(uv run --no-project python -I dev/events/scan.py "$RUNNER_TEMP/core/homeassistant" \
+        # numbers leaves a catalogue as it is, so there's no pull request for it
+        summary=$(uv run --no-project python -I dev/catalogues.py "$RUNNER_TEMP/core/homeassistant" \
           --version "$TAG" --dev "$RUNNER_TEMP/core-dev/homeassistant" --dev-ref "$DEV" --keep-if-same)
         echo "$summary"
-        echo "summary=${summary#*: }" >> "$GITHUB_OUTPUT"
+        echo "summary=$summary" >> "$GITHUB_OUTPUT"
 
     - name: Propose the update
       env:
@@ -88,16 +89,16 @@ jobs:
         TAG: ${{ steps.release.outputs.tag }}
         SUMMARY: ${{ steps.scan.outputs.summary }}
       run: |
-        if git diff --quiet -- dev/events/events.json; then
-          echo "No change to the catalogue"
+        if git diff --quiet -- dev/events/events.json dev/domains/domains.json; then
+          echo "No change to either catalogue"
           exit 0
         fi
         branch=event-catalogue/update
         git config user.name "github-actions[bot]"
         git config user.email "github-actions[bot]@users.noreply.github.com"
         git switch -c "$branch"
-        git add dev/events/events.json
-        git commit -m "Event catalogue: Home Assistant $TAG"
+        git add dev/events/events.json dev/domains/domains.json
+        git commit -m "Event and domain catalogues: Home Assistant $TAG"
         # The token as actions/checkout would give it, but in this step's environment only, not .git/config
         export GIT_CONFIG_COUNT=1
         export GIT_CONFIG_KEY_0="http.https://github.com/.extraheader"
@@ -107,10 +108,10 @@ jobs:
         git push --force origin "$branch"
         if [ -z "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
           gh pr create --head "$branch" --base main \
-            --title "Event catalogue: Home Assistant $TAG" \
+            --title "Event and domain catalogues: Home Assistant $TAG" \
             --body "The weekly scan of Home Assistant $TAG's source: $SUMMARY.
 
-        Corrections go in \`dev/events/overrides.toml\`. Merging publishes the catalogue page with the docs."
+        Corrections go in the \`overrides.toml\` beside each. Merging publishes the catalogue pages with the docs."
         else
-          gh pr edit "$branch" --title "Event catalogue: Home Assistant $TAG"
+          gh pr edit "$branch" --title "Event and domain catalogues: Home Assistant $TAG"
         fi

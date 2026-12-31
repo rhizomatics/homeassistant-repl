@@ -93,7 +93,7 @@ async def test_options_flow_shows_current_values_as_defaults(
     defaults = {
         k.schema: k.default()
         for k in result["data_schema"].schema
-        if not k.schema.endswith("_minutes") and k.schema != "limits"
+        if not k.schema.endswith("_minutes") and k.schema not in ("limits", "shield")
     }
     assert defaults == {"expose_hass": False, "expose_sql": True, "command_log_level": "info"}
     # Completion's limits are in a section of their own, folded away.
@@ -250,3 +250,48 @@ async def test_completion_limits_are_options_the_session_manager_uses(
         50,
         0.2,
     )
+
+
+async def test_shielded_entities_are_kept_until_cleared(
+    recorder_mock, hass: HomeAssistant, enable_custom_integrations: None
+) -> None:
+    entry = MockConfigEntry(domain=DOMAIN, data={}, options={})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+
+    chosen = {"hidden_entities": ["switch.vault"], "read_only_entities": ["switch.firewall"]}
+    form = await _configure(hass, entry, shield=chosen)
+    # Folded away with nothing in it
+    (section,) = (v for k, v in form["data_schema"].schema.items() if k == "shield")
+    assert section.options == {"collapsed": True}
+    assert chosen.items() <= entry.options.items()
+    assert _loaded(hass).shield.hidden == {"switch.vault"}
+
+    # A save that says nothing of them changes nothing; it opens showing them
+    form = await _configure(hass, entry)
+    (section,) = (v for k, v in form["data_schema"].schema.items() if k == "shield")
+    assert section.options == {"collapsed": False}
+    assert {k.schema: k.description["suggested_value"] for k in section.schema.schema} == chosen
+    assert chosen.items() <= entry.options.items()
+
+    await _configure(hass, entry, shield={"read_only_entities": ["switch.firewall"]})
+    assert "hidden_entities" not in entry.options
+    assert entry.options["read_only_entities"] == ["switch.firewall"]
+    await _configure(hass, entry, shield={})
+    assert not _loaded(hass).shield
+
+
+async def test_the_form_can_be_submitted_with_its_limits_left_folded_away(
+    recorder_mock, hass: HomeAssistant, enable_custom_integrations: None
+) -> None:
+    """Home Assistant's frontend fills a section from the section's default
+    alone, then won't submit while a required field in it is empty."""
+    entry = MockConfigEntry(domain=DOMAIN, data={}, options={"complete_limit": 50})
+    entry.add_to_hass(hass)
+
+    form = await hass.config_entries.options.async_init(entry.entry_id)
+
+    assert form["data_schema"] is not None
+    ((key, limits),) = ((k, v) for k, v in form["data_schema"].schema.items() if k == "limits")
+    assert key.default() == {"complete_limit": 50, "complete_budget_ms": 500}
+    assert set(key.default()) == {k.schema for k in limits.schema.schema}

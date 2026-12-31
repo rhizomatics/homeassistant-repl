@@ -6,10 +6,8 @@ Assistant. To cover another combination, add an entry to the YAML file.
 
 from __future__ import annotations
 
-import importlib.util
 import io
 import json
-import sys
 from collections.abc import Iterator
 from pathlib import Path
 from types import SimpleNamespace
@@ -20,19 +18,12 @@ import pytest
 import yaml
 from nanoarrow.ipc import StreamWriter
 
+from custom_components.ha_repl_server import session as session_mod
 from homeassistant_repl.local_session import LocalSession
 from homeassistant_repl.repl import Captured, LiveSession
 from homeassistant_repl.sql import SqlResult
 
 EXAMPLES = yaml.safe_load((Path(__file__).parent / "blended_examples.yaml").read_text())
-
-# Load session.py directly: importing the package would pull in Home Assistant.
-_path = Path(__file__).parent.parent / "custom_components" / "ha_repl_server" / "session.py"
-_spec = importlib.util.spec_from_file_location("ha_repl_session_blended", _path)
-assert _spec is not None and _spec.loader is not None
-session_mod = importlib.util.module_from_spec(_spec)
-sys.modules["ha_repl_session_blended"] = session_mod
-_spec.loader.exec_module(session_mod)
 
 # The whole of the fake Home Assistant: tree path -> (entity_id, state).
 WORLD = {

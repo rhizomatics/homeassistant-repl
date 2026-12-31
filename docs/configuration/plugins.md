@@ -1,10 +1,15 @@
+---
+icon: material/puzzle-outline
+description: Python files run at the start of every session, for bookmarks, helpers and your component's classes
+---
+
 # Plugins
 
 A plugin is a plain Python file that is run at the start of every session. Use one for bookmarked expressions, helper functions and classes that you would otherwise retype or dig out of history.
 
 Plugins live in a `plugins/` directory beside [`config.toml`](client_configuration.md):
 
-```
+```bash
 ~/.config/ha-repl/plugins/      # $XDG_CONFIG_HOME/ha-repl/plugins if that is set
   10-helpers.py
   20-bookmarks.py
@@ -32,6 +37,19 @@ def stale(hours=24):
 
 The interactive banner lists the files that were loaded. `--no-plugins` skips them all.
 
+## Where Plugins Run
+
+Plugins are for `ha-repl` sessions, whoever starts one: you at the prompt, a script, or an agent. Commands that only look something up don't run them.
+
+| Runs plugins | Doesn't |
+| ------------ | ------- |
+| The interactive shell, in `api` and `live` modes | `ha-repl find`, `sql` and `doctor` |
+| `ha-repl exec` and `ha-repl inspect` | `ha-repl mcp` |
+| `exec` in [`ha-repl mcp live`](../usage/agents.md#live-mode-server), before its first use | The other tools in `ha-repl mcp live` |
+
+!!! note "Not the same as an agent's plugins or skills"
+    Coding agents have plugins too, such as the Claude Code one that installs the [`ha-repl` skill](../usage/agents.md#the-skill). Those are the agent's own, and `ha-repl` doesn't load them. A plugin on this page is code, which adds names to a session. To tell an agent how to go about something, [write a skill](../usage/agents.md#adding-your-own-skills).
+
 ## How a Plugin Runs
 
 A file is run as though its contents had been typed at the prompt, one statement at a time:
@@ -51,7 +69,7 @@ Two variables are set before the plugins run, and stay available in the session:
 
 | Variable | Value |
 | -------- | ----- |
-| `MODE` | `"live"` in the live shell, `"exec"` in `ha-repl exec`, `"api"` in API client mode |
+| `MODE`   | `"live"` in the live shell, `"exec"` in `ha-repl exec`, `"api"` in API client mode |
 | `SERVER` | The name of the configured server, or `None` when connected by URL |
 
 One file can then serve every mode, without a warning in any. `hass` exists in `live` and `exec`, so test for `api` to decide whether it can be used:
@@ -95,7 +113,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from typing import Any
 
-    from homeassistant_repl.plugin import MODE, hass, obj  # noqa: TC004
+    from homeassistant_repl.plugin import MODE, hass, obj
 ```
 
 The `noqa` is for Ruff, which otherwise points out that the names are used at run time. The module only declares the names and binds none of them, so importing from it outside `TYPE_CHECKING` fails.

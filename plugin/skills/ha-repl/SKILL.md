@@ -30,6 +30,11 @@ devcontainer, unless the user has said the target instance is fine to change.
   `ha-repl: plugin:` comes from those files, not from the snippet.
 - `exec` needs the `ha_repl_server` custom component on the instance. If it isn't installed,
   `exec` exits with status `2`; see "Without the server component" below.
+- `ha-repl --json doctor` checks all of this at once - configuration, connection, token, server
+  component, matching versions, and whether `hass` and `sql` are switched on - without running any
+  code (client 1.5.0 or later). Run it first on an instance that's new to you, and whenever a call
+  fails for a reason other than your snippet. `ok` is `false`, and the exit status `1`, if a check
+  `failed`; its `hint` says what to do. Tell the user about it rather than changing their setup.
 - `ha-repl` and the server component should be the same version. Prior to v1.0.0 they are likely to be breaking changes and backward compatibility between server and client is not assured.
 
 ## Running a snippet
@@ -45,9 +50,14 @@ PY
 `--json` and `-s NAME` go before `exec`; `-t SECONDS`, `--reset` and `-f FILE` go after it.
 
 The output is one JSON object: `stdout`, `value` (the last expression), `error` (`null`, or
-`type`, `message` and `traceback`), `duration` and `truncated`. Exit status is `0` on success,
+`type`, `message`, `notes` and `traceback`), `duration` and `truncated`. Exit status is `0` on success,
 `1` if the snippet raised or timed out, `2` if Home Assistant could not be reached or the
 arguments were wrong.
+
+Everything in it comes into your context. `exec --max-output N` (client 1.5.0 or later) cuts each of
+`stdout`, `value` and the error's text to `N` characters, saying how many were left out and setting
+`truncated`. Use it whenever you can't tell how big the answer is, 20000 say. A `value` that's too
+long arrives as a string, the start of its JSON, so narrow the snippet rather than parse it.
 
 `await` works at the top level, and a call to an async function is awaited if the `await` is
 left out.
@@ -61,11 +71,15 @@ left out.
 | `sql` | `sql("select ...", max_rows=N)` queries the recorder and gives a local result object; `sql.tables` lists tables and columns | Local |
 | `hass_api` | A `homeassistant-api` REST client | Local |
 
-A statement that uses `hass` or `obj` is sent to Home Assistant and run there. Everything else
+A statement that uses `hass` or `obj` is sent to Home Assistant and run there. So is an import from
+`homeassistant` or `custom_components`, if that package isn't installed locally. Everything else
 runs in the local `ha-repl` process.
 
 Only plain data crosses between the two: strings, numbers, `None`, and lists, tuples, sets and
-dicts of them, up to about 100,000 characters. What crosses is a copy.
+dicts of them, up to about 100,000 characters. What crosses is a copy, but a list, dict or set that
+a statement changes inside Home Assistant is brought back with its changes (client 1.6.0 or later:
+before, they were silently lost). That needs the statement to name it: a function defined there
+should return what it collects, not add to a variable outside it.
 
 - Plain local data and `sql` results can be used in a statement that runs inside Home Assistant.
   A `sql` result arrives as a list of rows. A module imported locally is imported there too.
@@ -96,6 +110,26 @@ PY
 ```
 
 The first statement runs inside Home Assistant, the second locally with the names it returned.
+
+## Looking without running code
+
+For a look-up that needs no Python, use these (client 1.6.0 or later) rather than `exec`, as the user
+may have allowed them where `exec` has to be asked for:
+
+```bash
+ha-repl --json find --domain light --area Kitchen --limit 20
+ha-repl --json sql 'select state from state_history' --max-rows 10
+```
+
+`find` takes an entity id, path or regular expression, `--domain`, `--platform`, `--area` and `--label`,
+each more than once if need be, and `--type entity` or `--type action`. `--attributes`
+adds each entity's state attributes, which say what it supports. Read `notes` if nothing is found: it says
+if the domain, platform or path may be mistyped. It works without the server
+component. If you have MCP tools from `ha-repl`, use those for the same: `find_entities` and `find_actions`, and from
+`ha-repl mcp live` also `inspect`, `sql` and `exec`. That `exec` takes and gives what's described here, but
+keeps local variables from one call to the next as well.
+
+If the user refuses an `exec`, as a tool or a command, don't look for another way to run it.
 
 ## Finding entities
 
@@ -268,10 +302,52 @@ Assistant do, in a named session, until it is reset or Home Assistant restarts.
 
 - Use your own session name, `ha-repl -s <task-name> --json exec ...`, so other agents' variables
   aren't overwritten.
-- `ha-repl sessions` lists sessions and their variables. `ha-repl -s <name> reset` clears one.
+- `ha-repl sessions` lists sessions and their variables, with their types. `ha-repl -s <name> reset` clears one.
 - A session runs one snippet at a time; another call to it waits until the first has finished.
   To look at something while a long snippet runs, such as one waiting on events, use a different
   session name.
+
+### Watching something for a while
+
+To see what happens over minutes or hours, don't hold one `exec` open. Start a listener in a session
+of its own, let it collect, and read what it has in later calls:
+
+```bash
+ha-repl -s watch --json exec -t 30 - <<'PY'
+def watch(hass, entity_ids, limit=500):
+    from collections import deque
+    from homeassistant.core import callback
+    from homeassistant.helpers.event import async_track_state_change_event
+
+    seen = deque(maxlen=limit)
+
+    @callback
+    def changed(event):
+        new = event.data["new_state"]
+        seen.append([event.time_fired.isoformat(), event.data["entity_id"], new and new.state])
+
+    return seen, async_track_state_change_event(hass, entity_ids, changed)
+
+seen, stop_watching = watch(hass, ["sensor.outside_temperature"])
+PY
+```
+
+```bash
+ha-repl -s watch --json exec -t 30 'list(seen)'
+```
+
+```bash
+ha-repl -s watch --json exec -t 30 'stop_watching()' && ha-repl -s watch reset
+```
+
+- Always stop it when you've finished, and before `reset`: resetting the session loses
+  `stop_watching`, and the listener then runs until Home Assistant restarts.
+- Keep the `deque`, with its limit. It stops the listener filling Home Assistant's memory, and unlike
+  a plain list it stays inside Home Assistant, where the listener adds to it.
+- Do the imports inside the function, so they're Home Assistant's whatever is installed locally.
+- For events other than state changes, return `hass.bus.async_listen("event_type", changed)` instead,
+  and collect the parts of `event.data` you need.
+- Look in `state_history` first: if the recorder already has what you want, there's nothing to watch.
 
 ## Working safely
 
@@ -282,8 +358,14 @@ Assistant do, in a named session, until it is reset or Home Assistant restarts.
   anything else raises `SqlError`.
 - `hass` or `sql` access may have been switched off in the server component's options. If either
   is refused, tell the user instead of working around it.
-- For an error raised inside Home Assistant, read `type` and `message`; `traceback` is formatted
-  for a terminal.
+- A `ShieldedError` means the user has shielded an entity from shells, and the action wasn't run. Don't
+  look for another way to do it, such as `hass_api`, API mode or the entity's own methods: tell the user
+  which action was refused. An entity you were told of but can't find may be hidden in the same way.
+- For an error raised inside Home Assistant, read `type`, `message` and `notes`; `traceback` is
+  formatted for a terminal.
+- `error.notes` (client 1.5.1 or later) is a list of hints, often empty: the closest names to a
+  mistyped entity, path, area, table, column or attribute, or that an entity is disabled. Try what
+  it suggests before searching.
 - `help(thing)` inside a snippet prints a short summary of an object's methods and properties,
   for `obj`, `sql` and its results as well as `hass` objects. `help(thing, full=True)` is Python's
   own full help page.
@@ -339,8 +421,8 @@ for anything living in Home Assistant.
 
 ## Without the server component
 
-Only read access through the standard Home Assistant API is available, and not through `exec`.
-Use the library from a script instead - `connect()` gives the same `obj`, without `hass` or `sql`:
+Only the standard Home Assistant API is available, and not through `exec`. `ha-repl find` looks up
+entities and actions that way (client 1.6.0 or later). For more, use the library from a script instead - `connect()` gives the same `obj`, without `hass` or `sql`:
 
 ```python
 import asyncio

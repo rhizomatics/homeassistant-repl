@@ -6,7 +6,7 @@
     <link rel="alternate" type="text/markdown" href="{{ page.meta.markdown_url }}">
   {% endif %}
   {% if page and page.meta.feed_url %}
-    <link rel="alternate" type="application/rss+xml" title="Home Assistant Event Catalogue"
+    <link rel="alternate" type="application/rss+xml" title="{{ page.meta.feed_title }}"
           href="{{ page.meta.feed_url }}">
   {% endif %}
   {# Page views: GoatCounter, cookieless, so no consent banner (hq policies/project_standards.md) #}

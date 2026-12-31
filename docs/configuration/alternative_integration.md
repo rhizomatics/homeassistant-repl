@@ -1,3 +1,8 @@
+---
+icon: material/language-python
+description: Using homeassistant_repl from plain Python, IPython, Marimo or a terminal add-on, without the supplied shell
+---
+
 # Alternative Integration
 
 Other ways of using Home Assistant REPL without using the supplied shell.
@@ -17,6 +22,8 @@ $ python -m asyncio
 >>> [e.entity_id for e in obj.find(domain="light")]
 ['light.kitchen_lights', 'light.shed']
 ```
+
+Python's own shell highlights what you type, and completes imports and the attributes of `obj` - `obj.fi` and Tab - but not the paths or entity ids inside `obj["`, which need `ha-repl`, IPython, Jupyter or Marimo.
 
 Or pass the URL/token explicitly rather than via environment variables, and use it in a script with `asyncio.run`:
 

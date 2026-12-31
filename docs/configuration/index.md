@@ -1,10 +1,12 @@
+---
 title: Configuration
+description: The token and server ha-repl needs, its configuration file, plugins and colour
 ---
 # Configuration
 
 ## Tokens
 
-All modes require a [Long Lived Access Token](https://developers.home-assistant.io/docs/auth_api/#long-lived-access-token) which can be provided via `HASS_TOKEN` enivironment variable, a `HASS_TOKEN=xxxx` line in an `.env` file, or the `--token` argument on `ha-repl`.
+All modes require a [Long Lived Access Token](https://contributors.home-assistant.io/core/internals/auth-api/#long-lived-access-tokens) which can be provided via `HASS_TOKEN` enivironment variable, a `HASS_TOKEN=xxxx` line in an `.env` file, or the `--token` argument on `ha-repl`.
 
 ## Server
 
@@ -23,4 +25,8 @@ This configuration setup also supports plugins, which are simply Python files in
 
 See [Client Configuration](client_configuration.md) for more info.
 
-{{ pagetree(siblings) }}
+## Colour
+
+Colour is used when the output is a terminal. Turn it off with `NO_COLOR=1`, or with `PYTHON_COLORS=0`, which also applies to [Python itself](https://docs.python.org/3/using/cmdline.html#envvar-PYTHON_COLORS). Bold and underline may still be used.
+
+{{ child_pills }}

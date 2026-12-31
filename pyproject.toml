@@ -1,9 +1,9 @@
 [project]
 name = "homeassistant-repl"
-version = "1.4.0"
+version = "1.6.1"
 description = "Home Assistant REPL - the powerful developer shell for custom component developers"
 readme = "README.md"
-requires-python = ">=3.14.2"
+requires-python = ">=3.14.4"
 dependencies = [
     "homeassistant-api>=6.1.0",
     "jedi>=0.20.1",
@@ -43,16 +43,19 @@ classifiers = [
 # on this project's own `requires-python`.
 polars = ["polars>=1.3.0"]
 pandas = ["pandas>=2.3.3"]
+# For `ha-repl mcp`, which speaks the Model Context Protocol to an agent: an extra
+# for its size, 22 packages that a shell has no use for.
+mcp = ["mcp>=2.4.0,<3"]
 
 [project.scripts]
 ha-repl = "homeassistant_repl.cli:main"
 
 [dependency-groups]
 dev = [
-    "homeassistant>=2026.12.2",
+    "homeassistant>=2026.12.3",
     "types-Pygments",
-    "pytest-homeassistant>=2026.12.2",
-    "ruff>=0.15.0",
+    "pytest-homeassistant>=2026.12.3",
+    # ruff, ty, codespell and prek come from mise.toml, not here
     "pytest>=9.0.0",
     "pytest-mock>=3.15.0",
     "pytest-cov>=7.0.0",
@@ -61,13 +64,11 @@ dev = [
     "coverage",
     "icdiff",
     "genbadge[all]",
-    "codespell",
     "mypy",
     "types-PyYAML",
     "niquests-mock>=0.5.1,<0.6.0",
     "nanoarrow>=0.9.0",
     "sqlparse>=0.5.0",
-    "ty>=0.0.97",
 ]
 docs=[
     "properdocs",
@@ -77,7 +78,6 @@ docs=[
     "mkdocs-pagetree-plugin",
     "mkdocs-coverage",
     "termynal",
-    "mkdocs-homepage-copier",
     "pymdown-extensions",
     "mkdocs-meta-descriptions-plugin",
     "mkdocs-git-revision-date-localized-plugin",
@@ -136,7 +136,7 @@ addopts = [
     "--cov-report=term-missing",
     "--cov=custom_components/ha_repl_server",
     "--cov=src",
-    "--cov-fail-under=45",  # TODO: raise back towards 90 once hass-backed tests land
+    "--cov-fail-under=90",  # client and integration together; CI also checks the integration alone at the Quality Scale's 95%
 ]
 
 [tool.coverage.run]
@@ -156,7 +156,7 @@ directory="htmlcov"
 [tool.ty.analysis]
 # Optional extras (to_polars()/to_pandas()), imported only when asked for -
 # not installed by a plain `uv sync`, as the prek hook's environment is.
-allowed-unresolved-imports = ["polars", "pandas"]
+allowed-unresolved-imports = ["polars", "pandas", "mcp.**", "mcp_types.**"]
 
 [[tool.ty.overrides]]
 include = ["tests/ha_testing.py"]
@@ -190,7 +190,7 @@ extra_checks = true
 skip = ".venv,.git,htmlcov,site/**,./.*,*.csv,*.json,README.*.md,support"
 count = true
 quiet-level = 2
-ignore-words-list="hass,referer"
+ignore-words-list="hass,referer,arbitre"
 
 [tool.bandit]
 exclude_dirs = ["tests", "docgen"]  # docgen: commit-time tooling, not shipped

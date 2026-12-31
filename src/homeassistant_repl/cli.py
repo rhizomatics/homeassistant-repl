@@ -11,10 +11,17 @@
   ha-repl --json exec 'sql("select ...")'         result as JSON: {stdout, value, error, ...};
                                                     a sql result's value is {columns, rows, ...}
   ha-repl exec -f snippet.py                      run a file
+  ha-repl find --domain light --area Kitchen      look up entities and actions, without the component
+  ha-repl sql 'select ...'                        query the recorder, and run nothing else
+  ha-repl mcp                                     serve look ups to an agent, as an MCP server
+  ha-repl mcp live                                the same with inspect, sql and exec as well: it can
+                                                    change anything; needs the ha_repl_server component
   ha-repl exec - <<'EOF' ... EOF                  read the snippet from stdin
   ha-repl reset / ha-repl sessions                manage live-mode server-side sessions
   ha-repl --server house live                     connect to a server named in config.toml
   ha-repl servers                                 list the servers configured
+  ha-repl doctor                                  check the configuration, connection, token and
+                                                    Live Server, and say what to do about any problem
   ha-repl trust                                   allow this repo's .ha-repl directory
 
 Connection: HASS_SERVER (default http://homeassistant.local:8123), HASS_TOKEN, HASS_SESSION.
@@ -24,7 +31,8 @@ as well as a URL, and `default` picks one when neither is given. Python files in
 ~/.config/ha-repl/plugins/ run at the start of every session, exec included (--no-plugins skips them).
 A repo's own .ha-repl/ directory is layered over both, once allowed with `ha-repl trust`.
 API client mode: --ttl seconds before the cached snapshot is refreshed (default 30).
-Exit status of exec is 1 when the snippet raised, 2 on connection/usage errors.
+Exit status of exec is 1 when the snippet raised, of sql when the query failed, and 2 on connection/usage errors. Of doctor, 1 if a
+check failed.
 """
 
 from __future__ import annotations
@@ -36,7 +44,7 @@ import os
 import shutil
 import sys
 import time
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from rich.pretty import Pretty
 
@@ -51,8 +59,14 @@ from .config import (
     resolve_connection,
     trust,
 )
-from .local_session import console, error_console
+from .find import DEFAULT_LIMIT
+from .local_session import console, error_console, no_color
 from .render import decode_value, remote_traceback
+from .sql import DEFAULT_MAX_ROWS
+
+if TYPE_CHECKING:
+    from .complete import Doc, Source
+    from .repl import LiveSession
 
 
 def main() -> None:
@@ -110,6 +124,13 @@ def _parser() -> argparse.ArgumentParser:
     exec_.add_argument("-f", "--file", help="run the contents of a file")
     exec_.add_argument("-t", "--timeout", type=float, help="cancel after N seconds")
     exec_.add_argument("--reset", action="store_true", help="reset the session before running")
+    exec_.add_argument(
+        "--max-output",
+        type=_positive,
+        metavar="N",
+        help="with --json: cut each of stdout, value and the error's text to N characters, "
+        "saying how many were left out",
+    )
 
     inspect_ = sub.add_parser(
         "inspect",
@@ -121,6 +142,52 @@ def _parser() -> argparse.ArgumentParser:
         "--source",
         action="store_true",
         help="also where its source is, with a GitHub link at the version running",
+    )
+
+    find_ = sub.add_parser(
+        "find",
+        help="look up entities and actions, as obj.find() does in API mode: no Marketplace component needed",
+    )
+    find_.add_argument(
+        "path",
+        nargs="?",
+        default="/",
+        help="an entity id, a path such as /mqtt/light, or a regular expression for either (default: everything)",
+    )
+    for name, what in (
+        ("domain", "an entity domain, such as light"),
+        ("platform", "the integration it comes from, such as mqtt"),
+        ("area", "an area, by name or id"),
+        ("label", "a label, by name or id"),
+    ):
+        find_.add_argument(f"--{name}", action="append", help=f"{what}; can be given more than once")
+    find_.add_argument("--type", choices=("entity", "action"), help="only entities, or only actions")
+    find_.add_argument(
+        "--attributes",
+        action="store_true",
+        help="also each entity's state attributes, such as what it supports and its brightness, less any credentials",
+    )
+    find_.add_argument("--limit", type=_positive, default=DEFAULT_LIMIT, help="the most to show (default: %(default)s)")
+
+    sql_ = sub.add_parser("sql", help="run one SELECT on the recorder's database; needs the ha_repl_server component")
+    sql_.add_argument("query", help="the query, or - for stdin")
+    sql_.add_argument(
+        "--max-rows", type=_positive, default=DEFAULT_MAX_ROWS, help="the most to fetch (default: %(default)s)"
+    )
+    sql_.add_argument("--raw", action="store_true", help="leave values as the database has them")
+
+    mcp_ = sub.add_parser(
+        "mcp",
+        help="serve look ups to an agent, as a Model Context Protocol server on stdin and stdout, or "
+        "with `live` any Python too; needs the `mcp` extra",
+    )
+    mcp_.add_argument(
+        "mode",
+        nargs="?",
+        choices=("api", "live"),
+        default="api",
+        help="api (the default) can't change anything; live has inspect, sql and exec as well, so it can, "
+        "and needs the ha_repl_server component",
     )
 
     sub.add_parser(
@@ -135,28 +202,66 @@ def _parser() -> argparse.ArgumentParser:
     sub.add_parser("reset", help="discard the live-mode session's variables")
     sub.add_parser("sessions", help="list live-mode sessions on the server")
     sub.add_parser("servers", help="list the servers named in config.toml")
+    sub.add_parser(
+        "doctor",
+        help="check the configuration, connection, token and Live Server - without running any code",
+    )
     sub.add_parser("trust", help=f"allow this repo's {REPO_DIR} directory, as it stands now")
     return parser
+
+
+def _positive(text: str) -> int:
+    if not text.isdecimal() or (number := int(text)) < 1:
+        raise argparse.ArgumentTypeError("must be a whole number, 1 or more")
+    return number
 
 
 def _run(args: argparse.Namespace) -> int:
     if args.command == "trust":
         return _trust()
+    if args.command == "doctor":
+        return _doctor(args)
+    if args.command == "exec" and args.max_output and not args.json:
+        raise HaReplError("--max-output needs --json")
     config = load_config()
     for warning in config.warnings:
         print(f"ha-repl: {warning}", file=sys.stderr)
     if args.command == "servers":
         return _servers(args, config)
 
+    # The one asked for, by flag or environment, if there was one
+    session = args.session or os.environ.get("HASS_SESSION")
     # Each setting: the flag, then (for the session) the environment, then
     # config.toml, then the built-in default.
     if args.session is None:
-        args.session = os.environ.get("HASS_SESSION") or config.session or "default"
+        args.session = session or config.session or "default"
     if args.ttl is None:
         args.ttl = 30.0 if config.ttl is None else float(config.ttl)
     if args.auto_await is None:
         args.auto_await = config.auto_await is not False
     args.plugins = [] if args.no_plugins else config.plugins
+    if args.command == "mcp":
+        try:
+            from .mcp_live import LiveHome, serve_live
+            from .mcp_server import Home, serve
+        except ImportError as err:
+            raise HaReplError(
+                f"`ha-repl mcp` needs the `mcp` extra: install homeassistant-repl[mcp] ({err.name} is missing)"
+            ) from err
+
+        if args.mode == "live":
+            home = LiveHome(
+                args.server,
+                args.token,
+                config,
+                session=session,
+                plugins=args.plugins,
+                auto_await=args.auto_await,
+            )
+            asyncio.run(serve_live(home))
+        else:
+            asyncio.run(serve(Home(args.server, args.token, config)))
+        return 0
     connection = resolve_connection(args.server, args.token, config)
     args.server_name = connection.name
     return asyncio.run(_dispatch(args, connection))
@@ -171,6 +276,17 @@ def _trust() -> int:
     for path in files:
         print(f"  {path.relative_to(directory).as_posix()}")
     return 0
+
+
+def _doctor(args: argparse.Namespace) -> int:
+    from . import doctor
+
+    checks = doctor.examine(args.server, args.token)
+    if args.json:
+        print(json.dumps(doctor.as_dict(checks), indent=2))
+    else:
+        console.print(doctor.as_text(checks), soft_wrap=True)
+    return 0 if doctor.passed(checks) else 1
 
 
 def _servers(args: argparse.Namespace, config: Config) -> int:
@@ -206,6 +322,10 @@ async def _dispatch(args: argparse.Namespace, connection: Connection) -> int:
                 return await _exec(client, args)
             case "inspect":
                 return await _inspect(client, args)
+            case "find":
+                return await _find(client, args)
+            case "sql":
+                return await _sql(client, args)
             case "reset":
                 result = await client.call("ha_repl_server/reset", session=args.session)
                 _emit(args, result, "reset" if result["reset"] else "no such session")
@@ -239,7 +359,7 @@ async def _dispatch(args: argparse.Namespace, connection: Connection) -> int:
 async def _exec(client: Client, args: argparse.Namespace) -> int:
     if args.file:
         # One-shot CLI read, not a hot path - a threaded read would be overkill.
-        with open(args.file, encoding="utf-8") as fp:  # noqa: ASYNC230
+        with open(args.file, encoding="utf-8") as fp:  # ruff: ignore[blocking-open-call-in-async-function]
             code = fp.read()
     elif args.code in (None, "-"):
         if args.code is None and sys.stdin.isatty():
@@ -263,25 +383,39 @@ async def _exec(client: Client, args: argparse.Namespace) -> int:
         if capture is None:
             print(f"ha-repl: {message}", file=sys.stderr)
         else:
-            capture.error = {
-                "type": "TimeoutError",
-                "message": message,
-                "traceback": f"TimeoutError: {message}\n",
-            }
+            capture.fail("TimeoutError", message)
     if capture is not None:
-        print(
-            json.dumps(
-                {
-                    "stdout": capture.stdout,
-                    "value": capture.value,
-                    "error": capture.error,
-                    "duration": time.perf_counter() - start,
-                    "truncated": capture.truncated,
-                },
-                indent=2,
-            )
-        )
+        result = capture.as_result(time.perf_counter() - start)
+        print(json.dumps(limit_output(result, args.max_output) if args.max_output else result, indent=2))
     return 0 if ok else 1
+
+
+def limit_output(result: dict[str, Any], limit: int) -> dict[str, Any]:
+    """An exec result with nothing in it longer than `limit` characters, and
+    `truncated` set if that meant cutting anything. A value that's too long
+    as JSON becomes the start of that JSON, as a string, since it can't be
+    cut and still be the data it was."""
+
+    def cut(text: str, *, end: bool = False) -> str:
+        if (over := len(text) - limit) <= 0:
+            return text
+        if end:
+            return f"[{over} characters left out] ...{text[-limit:]}"
+        return f"{text[:limit]}... [{over} more characters]"
+
+    limited = {**result, "stdout": cut(result["stdout"])}
+    value = result["value"]
+    text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False)
+    if len(text) > limit:
+        limited["value"] = cut(text)
+    if result["error"]:
+        # What went wrong is at the end of a traceback.
+        limited["error"] = {
+            key: [cut(note) for note in text] if key == "notes" else cut(text, end=key == "traceback")
+            for key, text in result["error"].items()
+        }
+    limited["truncated"] = result["truncated"] or limited != result
+    return limited
 
 
 async def _exec_session(
@@ -314,28 +448,12 @@ async def _exec_session(
 async def _inspect(client: Client, args: argparse.Namespace) -> int:
     """`ha-repl inspect`: Ctrl-Space's description, for an agent - and with
     --source, `thing??`'s location. Nothing in the expression is run."""
-    from .completer import HaCompleter
     from .shellhelp import doc_text, source_text
 
     live = await _exec_session(client, args)
-    try:
-        info = await client.call("ha_repl_server/info")
-    except HaReplError:
-        info = {}
-    completer = HaCompleter(live.local.globals_, live)
-    completer.remote = "complete" in info.get("commands", ())
-    found = await completer.describe(args.expression)
-    where = await completer.locate(args.expression) if args.source or args.json else None
+    found, where = await look_up(live, args.expression, source=args.source or args.json)
     if args.json:
-        print(
-            json.dumps(
-                {
-                    "doc": found.as_dict() if found else None,
-                    "source": where.as_dict() if where else None,
-                },
-                indent=2,
-            )
-        )
+        print(json.dumps(inspected(found, where), indent=2))
     elif found is None:
         print(
             f"ha-repl: can't tell what `{args.expression}` is without running it",
@@ -348,6 +466,78 @@ async def _inspect(client: Client, args: argparse.Namespace) -> int:
     return 0 if found else 1
 
 
+async def look_up(live: LiveSession, expression: str, *, source: bool = True) -> tuple[Doc | None, Source | None]:
+    """What `expression` names and, with `source`, where its source is -
+    each None if that can't be told without running it."""
+    from .completer import HaCompleter
+
+    try:
+        info = await live.client.call("ha_repl_server/info")
+    except HaReplError:
+        info = {}
+    completer = HaCompleter(live.local.globals_, live)
+    completer.remote = "complete" in info.get("commands", ())
+    found = await completer.describe(expression)
+    return found, await completer.locate(expression) if source else None
+
+
+def inspected(found: Doc | None, where: Source | None) -> dict[str, Any]:
+    """What `ha-repl --json inspect` prints."""
+    unknown = "Can't be told without running it. Names, attributes and [...] are followed, but calls aren't made."
+    return {
+        "doc": found.as_dict() if found else None,
+        "source": where.as_dict() if where else None,
+        "notes": [] if found or where else [unknown],
+    }
+
+
+async def _find(client: Client, args: argparse.Namespace) -> int:
+    from .api_objtree import ApiObjTree, Cache
+    from .find import as_text, find
+
+    cache = Cache(client, args.ttl, with_actions=args.type != "entity")
+    await cache.refresh()
+    result = find(
+        ApiObjTree(cache),
+        args.path,
+        domain=args.domain,
+        platform=args.platform,
+        area=args.area,
+        label=args.label,
+        object_type=args.type,
+        limit=args.limit,
+        attributes=args.attributes,
+    )
+    _emit(args, result, as_text(result))
+    if not args.json:
+        for note in result["notes"]:
+            print(f"ha-repl: {note}", file=sys.stderr)
+    return 0
+
+
+async def _sql(client: Client, args: argparse.Namespace) -> int:
+    from .hints import notes
+    from .sql import SqlError, SqlTool
+
+    query = sys.stdin.read() if args.query == "-" else args.query
+    sql = await SqlTool.connect(client)
+    try:
+        result = await sql(query, max_rows=args.max_rows, raw=args.raw)
+    except SqlError as err:
+        # In the shape exec gives an error in, less the traceback.
+        error = {"type": "SqlError", "message": str(err), "notes": notes(err)}
+        if args.json:
+            print(json.dumps({"error": error}, indent=2))
+        else:
+            print("\n".join([f"ha-repl: {err}", *error["notes"]]), file=sys.stderr)
+        return 1
+    if args.json:
+        print(result.to_json(indent=2))
+    else:
+        console.print(result.show(max_rows=None))
+    return 0
+
+
 def display_options() -> dict[str, Any]:
     """Color/width hints for what the server does still lay out itself:
     help() output, and the plain-text form of a value.
@@ -356,7 +546,7 @@ def display_options() -> dict[str, Any]:
     and stdout here might be piped (a script, a redirected log) rather than a
     person watching it live.
     """
-    color = sys.stdout.isatty() and not os.environ.get("NO_COLOR")
+    color = sys.stdout.isatty() and not no_color()
     width = shutil.get_terminal_size((88, 24)).columns
     return {"color": color, "width": width}
 
@@ -391,4 +581,9 @@ def _emit(args: argparse.Namespace, result: Any, text: str) -> None:
 def _format_sessions(sessions: list[dict[str, Any]]) -> str:
     if not sessions:
         return "no sessions"
-    return "\n".join(f"{s['name']}: {s['executions']} runs, vars: {', '.join(s['variables'])}" for s in sessions)
+    return "\n".join(f"{s['name']}: {s['executions']} runs, vars: {_format_variables(s)}" for s in sessions)
+
+
+def _format_variables(session: dict[str, Any]) -> str:
+    types = session.get("types", {})  # servers before 1.5.0 don't say
+    return ", ".join(f"{name} ({types[name]})" if name in types else name for name in session["variables"])

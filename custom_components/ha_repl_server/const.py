@@ -7,6 +7,10 @@ DEFAULT_SESSION = "default"
 # with `expose_<name>_until` (an ISO time) when it is on only for a while.
 CAPABILITIES = ("hass", "sql")
 
+# The options listing entities kept from shells (see shield.py).
+HIDDEN_ENTITIES = "hidden_entities"
+READ_ONLY_ENTITIES = "read_only_entities"
+
 # Rows a query gives back unless it says otherwise.
 DEFAULT_MAX_ROWS = 1000
 

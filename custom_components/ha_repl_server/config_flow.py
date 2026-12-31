@@ -31,7 +31,13 @@ from homeassistant.config_entries import (
     OptionsFlowWithReload,
 )
 from homeassistant.data_entry_flow import section
-from homeassistant.helpers.selector import SelectSelector, SelectSelectorConfig, SelectSelectorMode
+from homeassistant.helpers.selector import (
+    EntitySelector,
+    EntitySelectorConfig,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
+)
 from homeassistant.util import dt as dt_util
 
 from .activity import LEVELS
@@ -41,6 +47,8 @@ from .const import (
     DEFAULT_COMPLETE_BUDGET_MS,
     DEFAULT_COMPLETE_LIMIT,
     DOMAIN,
+    HIDDEN_ENTITIES,
+    READ_ONLY_ENTITIES,
 )
 
 TITLE = "Home Assistant REPL Live Server"
@@ -106,7 +114,7 @@ _COMPLETE_FIELDS = {
 
 class HaReplServerOptionsFlow(OptionsFlowWithReload):
     """`expose_hass`/`expose_sql`, a time limit for each, the level commands
-    are logged at, and completion's limits - editable
+    are logged at, the entities shielded and completion's limits - editable
     after setup; changing any reloads the entry automatically
     (OptionsFlowWithReload's own job) so async_setup_entry re-reads them
     immediately, no manual listener needed.
@@ -129,9 +137,16 @@ class HaReplServerOptionsFlow(OptionsFlowWithReload):
                     until = now + timedelta(minutes=minutes)
                     data[f"expose_{name}_until"] = until.isoformat()
             data["command_log_level"] = user_input.get("command_log_level", DEFAULT_COMMAND_LOG_LEVEL)
-            limits = user_input.get("limits", {})
+            shield = user_input.get("shield")
+            for field in (HIDDEN_ENTITIES, READ_ONLY_ENTITIES):
+                # Left out of the form altogether, they stay as they were:
+                # a shield is only taken away by clearing it.
+                chosen = options.get(field, []) if shield is None else shield.get(field, [])
+                if chosen:
+                    data[field] = chosen
+            given = user_input.get("limits", {})
             for field, (default, _, _) in _COMPLETE_FIELDS.items():
-                data[field] = limits.get(field, options.get(field, default))
+                data[field] = given.get(field, options.get(field, default))
             return self.async_create_entry(title="", data=data)
         fields: dict[Any, Any] = {}
         for name in CAPABILITIES:
@@ -151,15 +166,27 @@ class HaReplServerOptionsFlow(OptionsFlowWithReload):
                 mode=SelectSelectorMode.DROPDOWN,
             )
         )
-        # In a section of their own, folded away: rarely changed. Defaulting
-        # to {} fills in each limit's own default when it's left out. The
-        # cast as websocket_api.py's: section() is typed for probatio.
-        fields[vol.Required("limits", default={})] = section(
+        shielded = {field: options.get(field, []) for field in (HIDDEN_ENTITIES, READ_ONLY_ENTITIES)}
+        fields[vol.Optional("shield")] = section(
             cast(Any, vol.Schema)({
-                vol.Required(field, default=options.get(field, default)): vol.All(
-                    vol.Coerce(int), vol.Range(min=low, max=high)
+                # Suggested, not a default, so that clearing one empties it.
+                vol.Optional(field, description={"suggested_value": chosen}): EntitySelector(
+                    EntitySelectorConfig(multiple=True)
                 )
-                for field, (default, low, high) in _COMPLETE_FIELDS.items()
+                for field, chosen in shielded.items()
+            }),
+            {"collapsed": not any(shielded.values())},
+        )
+        # In a section of their own, folded away: rarely changed. The section's
+        # default holds them all, as Home Assistant's frontend fills the section
+        # from that and not from each field's own: with an empty one they start
+        # blank, and the form can't be submitted. The cast as websocket_api.py's:
+        # section() is typed for probatio.
+        limits = {field: options.get(field, default) for field, (default, _, _) in _COMPLETE_FIELDS.items()}
+        fields[vol.Required("limits", default=limits)] = section(
+            cast(Any, vol.Schema)({
+                vol.Required(field, default=limits[field]): vol.All(vol.Coerce(int), vol.Range(min=low, max=high))
+                for field, (_, low, high) in _COMPLETE_FIELDS.items()
             }),
             {"collapsed": True},
         )

@@ -21,6 +21,7 @@ import ast
 import asyncio
 import contextlib
 import copy
+import importlib.util
 import io
 import json
 import sys
@@ -35,7 +36,7 @@ from rich.console import Console
 
 from .cli import display_options, print_result
 from .client import Client, HaReplError, client_version
-from .complete import context_start
+from .complete import HA_PACKAGES, context_start, import_at
 from .completer import HaCompleter, names_read
 from .config import display_path
 from .editor import python_prompt, run_interruptibly
@@ -79,9 +80,28 @@ class Captured:
 
     stdout: str = ""
     value: Any = None
-    error: dict[str, str] | None = None
+    error: dict[str, Any] | None = None
     # Server-side output was cut short at the server's size limit.
     truncated: bool = False
+
+    def fail(self, type_: str, message: str) -> None:
+        """Make the error one with nothing in the user's code to point at."""
+        self.error = {
+            "type": type_,
+            "message": message,
+            "notes": [],
+            "traceback": f"{type_}: {message}\n",
+        }
+
+    def as_result(self, duration: float) -> dict[str, Any]:
+        """What `ha-repl --json exec` prints."""
+        return {
+            "stdout": self.stdout,
+            "value": self.value,
+            "error": self.error,
+            "duration": duration,
+            "truncated": self.truncated,
+        }
 
 
 @dataclass(frozen=True)
@@ -112,15 +132,19 @@ class LiveSession:
     A statement runs on the server if it reads a name that lives there:
     `hass`, `obj`, or a variable an earlier server-side statement assigned
     (`s = hass.states.get("sun.sun")`, then `s.state`). A function or
-    lambda with a `hass` or `obj` parameter counts as reading it. Everything
-    else runs locally. A name lives wherever it was last assigned.
+    lambda with a `hass` or `obj` parameter counts as reading it. So does an
+    import from `homeassistant` or `custom_components`, where that package
+    isn't installed locally - it could only fail here. Everything else runs
+    locally. A name lives wherever it was last assigned.
 
     The two namespaces are otherwise separate, and only plain data
     (strings, numbers, lists/dicts of them) crosses between them. Local ->
     server, for a server-side statement that uses local names: plain data
     is copied over, and an imported module is imported there under the same
     name. Server -> local: a variable a server-side statement assigns comes
-    back, and is local from then on, if what it holds is plain data. Anything
+    back, and is local from then on, if what it holds is plain data. So does
+    a list, dict or set that was copied over, if the statement changed it, as
+    a loop appending to one does. Anything
     else local (a dataframe, a function, `sql` or `hass_api` themselves)
     can't follow, and the statement is refused with an explanation rather
     than failing over there with a puzzling NameError.
@@ -226,7 +250,9 @@ class LiveSession:
         try:
             body = ast.parse(source).body
         except SyntaxError, ValueError:
-            return Plan(("HA",) if names_read(source) & remote else ("local",))
+            imported = import_at(source)
+            there = names_read(source) & remote or (imported is not None and self.imports_there(imported[0]))
+            return Plan(("HA",) if there else ("local",))
         if not body:
             return None
         sides: list[str] = []
@@ -254,6 +280,7 @@ class LiveSession:
         local value that can't be copied over."""
         local_names = self._local_names()
         via = ", ".join(f"`{n}`" for n in sorted(names.loaded & (REMOTE_ONLY | self.remote_names)))
+        via = via or "an import from Home Assistant"
         local_only = sorted(names.loaded & self.shared & local_names)
         if local_only:
             return (
@@ -302,7 +329,7 @@ class LiveSession:
         for stmt in body:
             names = _Names()
             names.visit(stmt)
-            is_remote = bool(names.loaded & remote)
+            is_remote = bool(names.loaded & remote) or self._is_import_there(stmt)
             start = min([
                 stmt.lineno,
                 *(d.lineno for d in getattr(stmt, "decorator_list", [])),
@@ -328,6 +355,19 @@ class LiveSession:
         assert chunk is not None
         return chunk
 
+    def imports_there(self, module: str) -> bool:
+        """Whether an import of `module` runs in Home Assistant: it's one
+        of Home Assistant's own, and isn't installed here."""
+        package = module.partition(".")[0]
+        return package in HA_PACKAGES and not _installed(package)
+
+    def _is_import_there(self, stmt: ast.stmt) -> bool:
+        # All of `import os, homeassistant.core` or none: `os` isn't moved
+        # to Home Assistant by what it shares a statement with.
+        if isinstance(stmt, ast.ImportFrom):
+            return not stmt.level and self.imports_there(stmt.module or "")
+        return isinstance(stmt, ast.Import) and all(self.imports_there(alias.name) for alias in stmt.names)
+
     async def _run_local(self, source: str, *, echo: bool) -> bool:
         if self.capture is None:
             ok = await self.local.run(source, echo=echo)
@@ -338,7 +378,7 @@ class LiveSession:
                     value = await self.local.evaluate(source, echo=echo)
             except asyncio.CancelledError:
                 raise
-            except BaseException as err:  # noqa: BLE001 - report everything, incl. SystemExit
+            except BaseException as err:  # ruff: ignore[catch-exception-or-base-exception] - report everything, incl. SystemExit
                 self.capture.error = format_error(err)
                 ok = False
             else:
@@ -356,29 +396,69 @@ class LiveSession:
             self._refuse(f"not run - {refusal}")
             return False
         preamble: list[str] = []
+        lent: set[str] = set()  # those that the statement could change
         for name in sorted(names.loaded & (self._local_names() - self.shared)):
-            line = _ship(name, self.local.globals_[name])
+            value = self.local.globals_[name]
+            line = _ship(name, value)
             if line is not None:
                 preamble.append(line)
+                if isinstance(value, list | dict | set | tuple):
+                    lent.add(name)
+        lent -= names.assigned
         if preamble:
             copied = await self._exec_remote("\n".join(preamble), echo=False)
             if copied is None:
                 return False
         # What it assigns lives on the server afterwards - except plain data,
         # which the server hands back and is local from here on.
-        returned = await self._exec_remote(source, echo=echo, fetch=sorted(names.assigned))
+        returned = await self._exec_remote(source, echo=echo, fetch=sorted(names.assigned | lent))
         ok = returned is not None
+        if returned is not None:
+            self._take_back(lent, returned)
         for name in names.assigned:
             self.local.globals_.pop(name, None)
         self.remote_names |= names.assigned
         for name, tree in (returned or {}).items():
             self.local.globals_[name] = decode_value(tree)
             self.remote_names.discard(name)
+        if names.star:
+            # Only Home Assistant knows what an `import *` assigned.
+            with contextlib.suppress(HaReplError):
+                await self.refresh_remote_names()
         if echo:
             # `_` is whichever side answered last.
             self.local.globals_.pop("_", None)
             self.remote_names.add("_")
         return ok
+
+    def _take_back(self, lent: set[str], returned: dict[str, Any]) -> None:
+        """Bring home what a statement did to the local values copied over
+        for it, taking them out of `returned`. Left as a copy, a loop over
+        `hass` that appends to a local list would leave the list empty, with
+        nothing to say so."""
+        changed: dict[str, Any] = {}
+        for name in lent:
+            if name not in returned:
+                # It holds something now that can't leave Home Assistant, such
+                # as a state, so like any variable that does, it lives there.
+                self.local.globals_.pop(name, None)
+                self.remote_names.add(name)
+                continue
+            after = decode_value(returned.pop(name))
+            if after != self.local.globals_[name]:
+                changed[name] = after
+        # Only once all are compared: two names may share an object, and the
+        # copy of the one left alone would put back what the other changed.
+        for name, after in changed.items():
+            before = self.local.globals_[name]
+            # The same object where it can be, for whatever else has it
+            if isinstance(before, list):
+                before[:] = after
+            elif isinstance(before, dict | set):
+                before.clear()
+                before.update(after)
+            else:
+                self.local.globals_[name] = after
 
     async def _exec_remote(self, source: str, *, echo: bool, fetch: list[str] | None = None) -> dict[str, Any] | None:
         """Run source in the server-side session. None if it raised;
@@ -418,8 +498,13 @@ class LiveSession:
             # What show() made is already text laid out to be read.
             as_text = tree is None or result.get("shown")
             self.capture.value = result["value"] if as_text else _jsonable(decode_value(tree))
-            # The frames are for drawing a traceback, not for a JSON consumer.
-            self.capture.error = result["error"] and {k: v for k, v in result["error"].items() if k != "stacks"}
+            if error := result["error"]:
+                # An older server only gives the notes with the frames, which
+                # are for drawing a traceback, not for a JSON consumer.
+                stacks = error.get("stacks") or [{}]
+                error = {"notes": stacks[0].get("notes", []), **error}
+                error.pop("stacks", None)
+            self.capture.error = error
             self.capture.truncated |= bool(result.get("truncated"))
         return None if result["error"] else result.get("names") or {}
 
@@ -441,6 +526,7 @@ class LiveSession:
             self.capture.error = {
                 "type": "HaReplError",
                 "message": message,
+                "notes": [],
                 "traceback": f"ha-repl: {message}\n",
             }
 
@@ -452,6 +538,8 @@ class LiveSession:
         """Whether what's being typed at the end of `text` belongs to Home
         Assistant: the input so far reads something that lives there, as
         run() would decide - leaving out the word still being typed."""
+        if (imported := import_at(text)) is not None:
+            return self.imports_there(imported[0])
         return bool(names_read(text[: context_start(text)]) & self.remote_names_now())
 
     def _local_names(self) -> set[str]:
@@ -474,12 +562,14 @@ class _Names(ast.NodeVisitor):
         self.loaded: set[str] = set()
         self.bound: set[str] = set()
         self.assigned: set[str] = set()
+        self.star = False  # an `import *`, which could assign anything
         self._depth = 0
 
     def merge(self, other: _Names) -> None:
         self.loaded |= other.loaded
         self.bound |= other.bound
         self.assigned |= other.assigned
+        self.star |= other.star
 
     def _bind(self, name: str) -> None:
         self.bound.add(name)
@@ -493,7 +583,9 @@ class _Names(ast.NodeVisitor):
             self._bind(node.id)
 
     def visit_alias(self, node: ast.alias) -> None:
-        if node.name != "*":
+        if node.name == "*":
+            self.star = True
+        else:
             self._bind((node.asname or node.name).partition(".")[0])
 
     def visit_arg(self, node: ast.arg) -> None:
@@ -503,6 +595,12 @@ class _Names(ast.NodeVisitor):
         # there, as if its body used them, even where it doesn't.
         if node.arg in REMOTE_ONLY:
             self.loaded.add(node.arg)
+
+    def visit_AugAssign(self, node: ast.AugAssign) -> None:
+        # `n += 1` reads `n` too, though the syntax tree only has it assigned
+        if isinstance(node.target, ast.Name):
+            self.loaded.add(node.target.id)
+        self.generic_visit(node)
 
     def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
         # Annotations aren't read: nothing evaluates them when the statement
@@ -530,6 +628,14 @@ class _Names(ast.NodeVisitor):
     visit_FunctionDef = visit_AsyncFunctionDef = visit_ClassDef = _visit_def
     visit_Lambda = visit_ListComp = visit_SetComp = visit_DictComp = _visit_scope
     visit_GeneratorExp = _visit_scope
+
+
+def _installed(package: str) -> bool:
+    """Whether a top-level package can be imported here, without doing so."""
+    try:
+        return importlib.util.find_spec(package) is not None
+    except ValueError:  # loaded, by something that left it no __spec__
+        return True
 
 
 def _jsonable(value: Any) -> Any:
@@ -574,7 +680,7 @@ def _ship(name: str, value: Any) -> str | None:
         text = repr(value)
         if len(text) > _MAX_SHIPPED_CHARS or ast.literal_eval(text) != value:
             return None
-    except Exception:  # noqa: BLE001 - any failure just means "can't be copied"
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception] - any failure just means "can't be copied"
         return None
     return f"{name} = {template.format(text)}"
 

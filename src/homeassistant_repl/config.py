@@ -20,6 +20,7 @@ import json
 import os
 import shlex
 import subprocess  # nosec B404 - token_command is the user's own, see Server.resolve_token
+import sys
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -69,10 +70,16 @@ class Server:
     def _run_token_command(self, command: str) -> str:
         # No shell, and stderr left attached to the terminal: a secrets
         # manager's own prompt or error message is shown as it is, and
-        # nothing the command prints can end up in one of our messages.
+        # nothing the command prints can end up in one of our messages. Standard
+        # input is only for it if it's a terminal: otherwise it's a snippet for
+        # exec, or an agent talking to `ha-repl mcp`, and not to be read here.
         try:
             result = subprocess.run(  # nosec B603
-                shlex.split(command), stdout=subprocess.PIPE, text=True, check=False
+                shlex.split(command),
+                stdin=None if _at_terminal() else subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                text=True,
+                check=False,
             )
         except (OSError, ValueError) as err:
             raise HaReplError(f"Server {self.name!r}: token_command could not be run: {err}") from err
@@ -80,6 +87,10 @@ class Server:
         if result.returncode != 0 or not token:
             raise HaReplError(f"Server {self.name!r}: token_command gave no token (exit status {result.returncode})")
         return token
+
+
+def _at_terminal() -> bool:
+    return sys.stdin is not None and sys.stdin.isatty()
 
 
 @dataclass
@@ -293,6 +304,19 @@ def resolve_connection(server: str | None, token: str | None, config: Config) ->
     if entry is None:
         raise HaReplError(f"No server named {target!r}{_known(config)}")
     return Connection(resolve_url(entry.url), token or entry.resolve_token(), target)
+
+
+def token_source(connection: Connection, token: str | None, config: Config) -> str:
+    """Where the token resolve_connection() found came from - never the
+    token itself. `token` is as it was given there."""
+    if token:
+        return "--token"
+    if connection.name:
+        return f"config.toml's `{config.servers[connection.name].token_source}`"
+    for name in ("HASS_TOKEN", "SUPERVISOR_TOKEN"):
+        if os.environ.get(name):
+            return f"${name}"
+    return "HASS_TOKEN in .env"
 
 
 def _known(config: Config) -> str:

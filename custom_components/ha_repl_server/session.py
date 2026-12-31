@@ -38,6 +38,10 @@ from pygments import lex
 from pygments.formatters.terminal import TerminalFormatter
 from pygments.lexers.python import PythonLexer
 
+from .hints import add_hints, notes
+from .overrun import Limited
+from .shield import Shield
+
 MAX_OUTPUT_CHARS = 1_000_000
 
 # Variables bigger than this (as a tree) aren't handed back to the client.
@@ -161,7 +165,10 @@ class Session:
             result = ExecResult()
             start = time.perf_counter()
             # Its own task, so cancel() can stop it without cancelling the caller.
-            self._running = asyncio.ensure_future(_outcome(self._execute(source, auto_await=auto_await)))
+            code: Any = self._execute(source, auto_await=auto_await)
+            if timeout is not None:
+                code = Limited(code, timeout)
+            self._running = asyncio.ensure_future(_outcome(code))
             self._changed()
             try:
                 async with asyncio.timeout(timeout):
@@ -180,7 +187,7 @@ class Session:
                 if current is not None and current.cancelling():
                     raise
                 result.error = _format_error(err)
-            except BaseException as err:  # noqa: BLE001 - report everything, incl. SystemExit
+            except BaseException as err:  # ruff: ignore[catch-exception-or-base-exception] - report everything, incl. SystemExit
                 result.error = _format_error(err)
             finally:
                 self._running = None
@@ -249,7 +256,7 @@ def _plain_text(value: Any, *, width: int) -> str:
     shows instead, and what `ha-repl --json` reports."""
     try:
         return pprint.pformat(value, width=width, sort_dicts=False)
-    except Exception as err:  # noqa: BLE001 - a broken __repr__ can raise anything
+    except Exception as err:  # ruff: ignore[catch-exception-or-base-exception] - a broken __repr__ can raise anything
         return f"<repr-error {str(err)!r}>"
 
 
@@ -322,7 +329,7 @@ def _encode(value: Any, budget: list[int], ancestors: set[int]) -> Any:
         return {"t": "repr", "r": "..."}
     try:
         parts = _parts(value, kind)
-    except Exception:  # noqa: BLE001 - a property or descriptor can raise anything
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception] - a property or descriptor can raise anything
         parts = None
     if parts is None:
         return {"t": "repr", "r": _encode_repr(value, budget)}
@@ -347,7 +354,7 @@ def _encode(value: Any, budget: list[int], ancestors: set[int]) -> Any:
 def _encode_repr(value: Any, budget: list[int]) -> str:
     try:
         text = repr(value)
-    except Exception as err:  # noqa: BLE001 - a broken __repr__ can raise anything
+    except Exception as err:  # ruff: ignore[catch-exception-or-base-exception] - a broken __repr__ can raise anything
         text = f"<repr-error {str(err)!r}>"
     budget[0] -= len(text)
     if budget[0] < 0:
@@ -499,7 +506,7 @@ class _Look:
             return _cut("...")
         try:
             parts = _parts(value, kind)
-        except Exception:  # noqa: BLE001 - a property or descriptor can raise anything
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception] - a property or descriptor can raise anything
             parts = None
         if parts is None:
             # What show() was given is always opened up, whatever the depth.
@@ -542,7 +549,7 @@ class _Look:
     def _repr(self, value: Any) -> Any:
         try:
             text = repr(value)
-        except Exception as err:  # noqa: BLE001 - a broken __repr__ can raise anything
+        except Exception as err:  # ruff: ignore[catch-exception-or-base-exception] - a broken __repr__ can raise anything
             text = f"<repr-error {str(err)!r}>"
         if len(text) > self.max_string:
             text = f"{text[: self.max_string]}...+{len(text) - self.max_string}"
@@ -552,7 +559,7 @@ class _Look:
     def _attributes(self, value: Any) -> list[tuple[str, Any]]:
         try:
             names = dir(value)
-        except Exception:  # noqa: BLE001 - a __dir__ of its own can raise anything
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception] - a __dir__ of its own can raise anything
             names = []
         found: list[tuple[str, Any]] = []
         for name in names:
@@ -560,7 +567,7 @@ class _Look:
                 continue
             try:
                 attr = getattr(value, name)
-            except Exception as err:  # noqa: BLE001 - a property can raise anything
+            except Exception as err:  # ruff: ignore[catch-exception-or-base-exception] - a property can raise anything
                 attr = _Shown(f"<{type(err).__name__}: {err}>")
             if inspect.isroutine(attr) or inspect.isclass(attr):
                 if not self.methods:
@@ -697,7 +704,7 @@ async def _outcome(run: Any) -> tuple[Any, BaseException | None]:
         return await run, None
     except asyncio.CancelledError:
         raise
-    except BaseException as err:  # noqa: BLE001 - handed back, to be reported
+    except BaseException as err:  # ruff: ignore[catch-exception-or-base-exception] - handed back, to be reported
         return None, err
 
 
@@ -883,7 +890,7 @@ def _attribute_types(thing: Any, cls: type, *, skip: set[str]) -> dict[str, str]
     for klass in reversed(cls.__mro__):
         try:
             annotations = annotationlib.get_annotations(klass, format=annotationlib.Format.STRING)
-        except Exception:  # noqa: BLE001 - a class's __annotate__ can raise anything
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception] - a class's __annotate__ can raise anything
             annotations = {}
         for name, annotation in annotations.items():
             if not name.startswith("_") and name not in skip:
@@ -936,12 +943,12 @@ def _format_signature(target: Any, *, drop_self: bool = False, drop_return: tupl
     if _FORWARDREF_FORMAT is not None:
         try:
             sig = inspect.signature(target, annotation_format=_FORWARDREF_FORMAT)
-        except Exception:  # noqa: BLE001 - fall through to the attempts below
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception] - fall through to the attempts below
             sig = None
     if sig is None:
         try:
             sig = inspect.signature(target, eval_str=True)
-        except Exception:  # noqa: BLE001 - unresolvable forward refs can raise almost
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception] - unresolvable forward refs can raise almost
             # anything (NameError, AttributeError, ...); a signature with raw/partial
             # annotations is still better than losing the method entirely.
             try:
@@ -965,20 +972,21 @@ def _message(err: BaseException) -> str:
     __str__ is broken - which mustn't stop the error being reported."""
     try:
         return str(err)
-    except Exception:  # noqa: BLE001 - a broken __str__ can raise anything
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception] - a broken __str__ can raise anything
         return "<exception str() failed>"
 
 
 def _format_error(err: BaseException) -> dict[str, Any]:
-    """An error as data: its type and message, the standard traceback text,
+    """An error as data: its type, message and notes, the standard traceback text,
     and - for the client to draw a fuller traceback from - each exception in
     its cause/context chain as "stacks", outermost (the one raised) first.
     """
+    add_hints(err)
     tb = err.__traceback__
     # Drop the frames belonging to this module so the traceback starts at user code.
     while tb is not None and tb.tb_frame.f_code.co_filename == __file__:
         tb = tb.tb_next
-    error: dict[str, Any] = {"type": type(err).__name__, "message": _message(err)}
+    error: dict[str, Any] = {"type": type(err).__name__, "message": _message(err), "notes": notes(err)}
     if isinstance(err, SyntaxError):
         # No frames worth showing for this one, just the offending line and caret.
         error["traceback"] = "".join(traceback.format_exception_only(type(err), err))
@@ -1014,7 +1022,7 @@ def _stacks(err: BaseException, tb: Any) -> list[dict[str, Any]] | None:
             "type": type(current).__name__,
             "message": message,
             "is_cause": is_cause,
-            "notes": [str(n) for n in getattr(current, "__notes__", None) or ()],
+            "notes": notes(current),
             "frames": frames,
             "hidden": hidden,
         })
@@ -1065,8 +1073,12 @@ class SessionManager:
         complete_budget: float = 0.5,
         unavailable: dict[str, str] | None = None,
         on_change: Callable[[], None] | None = None,
+        shield: Shield | None = None,
     ) -> None:
         self._bindings = bindings
+        # The entities kept from these sessions - in `hass` and `obj` among
+        # the bindings already, and for sql and completion to go by.
+        self.shield = shield or Shield()
         # Told when a session is made or reset, or code starts or stops running
         self._on_change = on_change
         self._features = features
@@ -1137,14 +1149,22 @@ class SessionManager:
                 "created": s.created,
                 "last_used": s.last_used,
                 "executions": s.executions,
-                "variables": sorted(
-                    k
-                    for k in s.globals_
-                    if not k.startswith("__") and k not in ("print", "help", "show", "_maybe_await", "unawait")
-                ),
+                "variables": sorted(types),
+                "types": types,
             }
             for s in self._sessions.values()
+            for types in [_variable_types(s.globals_)]
         ]
+
+
+def _variable_types(globals_: dict[str, Any]) -> dict[str, str]:
+    """The type of each of a session's variables, by name - leaving out
+    what the shell itself puts there."""
+    return {
+        name: type(value).__name__
+        for name, value in globals_.items()
+        if not name.startswith("__") and name not in ("print", "help", "show", "_maybe_await", "unawait")
+    }
 
 
 # The config entry, with its SessionManager as runtime_data while it's loaded.

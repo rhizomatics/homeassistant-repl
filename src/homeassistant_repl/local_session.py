@@ -20,6 +20,7 @@ import builtins
 import inspect
 import itertools
 import linecache
+import os
 import sys
 import traceback
 from dataclasses import dataclass
@@ -30,12 +31,20 @@ from rich.pretty import Pretty
 from rich.traceback import Traceback
 
 from .client import HaReplError
+from .hints import add_hints, chain, notes
 from .local_help import make_help, show
 
 _cell_counter = itertools.count(1)
 
-console = Console()
-error_console = Console(stderr=True)
+
+def no_color() -> bool:
+    """Whether the environment asks for no colour: with NO_COLOR, or the way
+    Python's own shell, tracebacks and `--help` are told, PYTHON_COLORS=0."""
+    return bool(os.environ.get("NO_COLOR")) or os.environ.get("PYTHON_COLORS") == "0"
+
+
+console = Console(no_color=no_color())
+error_console = Console(stderr=True, no_color=no_color())
 
 
 @dataclass
@@ -63,7 +72,7 @@ class LocalSession:
             # Cancellation of the caller (a timeout) must propagate, not be
             # reported as the snippet's own error.
             raise
-        except BaseException as err:  # noqa: BLE001 - report everything, incl. SystemExit
+        except BaseException as err:  # ruff: ignore[catch-exception-or-base-exception] - report everything, incl. SystemExit
             _print_error(err)
             return False
         if value is not None and echo:
@@ -217,16 +226,19 @@ def _user_traceback(err: BaseException) -> Any:
     return tb or err.__traceback__
 
 
-def format_error(err: BaseException) -> dict[str, str]:
+def format_error(err: BaseException) -> dict[str, Any]:
     """An error as plain data - the same shape the server reports one in."""
+    add_hints(err)
     return {
         "type": type(err).__name__,
         "message": str(err),
+        "notes": notes(err),
         "traceback": "".join(traceback.format_exception(type(err), err, _user_traceback(err))),
     }
 
 
 def _print_error(err: BaseException) -> None:
+    add_hints(err)
     tb = _user_traceback(err)
     if type(err) is HaReplError:
         # Home Assistant unreachable, or a command it refused: nothing in
@@ -241,4 +253,7 @@ def _print_error(err: BaseException) -> None:
             file=sys.stderr,
         )
         return
-    error_console.print(Traceback.from_exception(type(err), err, tb))
+    shown = Traceback.from_exception(type(err), err, tb)
+    for each, stack in zip(chain(err), shown.trace.stacks, strict=False):
+        stack.notes = notes(each)  # rich leaves out Python's own hints
+    error_console.print(shown)

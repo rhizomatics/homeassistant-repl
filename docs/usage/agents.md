@@ -26,9 +26,123 @@ claude plugin marketplace add rhizomatics/agent-plugins
 claude plugin install homeassistant-repl@rhizomatics
 ```
 
-For other agents, see [Agent Skill](modes/exec_mode.md#agent-skill). The whole of this site is also available to agents as Markdown, from [`llms.txt`](https://homeassistant-repl.rhizomatics.org.uk/llms.txt).
+For pi, OpenCode, OpenChamber and other agents, see [Agent Skill](modes/exec_mode.md#agent-skill). The whole of this site is also available to agents as Markdown, from [`llms.txt`](https://homeassistant-repl.rhizomatics.org.uk/llms.txt).
 
 The skill tells the agent to prefer reading to writing, to fetch only what a task needs, and never to show tokens. It's guidance, not a wall: what actually limits an agent is which instance it can reach, with which token, and for how long.
+
+To teach it about your own component or your own way of working, [add skills of your own](#adding-your-own-skills) beside this one.
+
+## Looking Without Running Code
+
+To an agent's permission system, every `ha-repl exec` looks the same, whether it reads a state or opens a door. These only look, so you can allow them and still be asked about `exec`:
+
+| Command | What it does | Needs the Live Server |
+| --- | --- | --- |
+| `ha-repl find` | Entities and actions, with [`obj.find()`](obj_tree.md)'s filters | No |
+| `ha-repl sql` | One `SELECT` on the recorder | Yes |
+| `ha-repl doctor` | Checks the set-up | No, but says if it's missing |
+
+```bash
+ha-repl find --domain light --area Kitchen
+ha-repl --json find 'sensor.shed_.*' --type entity --limit 20
+ha-repl find light.shed --attributes
+ha-repl --json sql 'select state from state_history' --max-rows 10
+```
+
+`--attributes` adds each entity's state attributes: what it supports, such as a light's `supported_color_modes`, and details such as its brightness. Credentials that Home Assistant is known to put there are left out, such as a camera's access token, and pictures, whose addresses have a token in them.
+
+Finding nothing isn't an error, but `find` says so if nothing at all has the domain, integration or path you gave, with the closest there is: on standard error, or in `notes` with `--json`. An area or label that doesn't exist is an error.
+
+A failed query exits with status `1`, and with `--json` gives an `error` as `exec` does, without a traceback.
+
+`ha-repl inspect` runs nothing in the expression it's given, but does run your [plugins](../configuration/plugins.md) first, unless given `--no-plugins`.
+
+!!! warning "Looking isn't private"
+    An entity's state can say who is at home, its attributes where they are, and a query where they've been. Whatever an agent reads goes to its model provider. `ha-repl find` and `ha-repl mcp` read Home Assistant's own API, so [shielded entities](../configuration/server_install.md#shielding-entities) aren't hidden from them. They are from [`ha-repl mcp live`](#live-mode-server).
+
+## MCP Server
+
+`ha-repl mcp` gives an agent the same look-ups as tools of their own, over the [Model Context Protocol](https://modelcontextprotocol.io), so it doesn't need a shell.
+
+!!! note "For development, not for running your home"
+    These tools are for working on integrations and finding out why something went wrong. To ask an agent about your home, or have it turn things on and off, use an MCP server made for that, such as [Home Assistant's own](https://www.home-assistant.io/integrations/mcp_server/).
+
+It works in [API mode](modes/api_mode.md), with nothing to install in Home Assistant, and none of its tools can change anything:
+
+| Tool | What it does |
+| --- | --- |
+| `find_entities` | Entities by id, path, domain, integration, area or label, with their state, unit and area, and their attributes if asked for |
+| `find_actions` | Actions by name, path or integration, with the fields each one takes. It describes them, and can't run one |
+| `doctor` | Whether the configuration, connection and token are in order |
+
+It needs the `mcp` extra. The agent starts it, once you've added it with the one of these for your agent:
+
+```bash
+claude mcp add home-assistant -- uvx --from 'homeassistant-repl[mcp]' ha-repl mcp
+opencode mcp add home-assistant -- uvx --from 'homeassistant-repl[mcp]' ha-repl mcp
+pi mcp add home-assistant -- uvx --from 'homeassistant-repl[mcp]' ha-repl mcp
+```
+
+Which Home Assistant it uses is settled when it starts, as for any other command: `HASS_SERVER` and `HASS_TOKEN`, or your [`config.toml`](../configuration/client_configuration.md). To name one, put `--server dev` before `mcp`. The agent can't change it.
+
+The server lasts as long as the agent's session, but lets go of its connection and token after 5 minutes with nothing to do. A `token_command` is run again for the next connection, so once access [on a lease](#keeping-access-on-a-lease) has ended, that fails. A token in the server's environment stays there until the agent stops it.
+
+### Live Mode Server
+
+`ha-repl mcp live` is a second server, for developing and debugging. It has the same tools and three more, and one of those, `exec`, runs any Python inside Home Assistant:
+
+| Tool | What it does | Can change things |
+| --- | --- | --- |
+| `find_entities`, `find_actions` | As above, but leaving out [hidden entities](../configuration/server_install.md#shielding-entities), and disabled ones | No |
+| `doctor` | As above, and the Live Server too | No |
+| `inspect` | What a name in Home Assistant is: its type, signature, docstring and source, without running it | No |
+| `sql` | One `SELECT` on the recorder, with up to 100 rows unless asked for more | No |
+| `exec` | Any Python, as [`ha-repl exec`](modes/exec_mode.md) runs it | **Yes, anything** |
+
+!!! danger "It can change anything"
+    What `exec` runs takes effect at once, with everything `hass` can reach. Adding this server is what lets an agent do that: there's no other switch. Give it a development instance, and [make your agent ask first](#being-asked-about-exec).
+
+It needs the [Live Server](../configuration/server_install.md) in Home Assistant, and a token made by an administrator. You can have both servers at once, under different names:
+
+```bash
+claude mcp add ha-live -- uvx --from 'homeassistant-repl[mcp]' ha-repl --server dev mcp live
+opencode mcp add ha-live -- uvx --from 'homeassistant-repl[mcp]' ha-repl --server dev mcp live
+pi mcp add ha-live -- uvx --from 'homeassistant-repl[mcp]' ha-repl --server dev mcp live
+```
+
+!!! warning "pi doesn't ask"
+    pi has no rule to set, and [doesn't ask before each tool call](https://pi.dev/docs/latest/security), so `exec` runs straight away. See [below](#being-asked-about-exec) before adding this server to it.
+
+- **Variables last from one `exec` to the next**, in a session of this server's own, so two agents don't overwrite each other's. It's reset when the agent stops the server. To use a session you've named, and keep it afterwards, put `-s NAME` before `mcp`.
+- **Cancelling a call stops its code in Home Assistant**, and so does taking longer than its `timeout`, 30 seconds unless the agent asks for more, up to 10 minutes. Code there that never waits for anything, such as a loop that doesn't end, holds up all of Home Assistant, and is out of reach of cancelling, but is stopped by its `timeout`.
+- **Its answers are cut** to 20,000 characters for each of `stdout`, `value` and the error's text, unless the agent asks for more.
+- **Your [plugins](../configuration/plugins.md) run before the first `exec`**, unless you put `--no-plugins` before `mcp`. The other tools never run them.
+
+### Being Asked About `exec`
+
+The tools tell the agent which of them only look, but what's asked about is up to your agent's own settings, and may be nothing. So set a rule for `exec`, by the name you gave the server.
+
+OpenCode [allows any tool that no rule mentions](https://opencode.ai/docs/permissions). In `opencode.jsonc`:
+
+```jsonc
+{
+  "permissions": [{ "action": "ha-live_exec", "resource": "*", "effect": "ask" }]
+}
+```
+
+At its prompt, choose **Allow once**. **Allow always** is saved for the project, and `exec` then runs there without asking, whatever this rule says, until you remove the saved approval.
+
+In Claude Code, whether you're asked depends on the [permission mode](https://code.claude.com/docs/en/permission-modes), and an `ask` rule asks in all of those that can. In `settings.json`:
+
+```json
+{
+  "permissions": { "ask": ["mcp__ha-live__exec"] }
+}
+```
+
+pi needs an [extension](https://pi.dev/docs/latest/extensions) to ask. One that handles its `tool_call` event can stop a call until you've confirmed it, going by the hints that each tool comes with: `exec` is marked as destructive, and the others as read-only. Without one, give pi only `ha-repl mcp`, or a Home Assistant you don't mind it changing.
+
+Try it once with something harmless, such as `1 + 1`, before relying on it. If you say no, nothing is sent to Home Assistant. It isn't a security boundary: an agent that also has a shell, and can read the token, can run `ha-repl exec` there.
 
 ## Developing a Marketplace Integration
 
@@ -63,7 +177,42 @@ A repository can carry everything the agent needs, so anyone who clones it, and 
     instance only when the user asks, and read-only unless told otherwise.
     ```
 
+- **[Skills of its own](#adding-your-own-skills)**, for jobs that take more explaining than a paragraph.
+
 `ha-repl` ignores a repository's `.ha-repl` directory until you approve it with `ha-repl trust`, since its plugins run code and its config chooses the server - see [Trusting a Repo Directory](../configuration/client_configuration.md#trusting-a-repo-directory). The skill tells the agent not to run `ha-repl trust` itself.
+
+### Checking What Your Integration Does
+
+Say yours has an action, `mycomponent.evening`, that sets some lights. Whether it works is more than whether a light came on: it's what your code asked for, and what the light made of it. An agent can run the action on the development instance, and see both:
+
+```python
+async def try_it(hass):
+    from homeassistant.core import callback
+
+    calls = []
+
+    @callback
+    def note(event):
+        calls.append(event.data)
+
+    stop = hass.bus.async_listen("call_service", note)
+    try:
+        await hass.services.async_call("mycomponent", "evening", {}, blocking=True)
+    finally:
+        stop()
+    light = hass.states.get("light.office")
+    return {
+        "calls": [(c["domain"], c["service"], c["service_data"]) for c in calls],
+        "state": light.state,
+        "brightness": light.attributes.get("brightness"),
+        "supports": [str(mode) for mode in light.attributes.get("supported_color_modes", [])],
+    }
+
+
+await try_it(hass)
+```
+
+`calls` has every action run in the meantime, starting with your own, so a light that ignored a colour can be told from code that never sent one. Once it's right, have the agent turn what it found into a test in your integration's own suite.
 
 ### Supernotify as an Example
 
@@ -71,10 +220,99 @@ A repository can carry everything the agent needs, so anyone who clones it, and 
 
 - [`.ha-repl/plugins/10-supernotify-internals.py`](https://github.com/rhizomatics/supernotify/blob/main/.ha-repl/plugins/10-supernotify-internals.py) puts the engine, deliveries, scenarios, people and the archive at the prompt, with a guard so the parts that need `hass` are only run in live and exec modes.
 - Its preview environment starts Home Assistant with Supernotify and `ha_repl_server` installed, and seeded with configuration to try things against.
-- Its [`CLAUDE.md`](https://github.com/rhizomatics/supernotify/blob/main/.claude/CLAUDE.md) points the agent at the `ha-repl` skill, the preview environment and the plugin's variables, and keeps it off any other instance unless asked.
-- Its own skill, [`supernotify-dev`](https://github.com/rhizomatics/supernotify/tree/main/.agents/skills/supernotify-dev), gives the agent the project's concepts, principles and roadmap, so what it finds with `ha-repl` has some context.
+- Its [`AGENTS.md`](https://github.com/rhizomatics/supernotify/blob/main/AGENTS.md) points the agent at the preview environment and the plugin's variables.
 
 So an agent asked why a notification went to the wrong place can look at `engine.last_notification` and each delivery's `last_skip_reason` on the preview instance, rather than reading the delivery code and guessing.
+
+## Adding Your Own Skills
+
+The `ha-repl` skill covers the command. What to use it for is yours to add, as skills of your own: how to diagnose your component, reproduce a reported issue, check a release on a real instance, or look for unavailable entities at home. They work alongside the `ha-repl` skill, so needn't repeat it, and there can be as many as you have jobs for.
+
+Each kind of help has its place:
+
+| | What it is | Use it for |
+| --- | --- | --- |
+| **[`ha-repl` plugin](../configuration/plugins.md)** | Python, run by `ha-repl` when a session starts | Names to have ready: your component's objects, helper functions |
+| **Skill** | Instructions, read by the agent when a task calls for them | How to do a particular job, and what the answers mean |
+| **`AGENTS.md` or `CLAUDE.md`** | Instructions, read by the agent every time | Rules that always apply, such as which instance to use |
+
+A skill is a directory with a `SKILL.md` in it, in the [Agent Skills](https://agentskills.io) format. This one is for a component's developers:
+
+````markdown
+---
+name: mycomponent-diagnose
+description: Find out why mycomponent isn't working on a running Home Assistant. Use when
+  its entities are unavailable, its setup fails, or someone reports that it doesn't update.
+---
+
+# Diagnose mycomponent
+
+Use the `ha-repl` skill for how to run the snippets. Only read: propose any change, don't make it.
+
+1. Is it set up? Anything but `LOADED` is the place to start, and `reason` often says why:
+
+   ```bash
+   ha-repl --json exec -t 30 - <<'PY'
+   {e.title: {"state": str(e.state), "reason": e.reason} for e in hass.config_entries.async_entries("mycomponent")}
+   PY
+   ```
+
+2. What is unavailable? `ha-repl --json find --platform mycomponent --limit 500`
+3. If all of a device's entities are unavailable, the device is offline. If only some are, suspect our parsing.
+````
+
+The `description` is what the agent goes by in deciding whether to read the rest, so say when to use it, in the words someone would ask with. The third step is the sort of thing worth writing down: what you know, and the agent can't find in the source.
+
+Where to put it depends on who it's for:
+
+| For | Claude Code | OpenCode | pi |
+| --- | --- | --- | --- |
+| Everyone working on a repo | `.claude/skills/` | `.agents/skills/` or `.claude/skills/` | `.agents/skills/` |
+| You, in every project | `~/.claude/skills/` | `~/.agents/skills/` or `~/.claude/skills/` | `~/.agents/skills/` |
+
+To keep one copy for all of them, put it in `.agents/skills/`, and link to it from `.claude/skills/`:
+
+```bash
+mkdir -p .claude/skills
+ln -s ../../.agents/skills/mycomponent-diagnose .claude/skills/mycomponent-diagnose
+```
+
+- **Keep private things in your own.** A skill for your house, with its entities and routines, belongs in your home directory, not a public repo. No tokens in either.
+- **A repo's skills aren't covered by `ha-repl trust`**, which is only for `.ha-repl/`. They're instructions your agent may follow, so read the ones in a repo you've cloned.
+- **If a skill relies on names from a plugin**, say so in it, and what to do without them: they're not there until you've run `ha-repl trust`, nor with `--no-plugins`.
+
+### Sharing Skills
+
+A skill committed to a repo reaches the people who work on it. For anyone else, such as your component's users, or if you have several repos, publish it:
+
+- **For any agent**, the folder in a public repo is enough, with the [skills](https://github.com/vercel-labs/skills) installer: `npx skills add https://github.com/OWNER/REPO/tree/main/plugin/skills/NAME`
+- **For Claude Code**, as a plugin, listed in a [marketplace](https://code.claude.com/docs/en/plugins/create-marketplace), which is a repo with a `.claude-plugin/marketplace.json`
+
+[rhizomatics/agent-plugins](https://github.com/rhizomatics/agent-plugins) is a marketplace to copy from. Its `marketplace.json` holds only the list. Each skill stays in its own tool's repo, so it changes along with the code it describes, as `ha-repl`'s does:
+
+```
+plugin/
+  .claude-plugin/plugin.json     # name, description, licence
+  skills/ha-repl/SKILL.md
+```
+
+The marketplace's entry points to that folder:
+
+```json
+{
+  "name": "homeassistant-repl",
+  "source": {
+    "source": "git-subdir",
+    "url": "https://github.com/rhizomatics/homeassistant-repl.git",
+    "path": "plugin"
+  },
+  "description": "Teaches an agent to run Python against a running Home Assistant with ha-repl"
+}
+```
+
+OpenChamber's catalog and OpenCode need the files themselves, not a pointer, so the marketplace also has a [workflow](https://github.com/rhizomatics/agent-plugins/blob/main/.github/workflows/sync-skills.yml) that copies each skill into its `skills/` folder every day, with the [`index.json`](https://opencode.ai/docs/skills#catalogs) that OpenCode reads.
+
+Check both with `claude plugin validate`, on the marketplace's repo and on the `plugin` folder.
 
 ## Debugging Your Own Home Assistant
 
@@ -84,6 +322,7 @@ The stakes are different from a development instance, so:
 
 - **Ask for reading, not fixing.** Say so in the prompt, and have it propose any change for you to make. A service call or a change to a `hass` object takes effect at once.
 - **Open access for the piece of work, not for good.** The server component's switches for `hass` and `sql` each take a time limit - see [Limiting What Is Exposed](../configuration/server_install.md#limiting-what-is-exposed).
+- **Shield entities an agent should leave alone.** The server component can hide them, or make them read-only - see [Shielding Entities](../configuration/server_install.md#shielding-entities). It stops mistakes, not an agent set on getting round it, and doesn't cover API mode.
 - **Give `ha-repl` its own Home Assistant user and token**, so it can be revoked without disturbing anything else.
 - **Keep the token where the agent can't read it.** A `.env` file, or a `token` in `config.toml`, is readable by the agent too, and it can be copied into a prompt or a log. A lease, below, keeps it out of the agent's reach altogether.
 

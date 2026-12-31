@@ -13,6 +13,7 @@ from prompt_toolkit.input import create_pipe_input
 from prompt_toolkit.output import DummyOutput
 
 from homeassistant_repl import completer as completer_module
+from homeassistant_repl import repl as repl_module
 from homeassistant_repl.client import HaReplError
 from homeassistant_repl.complete import Item
 from homeassistant_repl.completer import HaCompleter, names_read
@@ -501,3 +502,37 @@ async def test_the_toolbar_shows_whenever_live_input_is_there(tmp_path):
         asyncio.get_running_loop().call_later(0, pipe.send_text, "1\r")
         assert await prompt.prompt_async(">>> ") == "1"
         assert seen[0] is True
+
+
+async def test_an_import_from_home_assistant_not_installed_here_completes_there(monkeypatch):
+    monkeypatch.setattr(repl_module, "_installed", lambda package: False)
+    client = FakeClient(["entity_registry", "device_registry"])
+    live = _live(client)
+    completer = HaCompleter(live.local.globals_, live)
+    assert await texts(completer, "from homeassistant.helpers import entity_r") == ["entity_registry"]
+    assert await texts(completer, "import homeassistant.helpers.dev") == ["device_registry"]
+    assert client.asked == ["from homeassistant.helpers import ", "import homeassistant.helpers."]
+    # The packages themselves are offered without asking, and `hass` isn't.
+    assert "homeassistant" in await texts(completer, "import homeass")
+    assert "custom_components" in await texts(completer, "from custom_c")
+    assert "hass" not in await texts(completer, "import h")
+    # Anything else is this Python's, even after a line using `hass`.
+    assert "loads" in await texts(completer, "s = hass.states\nfrom json import load")
+    assert len(client.asked) == 2
+
+
+async def test_an_import_from_home_assistant_installed_here_completes_here(monkeypatch):
+    monkeypatch.setattr(repl_module, "_installed", lambda package: True)
+    client = FakeClient()
+    live = _live(client)
+    completer = HaCompleter(live.local.globals_, live)
+    assert "entity_registry" in await texts(completer, "from homeassistant.helpers import entity_r")
+    assert client.asked == []
+
+
+async def test_the_toolbar_says_where_an_unfinished_import_will_run(monkeypatch):
+    monkeypatch.setattr(repl_module, "_installed", lambda package: False)
+    live = _live(FakeClient())
+    completer = HaCompleter(live.local.globals_, live)
+    assert _toolbar(completer, "from homeassistant.helpers import ").strip() == "HA"
+    assert _toolbar(completer, "from json import ").strip() == "local"

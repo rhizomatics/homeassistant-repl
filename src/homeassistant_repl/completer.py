@@ -44,6 +44,7 @@ from prompt_toolkit.formatted_text import StyleAndTextTuples
 
 from .client import HaReplError, client_version
 from .complete import (
+    HA_PACKAGES,
     HA_STRINGS,
     Doc,
     Item,
@@ -54,6 +55,7 @@ from .complete import (
     complete,
     context_start,
     describe,
+    import_at,
     kind_at,
     matches,
     rank,
@@ -152,7 +154,7 @@ class HaCompleter(Completer):
                 source=expression,
                 cursor=len(expression),
             )
-        except Exception:  # noqa: BLE001 - not answered, for whatever reason
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception] - not answered, for whatever reason
             return None
         return answer.get(kind)
 
@@ -250,7 +252,7 @@ class HaCompleter(Completer):
                 given=dict(given),
             )
             items = [Item(**item) for item in answer.get("strings") or []]
-        except Exception:  # noqa: BLE001 - not answered: nothing to offer, and not asked again until the next command
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception] - not answered: nothing to offer, and not asked again until the next command
             items = []
         self._strings[slot] = items
 
@@ -277,7 +279,7 @@ class HaCompleter(Completer):
         try:
             script = jedi.Interpreter(bare.text, [self.namespace])
             found = script.complete(bare.cursor_position_row + 1, bare.cursor_position_col)
-        except Exception:  # noqa: BLE001 - jedi failing is nothing to complete
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception] - jedi failing is nothing to complete
             return []
         found = sorted(
             (c for c in found if matches(c.name, typed)),
@@ -286,11 +288,15 @@ class HaCompleter(Completer):
         return [Completion(c.name_with_symbols, -len(typed), display_meta=c.type) for c in found]
 
     def _remote_names(self, text: str) -> Iterator[Completion]:
-        """A bare name can be one living in Home Assistant too."""
+        """A bare name can be one living in Home Assistant too - or, in an
+        import, one of its packages that isn't installed here."""
         if self.live is None:
             return
         typed = _typed(text)
-        for name in sorted(self.live.remote_names_now() - set(self.namespace)):
+        names = self.live.remote_names_now() - set(self.namespace)
+        if (imported := import_at(text)) is not None:
+            names = set() if any(imported) else {p for p in HA_PACKAGES if self.live.imports_there(p)}
+        for name in sorted(names):
             if matches(name, typed):
                 yield Completion(name, -len(typed), display_meta="HA")
 
@@ -339,7 +345,7 @@ class HaCompleter(Completer):
             if err.code == "unknown_command":
                 self.remote = False
             return None
-        except Exception:  # noqa: BLE001 - a lost connection is no completions
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception] - a lost connection is no completions
             return None
         if keep:
             self._answers[source] = answer
@@ -456,7 +462,7 @@ class SignatureHelp:
                 source=key,
                 cursor=len(key),
             )
-        except Exception:  # noqa: BLE001 - remembered, so not asked again on every redraw
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception] - remembered, so not asked again on every redraw
             answer = {"signature": None}
         finally:
             self._asking.discard(key)

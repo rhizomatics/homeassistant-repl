@@ -1,14 +1,12 @@
 # Type checks, lint and tests, with a read-only token, so release.yml can run it on a tag. Badges and docs are
-# published from main by docs.yml, the one workflow here that writes to the repo.
+# published from main by docs.yml, from the results of this, the one workflow here that writes to the repo.
 
 name: CI
 
 on:
-  push:
-    branches: [ "main" ]
   pull_request:
     branches: [ "main" ]
-  # release.yml runs this on the tag before building
+  # docs.yml runs this on main before publishing, and release.yml on the tag before building
   workflow_call:
   schedule:
     # weekly, so a change in what Marketplace or Home Assistant ask of an integration is found out here first
@@ -26,8 +24,6 @@ concurrency:
 
 jobs:
   hacs:
-    # HACS can't load a pull request's merge ref ("Not Found"), so it validates main, tags and the schedule only (rhizomatics/hq#30)
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -38,6 +34,9 @@ jobs:
       # nothing ignored, the brand check being met by the brand directory of the integration
       - name: Marketplace validation
         uses: hacs/action@1ebf01c408f29afcb6406bd431bc98fd8cbb15aa
+        env:
+          # a pull request's commit, as its branch may have been deleted by the time this runs
+          REPOSITORY_REF: ${{ github.event.pull_request.head.sha || github.ref_name }}
         with:
           category: integration
 
@@ -66,10 +65,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-        with:
-          python-version: ${{ matrix.python-version }}
+      # mise.toml and mise.lock are the one source of the tools - ruff, ty, codespell, prek, uv and Python
+      - name: Install tools
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        # the versions in mise.lock, as used locally, rather than whatever is latest today
+        env:
+          MISE_LOCKED: 1
 
       # docs group: ty also checks docs_hooks, which imports properdocs; extras: sql.py imports polars and pandas
       - name: Install dependencies
@@ -82,7 +83,32 @@ jobs:
         run: uv run mypy --explicit-package-bases --follow-untyped-imports src custom_components
 
       - name: ty
-        run: uv run ty check
+        run: ty check
+
+  lint:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # mise.toml and mise.lock are the one source of the tools - ruff, ty, codespell, prek, uv and Python
+      - name: Install tools
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        # the versions in mise.lock, as used locally, rather than whatever is latest today
+        env:
+          MISE_LOCKED: 1
+
+      - name: Ruff lint
+        run: ruff check --output-format=github
+
+      - name: Ruff format
+        run: ruff format --check --diff
+
+      - name: Codespell
+        run: codespell
 
   build:
     runs-on: ubuntu-latest
@@ -93,21 +119,51 @@ jobs:
       with:
         persist-credentials: false
     - name: Install uv
-      uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       with:
         python-version: 3.14
     - name: Install dependencies
       run: uv sync --locked --all-extras --dev
 
-    - name: Ruff
-      uses: astral-sh/ruff-action@278981a28ce3188b1e39527901f38254bf3aac89 # v4.1.0
     - name: Test with pytest
       run: uv run pytest tests
+    # The Quality Scale's test-coverage rule is per module, and covers the integration, not the client
+    - name: Coverage of each integration module
+      run: .mise/tasks/coverage-modules
+    - name: Keep the test results for docs.yml's badges and coverage page
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: test-results
+        path: |
+          cov.xml
+          junit/test-results.xml
+          htmlcov/
     - name: Build a binary wheel and a source tarball
       run: uv build
 
-  # The build job tests the locked Home Assistant; this tests the oldest supported (hacs.json,
-  # 2026.8 by policy exception) and the newest
+  # Builds the site without publishing it, so a mistake in properdocs.yml or a page is found on the pull request,
+  # not by docs.yml after it's merged. External links are only checked there: a site being down shouldn't fail this
+  docs:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # all of it, for each page's date of last change (git-revision-date-localized)
+          fetch-depth: 0
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: 3.14
+      - name: Install dependencies
+        run: uv sync --locked --all-extras --dev --group docs
+      - name: Build the docs
+        run: uv run properdocs build
+
+  # The build job tests the locked Home Assistant, the newest; this tests the oldest supported (hacs.json,
+  # 2026.8 by policy exception)
   test-ha:
     runs-on: ubuntu-latest
     permissions:
@@ -118,10 +174,8 @@ jobs:
         include:
           - ha-version: "2026.8"
             ha-override: "2026.8.*"
-          - ha-version: "2026.12"
-            ha-override: "2026.12.*"
-            # Home Assistant's own test package, replacing pytest-homeassistant-custom-component from 2026.11
-            ha-test-package: pytest-homeassistant
+            # pytest-homeassistant, Home Assistant's own, from 2026.11
+            ha-test-package: pytest-homeassistant-custom-component
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -129,7 +183,7 @@ jobs:
           persist-credentials: false
 
       - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.14"
 
@@ -162,7 +216,7 @@ jobs:
   # editing the required status checks.
   ci-ok:
     if: always()
-    needs: [hacs, hassfest, typecheck, build, test-ha]
+    needs: [hacs, hassfest, lint, typecheck, build, docs, test-ha]
     runs-on: ubuntu-latest
     permissions: {}
     steps:
@@ -171,5 +225,4 @@ jobs:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
           echo "Results: $RESULTS"
-          # skipped: hacs, on a pull request
-          for r in $RESULTS; do [[ $r == success || $r == skipped ]] || exit 1; done
+          for r in $RESULTS; do [[ $r == success ]] || exit 1; done

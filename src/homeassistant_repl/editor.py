@@ -29,13 +29,14 @@ from prompt_toolkit.completion import Completer
 from prompt_toolkit.history import FileHistory
 from prompt_toolkit.key_binding import KeyBindings, KeyPressEvent
 from prompt_toolkit.lexers import PygmentsLexer
+from prompt_toolkit.output import ColorDepth
 from prompt_toolkit.styles import Style
 from pygments.lexers.python import PythonLexer
 from rich.text import Text
 
 from .complete import expression_at
 from .completer import HaCompleter
-from .local_session import console
+from .local_session import console, no_color
 from .shellhelp import doc_text
 
 INDENT = "    "
@@ -74,6 +75,8 @@ def python_prompt(history: Path, completer: Completer | None = None) -> PromptSe
         completer=completer,
         complete_while_typing=completer is not None,
         style=_STYLE,
+        # None leaves it to prompt_toolkit, by the terminal
+        color_depth=ColorDepth.DEPTH_1_BIT if no_color() else None,
     )
     if isinstance(completer, HaCompleter):
         completer.signatures.attach(session)

@@ -1,0 +1,21 @@
+# Additions to the domain catalogue, applied by dev/domains/scan.py after its scan.
+#
+# An entry that no longer matches a domain is reported when the scan runs, so a stale one is noticed.
+#
+#   [[fix]]
+#   domain = "example"
+#   roles = ["entity"]     # added to those found: entity, action
+#   note = "..."
+#
+# The scan finds the entity domains core lists itself, and those made with an EntityComponent.
+# These set the state, or the entity id, with their own domain directly.
+
+[[fix]]
+domain = "configurator"
+roles = ["entity"]
+note = "Sets the state of configurator.* itself, with no entity behind it"
+
+[[fix]]
+domain = "homematic"
+roles = ["entity"]
+note = "Its hub is homematic.*, beside the entities of its platforms"

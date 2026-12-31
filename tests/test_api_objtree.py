@@ -12,6 +12,7 @@ from typing import Any
 import pytest
 
 from homeassistant_repl.api_objtree import ApiAction, ApiEntity, ApiObjTree, Cache
+from homeassistant_repl.hints import add_hints, notes
 
 
 class FakeClient:
@@ -348,7 +349,7 @@ async def test_entity_reads_like_a_live_entity(tree: ApiObjTree):
     assert entry.platform == entry["platform"] == "hue"
     assert entity.unique_id == entry.get("unique_id")
     with pytest.raises(AttributeError):
-        entry.no_such_field  # noqa: B018
+        entry.no_such_field  # ruff: ignore[useless-expression]
 
     assert entity.available is True
     assert entity.enabled is True
@@ -635,3 +636,20 @@ async def test_cache_offers_entity_ids_domains_and_actions_for_strings(
     ]
     assert cache.strings("service", {}) is None
     assert cache.strings("topic", {}) is None
+
+
+async def test_a_missing_key_says_what_may_have_been_meant(tree: ApiObjTree):
+    def hint(look_up):
+        with pytest.raises(KeyError) as raised:
+            look_up()
+        add_hints(raised.value)
+        return notes(raised.value)
+
+    assert hint(lambda: tree["light.kitchen_light"]) == ["Did you mean: 'light.kitchen_lights'?"]
+    assert hint(lambda: tree["/hue/light/lounge_lmp"]) == ["Did you mean: '/hue/light/lounge_lamp'?"]
+    assert hint(lambda: tree["hue"]) == ["Did you mean: '/hue'?"]
+    assert hint(lambda: ApiObjTree(tree.cache, "hue")["sensor/outside_temp"]) == [
+        "'sensor.outside_temp' is at '/demo/sensor/outside_temp'"
+    ]
+    assert hint(lambda: tree.show("light.lounge_lamp")) == ["Did you mean: '/hue/light/lounge_lamp'?"]
+    assert hint(lambda: tree.find(area="Kitchn")) == ["Did you mean: 'Kitchen'?"]

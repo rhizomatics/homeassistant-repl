@@ -92,11 +92,14 @@ from homeassistant.helpers.translation import (
 )
 from homeassistant.util import dt as dt_util
 
+from .hints import hinted, missing_path, no_such
 from .paths import parse_path
+from .shield import shield_of
 
 
 def _get_entity(hass: HomeAssistant, entity_id: str) -> Entity | None:
-    """The live Entity instance behind entity_id, or None.
+    """The live Entity instance behind entity_id, or None - as for one that
+    `hass` was given to a session to hide (see shield.py).
 
     hass.data[DATA_DOMAIN_ENTITIES] is maintained by EntityPlatform itself (for
     every platform, YAML or config-entry) as {domain: {entity_id: Entity}} - the
@@ -105,6 +108,8 @@ def _get_entity(hass: HomeAssistant, entity_id: str) -> Entity | None:
     homeassistant.helpers.entity_platform, not public API, so this is written
     defensively (plain dict .get chains) rather than assuming its shape.
     """
+    if shield_of(hass).hides(entity_id):
+        return None
     domain = entity_id.partition(".")[0]
     return hass.data.get(DATA_DOMAIN_ENTITIES, {}).get(domain, {}).get(entity_id)
 
@@ -137,7 +142,7 @@ def _require_str(value: Any, what: str = "path") -> str:
     return value
 
 
-class ApiPlatform(str):  # noqa: FURB189 - has to be a real str: compared, printed, sent as JSON
+class ApiPlatform(str):  # ruff: ignore[subclass-builtin]
     """The integration an entity belongs to. A plain string - "mqtt" - that
     can also be read the way a live entity's `platform` is, as
     `platform.platform_name` and `platform.domain`, so the same expression
@@ -164,7 +169,7 @@ class ApiPlatform(str):  # noqa: FURB189 - has to be a real str: compared, print
         return str(self)
 
 
-class ApiRegistryEntry(dict[str, Any]):  # noqa: FURB189 - has to be a real dict, as above
+class ApiRegistryEntry(dict[str, Any]):  # ruff: ignore[subclass-builtin]
     """An entity's registry entry. A dict, that can also be read the way a
     live entity's `registry_entry` is - `registry_entry.unique_id` - so the
     same expression works on an ApiEntity and on a real Entity.
@@ -462,6 +467,7 @@ def _resolve_ids(
     by_id: Callable[[str], Any],
     by_name: Callable[[str], Any],
     id_attr: str,
+    all_of: Callable[[], Iterable[Any]],
 ) -> set[str]:
     """Resolve each of `values` (an id or a display name) to its canonical id.
 
@@ -472,7 +478,7 @@ def _resolve_ids(
     for value in _as_set(values):
         found = by_id(value) or by_name(value)
         if found is None:
-            raise KeyError(f"no such {kind}: {value!r}")
+            raise no_such(kind, value, lambda: (entry.name for entry in all_of()))
         ids.add(getattr(found, id_attr))
     return ids
 
@@ -650,13 +656,13 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
                 entry = er.async_get(self.hass).async_get(key)
                 entity = _get_entity(self.hass, key) if entry is not None else None
                 if entry is None or entity is None:
-                    raise KeyError(key)
+                    raise self._missing(key, (key,))
                 domain, _, object_id = key.partition(".")
                 return self._to_api_entity(entry, domain, object_id, entity)
             entity = _get_entity(self.hass, key)
             if entity is None:
-                raise KeyError(key)
-            return entity
+                raise self._missing(key, (key,))
+            return self._given(entity)
         try:
             parts = parse_path(key)
         except ValueError as err:
@@ -674,22 +680,63 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
             # self[key]) would say yes to any made-up integration/domain name,
             # disagreeing with .keys() - which only ever lists ones with entities.
             if not subtree:
-                raise KeyError(key)
+                raise self._missing(key, full)
             return subtree
         if full[1] == ACTION:
             # The same in either mode: there is no cut-down action to give.
             if not self.hass.services.has_service(full[0], full[2]):
-                raise KeyError(key)
+                raise self._missing(key, full)
             return Action(self.hass, full[0], full[2])
         if self._mode.api:
             api_entity = self._api_entity_at(*full)
             if api_entity is None:
-                raise KeyError(key)
+                raise self._missing(key, full)
             return api_entity
         entity = self._entity_at(*full)
         if entity is None:
-            raise KeyError(key)
-        return entity
+            raise self._missing(key, full)
+        return self._given(entity)
+
+    def _given(self, entity: Entity) -> Entity | ApiEntity:
+        """What live mode gives for an entity: itself, unless it's read-only
+        to shells, when it's what API mode would, with nothing to call."""
+        entity_id = entity.entity_id
+        if entity_id not in shield_of(self.hass).read_only:
+            return entity
+        domain, _, object_id = entity_id.partition(".")
+        return self._to_api_entity(er.async_get(self.hass).async_get(entity_id), domain, object_id, entity)
+
+    def _missing(self, key: str, full: tuple[str, ...]) -> KeyError:
+        """The KeyError for a `key` that leads to `full`, where there's
+        nothing - with why, or what may have been meant, if it's shown."""
+        return hinted(KeyError(key), lambda: self._hint(full))
+
+    def _hint(self, full: tuple[str, ...], *, as_path: bool = False) -> str | None:
+        entity_id = full[0] if len(full) == 1 else ".".join(full[1:])
+        shield = shield_of(self.hass)
+        if "." in entity_id and not shield.hides(entity_id) and _get_entity(self.hass, entity_id) is None:
+            entry = er.async_get(self.hass).async_get(entity_id)
+            if entry is not None and entry.disabled_by is not None:
+                return f"{entity_id!r} is disabled, by {entry.disabled_by.value}"
+            if entry is not None:
+                return f"{entity_id!r} is in the entity registry, but {entry.platform!r} isn't providing it now"
+            if self.hass.states.get(entity_id) is not None:
+                return f"{entity_id!r} is only a state, with no entity behind it: hass.states.get({entity_id!r})"
+        paths = [(entry.platform, domain, object_id) for entry, domain, object_id in self._entries(())]
+        paths += [(action.domain, ACTION, action.service) for action in self._actions(())]
+        live = {
+            e
+            for entities in self.hass.data.get(DATA_DOMAIN_ENTITIES, {}).values()
+            for e in entities
+            if not shield.hides(e)
+        }
+        return missing_path(
+            full,
+            paths,
+            scope=sum(p is not None for p in (self.integration, self.domain)),
+            entity_ids=None if as_path else live,
+            actions=ACTION,
+        )
 
     def _entity_at(self, integration: str, domain: str, object_id: str) -> Entity | None:
         entity_id = f"{domain}.{object_id}"
@@ -708,12 +755,14 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
             return None
         return self._to_api_entity(entry, domain, object_id, entity)
 
-    def _to_api_entity(self, entry: er.RegistryEntry, domain: str, object_id: str, entity: Entity) -> ApiEntity:
+    def _to_api_entity(self, entry: er.RegistryEntry | None, domain: str, object_id: str, entity: Entity) -> ApiEntity:
+        # No entry only for a read-only one from YAML without a unique_id,
+        # which API mode's own lookups leave out.
         devices = dr.async_get(self.hass)
         name = entity.name
         return ApiEntity(
-            entity_id=entry.entity_id,
-            platform=ApiPlatform(entry.platform, domain),
+            entity_id=entity.entity_id,
+            platform=ApiPlatform(entry.platform if entry else entity.platform.platform_name, domain),
             domain=domain,
             object_id=object_id,
             # Mirrors what /api/states actually publishes: both come back as
@@ -724,8 +773,8 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
             state=None if entity.state is None else str(entity.state),
             name=name if isinstance(name, str) else None,
             state_attributes=dict(entity.state_attributes or {}),
-            area_id=_entity_area_id(entry, devices),
-            labels=frozenset(entry.labels),
+            area_id=_entity_area_id(entry, devices) if entry else None,
+            labels=frozenset(entry.labels if entry else ()),
             registry_entry=ApiRegistryEntry(_public_attrs(entry)),
         )
 
@@ -738,12 +787,13 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
         """
         registry = er.async_get(self.hass)
         domain_entities = self.hass.data.get(DATA_DOMAIN_ENTITIES, {})
+        shield = shield_of(self.hass)
         for domain, entities in domain_entities.items():
             if len(prefix) >= 2 and domain != prefix[1]:
                 continue
             for entity_id in entities:
                 entry = registry.async_get(entity_id)
-                if entry is None:
+                if entry is None or shield.hides(entity_id):
                     continue
                 if len(prefix) >= 1 and entry.platform != prefix[0]:
                     continue
@@ -851,13 +901,16 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
         types = _object_types(object_type)
         areas = ar.async_get(self.hass)
         labels = lr.async_get(self.hass)
-        area_ids = _resolve_ids(area, "area", areas.async_get_area, areas.async_get_area_by_name, "id")
+        area_ids = _resolve_ids(
+            area, "area", areas.async_get_area, areas.async_get_area_by_name, "id", areas.async_list_areas
+        )
         label_ids = _resolve_ids(
             label,
             "label",
             labels.async_get_label,
             labels.async_get_label_by_name,
             "label_id",
+            labels.async_list_labels,
         )
         devices = dr.async_get(self.hass)
 
@@ -878,7 +931,9 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
                 full_path = "/" + "/".join((entry.platform, dom, object_id)[len(scope) :])
                 if pattern is not None and not _matched(pattern, full_path, entry.entity_id if by_id else None):
                     continue
-                found_entity = self._to_api_entity(entry, dom, object_id, entity) if self._mode.api else entity
+                found_entity = (
+                    self._to_api_entity(entry, dom, object_id, entity) if self._mode.api else self._given(entity)
+                )
                 yield _Found(full_path, found_entity)
             if area_ids or label_ids or "action" not in types:
                 return
@@ -1000,11 +1055,12 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
         except ValueError as err:
             raise KeyError(str(err)) from None
         if len(full) != 3:
-            raise KeyError(f"{path!r} - show() needs a full entity path")
+            partial = KeyError(f"{path!r} - show() needs a full entity path")
+            raise hinted(partial, lambda: self._hint(full, as_path=True)) if "." in path else partial
         integration, domain, object_id = full
         if domain == ACTION:
             if not self.hass.services.has_service(integration, object_id):
-                raise KeyError(path)
+                raise self._missing(path, full)
             action = Action(self.hass, integration, object_id)
             return _clean({
                 "action": action.action_id,
@@ -1013,13 +1069,13 @@ class ObjTree(Mapping[str, "Entity | ApiEntity | Action | ObjTree"]):
             })
         entity = self._entity_at(integration, domain, object_id)
         if entity is None:
-            raise KeyError(path)
+            raise self._missing(path, full)
 
         entry = er.async_get(self.hass).async_get(f"{domain}.{object_id}")
         data: dict[str, Any] = _public_attrs(entry) if entry is not None else {}
         # Overrides the registry's own (often-None, user-override-only) "name"
         # field with the live, fully-resolved display name - the direct
-        # equivalent per https://developers.home-assistant.io/docs/core/entity/.
+        # equivalent per https://contributors.home-assistant.io/core/entities/entity-class/.
         data["name"] = entity.name
         data["state"] = entity.state
         data["state_attributes"] = entity.state_attributes

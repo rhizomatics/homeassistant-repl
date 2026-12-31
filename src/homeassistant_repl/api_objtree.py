@@ -50,6 +50,7 @@ from datetime import datetime
 from typing import Any, NamedTuple, Protocol, Self
 
 from .complete import Item
+from .hints import hinted, missing_path, no_such
 
 
 class _ApiClient(Protocol):
@@ -124,7 +125,7 @@ class OrderedItemsView(_OrderedView, ItemsView, Sequence):  # type: ignore[misc]
     pass
 
 
-class ApiPlatform(str):  # noqa: FURB189 - has to be a real str: compared, printed, sent as JSON
+class ApiPlatform(str):  # -  has to be a real str: compared, printed, sent as JSON  # ruff: ignore[subclass-builtin]
     """The integration an entity belongs to. A plain string - "mqtt" - that
     can also be read the way a live entity's `platform` is, as
     `platform.platform_name` and `platform.domain`, so the same expression
@@ -148,7 +149,7 @@ class ApiPlatform(str):  # noqa: FURB189 - has to be a real str: compared, print
         return str(self)
 
 
-class ApiRegistryEntry(dict[str, Any]):  # noqa: FURB189 - has to be a real dict, as above
+class ApiRegistryEntry(dict[str, Any]):  # has to be a real dict, as above  # ruff: ignore[subclass-builtin]
     """An entity's registry entry. A dict, that can also be read the way a
     live entity's `registry_entry` is - `registry_entry.unique_id` - so the
     same expression works on an ApiEntity and on a real Entity."""
@@ -177,7 +178,7 @@ class ApiEntity:
     Named to match the real Entity's own attributes where there's a direct
     equivalent - state, state_attributes, name, platform, registry_entry and
     the properties below - per
-    https://developers.home-assistant.io/docs/core/entity/, so code written
+    https://contributors.home-assistant.io/core/entities/entity-class/, so code written
     against one reads the same against the other. `domain`, `object_id`,
     `area_id` and `labels` are extras a real Entity doesn't have. `name` comes from
     get_states' `friendly_name` attribute: that's already HA's own fully
@@ -324,6 +325,9 @@ class ApiAction:
     supports_response: str
     """"none", "optional" or "only" - whether calling it gives data back."""
     _client: _ApiClient = field(compare=False)
+    target: dict[str, Any] | None = None
+    """What it can act on, for one that takes a `target`, else None. Empty
+    for one that takes any."""
 
     @property
     def action_id(self) -> str:
@@ -389,6 +393,8 @@ def _to_action(
         fields=full["fields"],
         supports_response=supports,
         _client=client,
+        # Its key is there with nothing in it for one that takes any target.
+        target=(full["target"] or {}) if "target" in full else None,
     )
 
 
@@ -433,11 +439,14 @@ _TIMESTAMP_FIELDS = frozenset({"created_at", "modified_at"})
 
 class Cache:
     """Fetches and holds one snapshot of states + registries. Refresh is
-    driven by the REPL loop between commands - see the module docstring."""
+    driven by the REPL loop between commands - see the module docstring.
+    Without `with_actions`, only of the entities: fewer things to ask for,
+    and to go wrong, where actions aren't wanted."""
 
-    def __init__(self, client: _ApiClient, ttl: float) -> None:
+    def __init__(self, client: _ApiClient, ttl: float, *, with_actions: bool = True) -> None:
         self.client = client
         self.ttl = ttl
+        self.with_actions = with_actions
         self._fetched_at: float | None = None
         self.entities: dict[str, ApiEntity] = {}
         self.actions: dict[tuple[str, str], ApiAction] = {}
@@ -487,6 +496,12 @@ class Cache:
                 registry_entry=ApiRegistryEntry(entry),
             )
         self.entities = entities
+        if self.with_actions:
+            await self.refresh_actions()
+        self._fetched_at = time.monotonic()
+
+    async def refresh_actions(self) -> None:
+        """Fetch the actions alone - as refresh() does, unless told not to."""
         services = await self.client.call("get_services")
         try:
             # The names and descriptions the frontend shows for an action
@@ -498,14 +513,13 @@ class Cache:
                 category="services",
             )
             translations = reply.get("resources", {})
-        except Exception:  # noqa: BLE001 - actions are just less well described without
+        except Exception:  # ruff: ignore[catch-exception-or-base-exception] - actions are just less well described without
             translations = {}
         self.actions = {
             (domain, service): _to_action(self.client, domain, service, described, translations)
             for domain, described_services in services.items()
             for service, described in described_services.items()
         }
-        self._fetched_at = time.monotonic()
 
     def strings(self, name: str, given: Mapping[str, str]) -> Iterable[Item] | None:
         """Entity ids, action domains and actions inside a string given to a
@@ -543,7 +557,7 @@ def _resolve_from_cache(
             None,
         )
         if match is None:
-            raise KeyError(f"no such {kind}: {value!r}")
+            raise no_such(kind, value, lambda: (v.get("name") or k for k, v in by_id.items()))
         ids.add(match)
     return ids
 
@@ -636,7 +650,7 @@ class ApiObjTree(Mapping[str, "ApiEntity | ApiAction | ApiObjTree"]):
         if "/" not in key and self.integration is None:
             entity = self.cache.entities.get(key)
             if entity is None:
-                raise KeyError(key)
+                raise self._missing(key, (key,))
             return entity
         try:
             parts = parse_path(key)
@@ -649,18 +663,34 @@ class ApiObjTree(Mapping[str, "ApiEntity | ApiAction | ApiObjTree"]):
         if len(full) < 3:
             subtree = ApiObjTree(self.cache, *full)
             if not subtree:
-                raise KeyError(key)
+                raise self._missing(key, full)
             return subtree
         integration, domain, object_id = full
         if domain == ACTION:
             action = self.cache.actions.get((integration, object_id))
             if action is None:
-                raise KeyError(key)
+                raise self._missing(key, full)
             return action
         entity = self.cache.entities.get(f"{domain}.{object_id}")
         if entity is None or entity.platform != integration:
-            raise KeyError(key)
+            raise self._missing(key, full)
         return entity
+
+    def _missing(self, key: str, full: tuple[str, ...]) -> KeyError:
+        """The KeyError for a `key` that leads to `full`, where there's
+        nothing - with what may have been meant, if it's shown."""
+        return hinted(KeyError(key), lambda: self._hint(full))
+
+    def _hint(self, full: tuple[str, ...], *, as_path: bool = False) -> str | None:
+        paths = [(str(entity.platform), entity.domain, entity.object_id) for entity in self._entries(())]
+        paths += [(action.domain, ACTION, action.service) for action in self._actions(())]
+        return missing_path(
+            full,
+            paths,
+            scope=sum(p is not None for p in (self.integration, self.domain)),
+            entity_ids=None if as_path else self.cache.entities,
+            actions=ACTION,
+        )
 
     def _actions(self, prefix: tuple[str, ...]) -> Iterator[ApiAction]:
         """Every action whose (integration, "action", name) matches `prefix`
@@ -900,12 +930,13 @@ class ApiObjTree(Mapping[str, "ApiEntity | ApiAction | ApiObjTree"]):
         except ValueError as err:
             raise KeyError(str(err)) from None
         if len(full) != 3:
-            raise KeyError(f"{path!r} - show() needs a full entity path")
+            partial = KeyError(f"{path!r} - show() needs a full entity path")
+            raise hinted(partial, lambda: self._hint(full, as_path=True)) if "." in path else partial
         integration, domain, object_id = full
         if domain == ACTION:
             action = self.cache.actions.get((integration, object_id))
             if action is None:
-                raise KeyError(path)
+                raise self._missing(path, full)
             return _clean({
                 "action": action.action_id,
                 "name": action.name,
@@ -915,7 +946,7 @@ class ApiObjTree(Mapping[str, "ApiEntity | ApiAction | ApiObjTree"]):
             })
         entity = self.cache.entities.get(f"{domain}.{object_id}")
         if entity is None or entity.platform != integration:
-            raise KeyError(path)
+            raise self._missing(path, full)
 
         data: dict[str, Any] = dict(entity.registry_entry)
         data["name"] = entity.name

@@ -16,6 +16,11 @@ def preprocess(soup: Any, output: str) -> None:
     for p in soup.find_all("p"):
         if PAGETREE_MACRO.match(p.get_text()):
             p.decompose()
+    # A row for every integration is too much to read whole: the JSON is there to query
+    for catalogue in soup.select(".domain-catalogue"):
+        note = soup.new_tag("p")
+        note.string = "The table is left out here: every domain, with its source, is in domains.json beside this page."
+        catalogue.replace_with(note)
     for catalogue in soup.select(".event-catalogue"):
         # the filter and checkboxes need the page's script
         for controls in catalogue.select(".ec-controls"):

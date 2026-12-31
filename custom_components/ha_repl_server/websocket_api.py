@@ -28,8 +28,9 @@ from homeassistant.helpers.json import json_bytes
 from homeassistant.loader import async_get_integration
 
 from .activity import activity
-from .complete import Completions, complete, describe, signature, source
+from .complete import Completions, complete, describe, import_at, signature, source
 from .const import DEFAULT_MAX_ROWS, DEFAULT_SESSION, DOMAIN
+from .imports import complete_import
 from .objtree import async_load_action_descriptions
 from .providers import ha_strings
 from .session import SessionManager
@@ -224,7 +225,9 @@ async def ws_complete(hass: HomeAssistant, connection: websocket_api.ActiveConne
     complete.py. Runs nothing, so it takes no lock and answers while an
     exec is running, and on the event loop, where the registries the
     object tree reads can be read. `resolved` is False when the expression
-    before the cursor couldn't be followed without running something.
+    before the cursor couldn't be followed without running something. An
+    import from Home Assistant is completed from the modules here, by
+    imports.py, without importing any.
 
     With `kind: "signature"`, the signature of the call the cursor is in
     instead, or None. With `kind: "source"`, where the source of what
@@ -238,7 +241,7 @@ async def ws_complete(hass: HomeAssistant, connection: websocket_api.ActiveConne
     if (manager := _manager(hass, connection, msg)) is None:
         return
     if msg["kind"] == "strings":
-        offered = ha_strings(hass)(msg["name"], msg["given"])
+        offered = ha_strings(hass, manager.shield)(msg["name"], msg["given"])
         items = None if offered is None else [{"label": i.label, "kind": i.kind, "detail": i.detail} for i in offered]
         _send_result(hass, connection, msg["id"], {"strings": items})
         return
@@ -257,15 +260,19 @@ async def ws_complete(hass: HomeAssistant, connection: websocket_api.ActiveConne
         found = signature(msg["source"], msg["cursor"], namespace)
         _send_result(hass, connection, msg["id"], {"signature": found.as_dict() if found else None})
         return
-    result = complete(
-        msg["source"],
-        msg["cursor"],
-        namespace,
-        limit=manager.complete_limit,
-        budget=manager.complete_budget,
-        strings=ha_strings(hass),
-    )
-    _LOGGER.debug("%s completes %r", _who(connection), msg["source"][: msg["cursor"]])
+    text = msg["source"][: msg["cursor"]]
+    if import_at(text) is not None:
+        result = await hass.async_add_executor_job(complete_import, text, manager.complete_limit)
+    else:
+        result = complete(
+            msg["source"],
+            msg["cursor"],
+            namespace,
+            limit=manager.complete_limit,
+            budget=manager.complete_budget,
+            strings=ha_strings(hass, manager.shield),
+        )
+    _LOGGER.debug("%s completes %r", _who(connection), text)
     if result is None:
         _send_result(hass, connection, msg["id"], {**Completions().as_dict(), "resolved": False})
         return
@@ -369,7 +376,7 @@ async def ws_sql(hass: HomeAssistant, connection: websocket_api.ActiveConnection
     since the websocket API is JSON) - the client's own `sql` is a local
     object calling this, not code exec'd here, so everything past the
     download (show(), dataframes, CSV) happens on the client's machine."""
-    if _sql_manager(hass, connection, msg) is None:
+    if (manager := _sql_manager(hass, connection, msg)) is None:
         return
     # Imported only once _load_sql has, so only if it could be.
     from .sql import SqlError, sql
@@ -379,8 +386,8 @@ async def ws_sql(hass: HomeAssistant, connection: websocket_api.ActiveConnection
     act.log("%s queries:\n%s", who, msg["query"])
     start = time.perf_counter()
     try:
-        result = await sql(hass, msg["query"], max_rows=msg["max_rows"], raw=msg["raw"])
-    except Exception as err:  # noqa: BLE001 - a bad query is the caller's to see, whatever the driver raised
+        result = await sql(hass, msg["query"], max_rows=msg["max_rows"], raw=msg["raw"], hidden=manager.shield.hidden)
+    except Exception as err:  # ruff: ignore[catch-exception-or-base-exception] - a bad query is the caller's to see, whatever the driver raised
         message = str(err) if isinstance(err, SqlError) else f"{type(err).__name__}: {err}"
         act.log("%s's query failed in %.3fs: %s", who, time.perf_counter() - start, message, problem=True)
         _send_error(hass, connection, msg["id"], "sql_error", message)

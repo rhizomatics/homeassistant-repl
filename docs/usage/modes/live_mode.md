@@ -23,7 +23,7 @@ The quickest way to run the shell is using *uv*, which you can do without clonin
 uvx --from homeassistant-repl ha-repl live     
 ```
 
-Once you're in, `hass` gives you direct access to the running instance of the [HomeAssistant](https://developers.home-assistant.io/docs/dev_101_hass) class, from which everything else is accessible, its the ultimate god object for the platform.
+Once you're in, `hass` gives you direct access to the running instance of the [HomeAssistant](https://contributors.home-assistant.io/core/internals/hass/) class, from which everything else is accessible, its the ultimate god object for the platform.
 
 Also, `sql` gives you query access to the primary HomeAssistant database.
 
@@ -62,6 +62,16 @@ A function or lambda that takes a `hass` or `obj` parameter is defined inside Ho
 ...     return sorted(os.listdir("/config"))    # Home Assistant's /config, not yours
 >>> config_files(hass)
 ```
+
+An import from `homeassistant` or `custom_components` also runs inside Home Assistant if that package isn't installed in your own Python, as it isn't when `ha-repl` is run with `uvx`. What it imports lives there, like any other variable:
+
+```python
+>>> from homeassistant.helpers import entity_registry as er    # runs inside Home Assistant
+>>> len(er.async_get(hass).entities)
+412
+```
+
+If you do have `homeassistant` installed locally, the import is local, as for any other package. An import of several modules at once, such as `import os, homeassistant.core`, is local unless all of them are Home Assistant's: use a line for each.
 
 ## Looking Inside Objects
 
@@ -124,7 +134,17 @@ What it does:
 - **Annotations are ignored** - a name used only in a type annotation doesn't decide where a statement runs, and is never copied over.
 - **One statement, one side** - `sql` and `hass_api` are local only, `hass` and `obj` are Home Assistant only, so a single statement can't use both. Assign one part to a variable first.
 
-A value that crosses is a copy. Changing it on one side doesn't change it on the other.
+A value that crosses is a copy. If a statement run inside Home Assistant changes a list, dict or set of yours, the change is brought back once it has finished, so a loop over `hass` can collect into a local list:
+
+```python
+>>> found = []                                  # local
+>>> for s in hass.states.async_all("light"):    # inside Home Assistant, with a copy of `found`
+...     found.append(s.entity_id)
+>>> len(found)                                  # local again, with what was added
+6
+```
+
+That's for a statement that names the variable itself. A function defined inside Home Assistant that changes one from outside it keeps changing its own copy, so have it return what it collects instead. Nor is anything brought back from a statement that fails.
 
 ### Examples
 
@@ -146,6 +166,7 @@ Tab completes names, attributes, keys and strings, and a menu opens by itself af
     - `service` or `action`: the actions of the domain already given - `hass.services.async_call("light", "`
     - `entry_id` or `config_entry_id`: config entry ids, with their integration and title
 - Inside `sql("` (or `sql("""` over several lines), table names complete after `from` and `join`, a table's columns after its name or alias and a `.`, and elsewhere the columns of the tables the query names so far. `sql.table("` completes table names. This is local, from `sql.tables`
+- Imports complete the modules and names in your own Python. Those from `homeassistant` and `custom_components` are completed by Home Assistant, at the version running and with your custom components, if you don't have them installed locally. No module is imported to find them. This needs the server at 1.5.0 or later
 - Enter on a completion picked from the menu just takes it, without running the line
 - Completion inside Home Assistant needs the server at 0.14.0 or later. Without it, the shell completes only what's local, and says so when it starts
 
@@ -174,7 +195,7 @@ Ctrl-C while something runs stops it, and leaves the shell and everything in it 
 
 - Code running inside Home Assistant is stopped there, and its traceback shows the line it had got to. A second Ctrl-C stops waiting for it, for a server older than 0.14.0
 - Local code is stopped straight away if it's waiting on something. Code stuck in a blocking call, such as `time.sleep()`, needs a second Ctrl-C
-- Code inside Home Assistant blocking its event loop can't be stopped by anything, Ctrl-C included - `await` asynchronous calls, and run blocking ones with `await hass.async_add_executor_job(...)`
+- Code inside Home Assistant blocking its event loop can't be stopped by Ctrl-C, or anything else in this shell. [`ha-repl exec -t SECONDS`](exec_mode.md) does stop it, when the time is up, so is the safer way to try code that might not end. Otherwise `await` asynchronous calls, and run blocking ones with `await hass.async_add_executor_job(...)`
 
 Home Assistant itself has a [Stop button](../../configuration/server_install.md#stopping-code-and-the-log) too, for when the shell that started something has gone.
 

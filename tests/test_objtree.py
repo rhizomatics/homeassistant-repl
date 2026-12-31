@@ -8,6 +8,7 @@ from __future__ import annotations
 import copy
 import pickle
 import re
+from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
 
@@ -26,6 +27,7 @@ from homeassistant.helpers import typing as ha_typing
 from homeassistant.helpers.service import async_set_service_schema
 from homeassistant.setup import async_setup_component
 
+from custom_components.ha_repl_server.hints import add_hints, notes
 from custom_components.ha_repl_server.objtree import (
     Action,
     ApiEntity,
@@ -445,7 +447,7 @@ async def test_api_platform_and_registry_entry_are_their_plain_types_too():
     entry = ApiRegistryEntry({"unique_id": "u1", "not an identifier": 1})
     assert entry.unique_id == "u1"
     with pytest.raises(AttributeError, match="nope"):
-        entry.nope  # noqa: B018 - the attribute read is what's tested
+        entry.nope  # the attribute read is what's tested  # ruff: ignore[useless-expression]
     assert "unique_id" in dir(entry)
     assert "not an identifier" not in dir(entry)
 
@@ -479,3 +481,50 @@ async def test_an_action_says_what_it_checks_and_can_be_asked_for_its_answer(
     assert repr(obj) == "<obj: 2 integrations>"
     assert repr(_subtree(obj, "/test")) == "<obj:/test: 2 domains>"
     assert repr(_subtree(obj, "/test/sensor")) == "<obj:/test/sensor: 2 entities>"
+
+
+def _hint(look_up: Callable[[], Any]) -> list[str]:
+    with pytest.raises(KeyError) as raised:
+        look_up()
+    assert not hasattr(raised.value, "__notes__")  # not until it's to be shown
+    add_hints(raised.value)
+    return notes(raised.value)
+
+
+async def test_a_missing_key_says_what_may_have_been_meant(obj: ObjTree, calls: list[ServiceCall]):
+    for mode in ("live", "api"):
+        obj.mode(mode)
+        assert _hint(lambda: obj["sensor.test_on"]) == ["Did you mean: 'sensor.test_one'?"]
+        assert _hint(lambda: obj["/test/sensor/test_on"]) == ["Did you mean: '/test/sensor/test_one'?"]
+    assert _hint(lambda: obj["/tst"]) == ["Did you mean: '/test'?"]
+    assert _hint(lambda: obj["/test/action/pokey"]) == ["Did you mean: '/test/action/poke'?"]
+    assert _hint(lambda: _subtree(obj, "/test")["sensor.test_on"]) == ["Did you mean: '/sensor/test_one'?"]
+    assert _hint(lambda: obj["/lonely/sensor/test_one"]) == ["'sensor.test_one' is at '/test/sensor/test_one'"]
+    assert _hint(lambda: obj.show("/test/sensor/test_on")) == ["Did you mean: '/test/sensor/test_one'?"]
+    assert _hint(lambda: obj.show("sensor.test_one")) == ["Did you mean: '/test/sensor/test_one'?"]
+    assert _hint(lambda: obj.show("/test")) == []
+    assert "sensor.test_on" not in obj
+    assert obj.get("/tst") is None
+
+
+async def test_a_missing_entity_says_why(hass: HomeAssistant, obj: ObjTree):
+    entities = er.async_get(hass)
+    entities.async_get_or_create(
+        "sensor", "test", "off", suggested_object_id="off", disabled_by=er.RegistryEntryDisabler.USER
+    )
+    entities.async_get_or_create("sensor", "test", "gone", suggested_object_id="gone")
+    hass.states.async_set("sensor.bare", "1")
+    disabled = "'sensor.off' is disabled, by user"
+    assert _hint(lambda: obj["sensor.off"]) == [disabled]
+    assert _hint(lambda: obj["/test/sensor/off"]) == [disabled]
+    [gone] = _hint(lambda: obj["sensor.gone"])
+    assert gone == "'sensor.gone' is in the entity registry, but 'test' isn't providing it now"
+    [bare] = _hint(lambda: obj["sensor.bare"])
+    assert bare.endswith("hass.states.get('sensor.bare')")
+
+
+async def test_a_missing_area_or_label_says_what_may_have_been_meant(hass: HomeAssistant, obj: ObjTree):
+    ar.async_get(hass).async_create("Kitchen")
+    lr.async_get(hass).async_create("Outdoor")
+    assert _hint(lambda: obj.find(area="kitchn")) == ["Did you mean: 'Kitchen'?"]
+    assert _hint(lambda: obj.find(label="Outdoors")) == ["Did you mean: 'Outdoor'?"]

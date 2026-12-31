@@ -1,4 +1,5 @@
 ---
+title: Design Principles
 icon: material/compass-outline
 description: Guiding principles for the design and implementation of Home Assistant REPL, including what it intentionally not do.
 ---
@@ -16,5 +17,6 @@ description: Guiding principles for the design and implementation of Home Assist
    production environments to development ones is a common way to get realistic
    or even repro environments accessible safely.
 5. What it isn't and won't attempt to converge on:
+- A general MCP server, or any other way for an agent to run a home. There are others for that. `ha-repl`'s tools are for developing and debugging: turning on a light is in scope as part of testing an integration that controls lights, not for its own sake. A new tool or option has to earn its place by that use
 - Python debugger, though it may complement one
 - pyscript - it focuses on actual python even at expense of general usability or home assistance access, no script execution support outside of the repl

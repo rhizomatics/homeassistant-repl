@@ -4,6 +4,78 @@
     For live mode, generally the client and server component have to be on the same version. Different versions *might* work
     with each other for point releases
 
+# 1.7.0
+
+## ✨ Enhancements
+- **A timeout now stops code that never waits**, such as a loop that doesn't end, which would hold up all of Home Assistant until it was restarted. For `ha-repl exec -t SECONDS`, and `exec` in `ha-repl mcp live`, where it's 30 seconds unless changed
+  - Ctrl-C and the Stop button still can't reach such code, so the interactive shell, which has no timeout, isn't covered
+  - Needs the Live Server at this version, and not on Windows
+
+# 1.6.1
+
+## 🐛 Bug fixes
+- **The Live Server's Configure form can be saved again.** It said "Not all required fields are filled in", as the two limits in the folded-away **Limits** section started empty. They now show what they're set to, 500 unless changed
+
+# 1.6.0
+
+## ✨ Enhancements
+- **`ha-repl mcp`, an MCP server for agents to look things up with**, through Home Assistant's API, so it needs no Live Server
+  - Three tools, `find_entities`, `find_actions` and `doctor`. None of them can change anything, so an agent can be allowed them without being allowed to run code
+  - The connection and token are let go after 5 idle minutes, and a `token_command` is run again for the next
+  - `find_entities` can give an entity's attributes too, such as what a light supports, less any credentials
+  - A domain, integration or path that nothing has is noted, with the closest there is, so a mistyped one isn't taken for there being none. `ha-repl find` does the same
+  - `ha-repl mcp live` is a second server, using the Live Server. It adds `inspect`, `sql` and `exec`, which runs any Python inside Home Assistant, so can change anything. Being separate tools, an agent's user can allow the look-ups and still be asked about `exec`
+  - An optional extra, `homeassistant-repl[mcp]`. See [MCP Server](https://homeassistant-repl.rhizomatics.org.uk/usage/agents/#mcp-server)
+- **`ha-repl find` and `ha-repl sql`**, to look up entities and actions, and query the recorder, from a shell. Each can be allowed by itself in an agent's permissions, where `exec` can't tell a query from anything else
+- **Shield entities from shells and agents**, hidden altogether or read-only, in the integration's **Configure**
+  - Actions that would reach a shielded entity are refused, whether by entity id, area, device, floor, label, group, scene or `all`
+  - `obj` gives a read-only entity as a copy with nothing to call. A hidden one isn't in `obj`, `hass.states` or completion, and `sql` leaves out its states and statistics
+  - It guards against mistakes, and isn't a security boundary: live sessions run any Python, and API mode doesn't come through the Live Server. See [Shielding Entities](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/#shielding-entities)
+- **The agent skill installs in [pi](https://pi.dev)**, with `pi install git:github.com/rhizomatics/homeassistant-repl`, and [Agent Skill](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/#agent-skill) now says how for OpenCode too
+- **How to add [skills of your own](https://homeassistant-repl.rhizomatics.org.uk/usage/agents/#adding-your-own-skills)** for coding agents, share them, and when to use one rather than an `ha-repl` plugin
+
+## 🐛 Bug fixes
+- **A loop over `hass` that adds to a local list, dict or set no longer loses what it added.** The loop runs inside Home Assistant with a copy, which wasn't brought back, so the list stayed empty with no error
+  - `count += 1` in such a loop works too, rather than failing with a `NameError`
+- `ha-repl --json inspect` has `notes`, saying why when it can't tell what something is, such as a call
+- A `token_command` no longer reads what's piped to `ha-repl exec -`
+
+# 1.5.1
+
+## ✨ Enhancements
+- **A [Domain Catalogue](https://homeassistant-repl.rhizomatics.org.uk/domains/)**, a companion to the Event Catalogue: the domain of every integration that ships with Home Assistant core, whether it has entities and actions of its own, which entities it provides, its events and its config entry version
+  - Shows domains upcoming or going in the next release, from Home Assistant's dev branch, with an RSS feed, and CSV and JSON downloads
+  - Rebuilt each week with the Event Catalogue, whose integrations now link to it
+- **Errors now have hints for what you may have meant**
+  - A mistyped entity id, path, area or label in `obj` gives the closest there are. An entity that's there but can't be had says why: it's under another integration, disabled, or only a state
+  - A mistyped table or column in a `sql` query, or a table in `sql.table()`, gives the closest there are
+  - Python's own `Did you mean: 'states'?`, for a mistyped attribute or variable, is no longer left out of tracebacks
+  - In `ha-repl --json exec`, `error` has a new `notes` list, for these and any other notes on the exception
+  - Those from inside Home Assistant, such as `obj` in live mode, need the Live Server at this version
+
+## 🐛 Bug fixes
+- The Event Catalogue's filters no longer make Safari pause, on macOS or iOS
+
+## 📝 Other changes
+- The *See also* links that `help()` shows for Home Assistant's classes, and those in the documentation, go straight to Home Assistant's new [Contributors site](https://contributors.home-assistant.io/), rather than being redirected from the old developer site
+
+# 1.5.0
+
+## ✨ Enhancements
+- **Imports from Home Assistant work in live mode without it installed locally**, as when run with `uvx`
+  - `from homeassistant.helpers import entity_registry as er`, or anything else from `homeassistant` or `custom_components`, runs inside Home Assistant if your own Python doesn't have that package. Before, it failed with `ModuleNotFoundError` unless it shared a line with something using `hass`
+  - They complete too, from the modules of the Home Assistant you're connected to, custom components included. Nothing is imported to do so. Needs the Live Server at this version
+  - Completing an import no longer offers `hass` and `obj`
+- **`ha-repl doctor`** checks the configuration, connection, token, Live Server, versions, and whether `hass` and `sql` are switched on, and says what to do about any problem. It runs no code, and works with older Live Servers. `--json` for agents. See [Checking the Setup](https://homeassistant-repl.rhizomatics.org.uk/help/troubleshooting/#checking-the-setup)
+- **`ha-repl --json exec --max-output N`** cuts each of `stdout`, `value` and the error's text to `N` characters, so an unexpectedly big answer doesn't swamp an agent
+- **`ha-repl sessions` gives the type of each variable**, with the Live Server at this version
+- **Agent skill** has a recipe for watching state changes or events across several `exec` calls
+- **`PYTHON_COLORS=0` turns off colour**, as `NO_COLOR` does, and as Python 3.14 already did for `ha-repl --help`
+
+## 🐛 Fixes
+- **Completing or describing a missing key no longer adds it to a `defaultdict`**, such as the indexes in Home Assistant's registries: `ent_reg.entities._area_id_index["typo"].` left an empty entry behind
+- **Listing or describing a function no longer runs the `__repr__` of its default values.** Other than plain ones, they're shown as their type, `<UndefinedType>`, as they already were under the prompt
+
 # 1.4.0
 
 Changes asked for in the review for the Marketplace's default repository.

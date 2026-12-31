@@ -87,7 +87,7 @@ def source(thing: Any) -> Source | None:
     None for something with no source to find."""
     try:
         version = str(async_get_loaded_integration(async_get_hass(), DOMAIN).version)
-    except Exception:  # noqa: BLE001 - not loaded: no link to this integration's own source
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception] - not loaded: no link to this integration's own source
         version = ""
     versions = {"custom_components.ha_repl_server": version} if version else {}
     return _source("thing", {"thing": thing}, versions)

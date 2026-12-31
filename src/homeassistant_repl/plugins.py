@@ -124,7 +124,7 @@ def local_runner(session: LocalSession) -> Runner:
                 await session.evaluate(source, echo=False)
         except asyncio.CancelledError:
             raise
-        except BaseException as err:  # noqa: BLE001 - report everything, incl. SystemExit
+        except BaseException as err:  # ruff: ignore[catch-exception-or-base-exception] - report everything, incl. SystemExit
             return format_error(err)
         return None
 

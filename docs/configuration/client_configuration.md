@@ -1,3 +1,8 @@
+---
+icon: material/file-cog
+description: The optional config.toml, naming servers to pick between and setting defaults for flags
+---
+
 # Client Configuration
 
 `ha-repl` works with nothing more than `HASS_SERVER` and `HASS_TOKEN`, as described on the [Configuration](index.md) page. A `config.toml` adds names for the Home Assistant servers you work with, so one can be picked by name, and defaults for some of the flags.
