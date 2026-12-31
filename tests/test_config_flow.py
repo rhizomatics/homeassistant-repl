@@ -279,3 +279,19 @@ async def test_shielded_entities_are_kept_until_cleared(
     assert entry.options["read_only_entities"] == ["switch.firewall"]
     await _configure(hass, entry, shield={})
     assert not _loaded(hass).shield
+
+
+async def test_the_form_can_be_submitted_with_its_limits_left_folded_away(
+    recorder_mock, hass: HomeAssistant, enable_custom_integrations: None
+) -> None:
+    """Home Assistant's frontend fills a section from the section's default
+    alone, then won't submit while a required field in it is empty."""
+    entry = MockConfigEntry(domain=DOMAIN, data={}, options={"complete_limit": 50})
+    entry.add_to_hass(hass)
+
+    form = await hass.config_entries.options.async_init(entry.entry_id)
+
+    assert form["data_schema"] is not None
+    ((key, limits),) = ((k, v) for k, v in form["data_schema"].schema.items() if k == "limits")
+    assert key.default() == {"complete_limit": 50, "complete_budget_ms": 500}
+    assert set(key.default()) == {k.schema for k in limits.schema.schema}

@@ -144,9 +144,9 @@ class HaReplServerOptionsFlow(OptionsFlowWithReload):
                 chosen = options.get(field, []) if shield is None else shield.get(field, [])
                 if chosen:
                     data[field] = chosen
-            limits = user_input.get("limits", {})
+            given = user_input.get("limits", {})
             for field, (default, _, _) in _COMPLETE_FIELDS.items():
-                data[field] = limits.get(field, options.get(field, default))
+                data[field] = given.get(field, options.get(field, default))
             return self.async_create_entry(title="", data=data)
         fields: dict[Any, Any] = {}
         for name in CAPABILITIES:
@@ -177,15 +177,16 @@ class HaReplServerOptionsFlow(OptionsFlowWithReload):
             }),
             {"collapsed": not any(shielded.values())},
         )
-        # In a section of their own, folded away: rarely changed. Defaulting
-        # to {} fills in each limit's own default when it's left out. The
-        # cast as websocket_api.py's: section() is typed for probatio.
-        fields[vol.Required("limits", default={})] = section(
+        # In a section of their own, folded away: rarely changed. The section's
+        # default holds them all, as Home Assistant's frontend fills the section
+        # from that and not from each field's own: with an empty one they start
+        # blank, and the form can't be submitted. The cast as websocket_api.py's:
+        # section() is typed for probatio.
+        limits = {field: options.get(field, default) for field, (default, _, _) in _COMPLETE_FIELDS.items()}
+        fields[vol.Required("limits", default=limits)] = section(
             cast(Any, vol.Schema)({
-                vol.Required(field, default=options.get(field, default)): vol.All(
-                    vol.Coerce(int), vol.Range(min=low, max=high)
-                )
-                for field, (default, low, high) in _COMPLETE_FIELDS.items()
+                vol.Required(field, default=limits[field]): vol.All(vol.Coerce(int), vol.Range(min=low, max=high))
+                for field, (_, low, high) in _COMPLETE_FIELDS.items()
             }),
             {"collapsed": True},
         )
