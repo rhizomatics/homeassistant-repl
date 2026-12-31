@@ -118,22 +118,22 @@ def _described(tree: ApiObjTree, path: str, attributes: bool) -> dict[str, Any]:
         "area": area.get("name", thing.area_id),
     }
     if attributes:
-        entity["attributes"] = without_secrets(thing.state_attributes)
+        entity["attributes"] = publishable(thing.state_attributes)
     return entity
 
 
-def without_secrets(value: Any) -> Any:
+def publishable(value: Any) -> Any:
     """An entity's state attributes, less any credentials, however deep."""
     if isinstance(value, dict):
         return {
-            key: without_secrets(item)
+            key: publishable(item)
             for key, item in value.items()
             if key not in _SECRET_NAMES
             and not _SECRET_NAME.search(str(key))
             and not (isinstance(item, str) and _SECRET_VALUE.search(item))
         }
     if isinstance(value, list):
-        return [without_secrets(item) for item in value if not (isinstance(item, str) and _SECRET_VALUE.search(item))]
+        return [publishable(item) for item in value if not (isinstance(item, str) and _SECRET_VALUE.search(item))]
     return value
 
 

@@ -36,7 +36,7 @@ from pydantic import Field
 from .cli import inspected, limit_output, look_up
 from .client import Client, HaReplError
 from .config import Config
-from .find import notes_on, without_secrets
+from .find import notes_on, publishable
 from .hints import notes
 from .mcp_server import IDLE, LOOKS, MAX_LIMIT, PRIVACY, Link, add_find_tools, explained, new_server
 from .plugins import bind_context, run_plugins
@@ -172,7 +172,7 @@ class LiveHome(Link):
         answer["notes"] = [] if known is None else notes_on(path, known, object_type, lost=lost, **filters)
         for thing in answer["found"]:
             if "attributes" in thing:
-                thing["attributes"] = without_secrets(thing["attributes"])
+                thing["attributes"] = publishable(thing["attributes"])
         return answer
 
     async def inspect(self, expression: str) -> dict[str, Any]:
