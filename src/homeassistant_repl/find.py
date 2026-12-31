@@ -5,13 +5,16 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Iterable
 from typing import Any
 
-from .api_objtree import ApiAction, ApiObjTree
+from .api_objtree import ACTION, ApiAction, ApiObjTree
 from .client import HaReplError
-from .hints import add_hints, notes
+from .hints import add_hints, close, did_you_mean, missing_path, notes
 
 DEFAULT_LIMIT = 100
+# The most domains or integrations to list in a note, for want of a close one.
+_FEW = 10
 
 # State attributes that are credentials, or have one in them, and so are left
 # out: pictures are at a URL with a token in it, as are ring's `video_url` and
@@ -26,16 +29,23 @@ _SECRET_VALUE = re.compile(
 
 
 def find(
-    tree: ApiObjTree, path: str = "/", *, limit: int = DEFAULT_LIMIT, attributes: bool = False, **filters: Any
+    tree: ApiObjTree,
+    path: str = "/",
+    *,
+    limit: int = DEFAULT_LIMIT,
+    attributes: bool = False,
+    object_type: str | None = None,
+    **filters: Any,
 ) -> dict[str, Any]:
     """What tree.find(path, **filters) gives, in order of path: `found`, at
     most `limit` of them, how many there are in `total`, and whether that's
     more than are here in `truncated`. With `attributes`, each entity has
-    those of its state. Raises HaReplError for a filter that can't be right,
-    such as an area there isn't."""
+    those of its state. `notes` is as notes_on() has it. Raises HaReplError
+    for a filter that can't be right, such as an area there isn't."""
 
     try:
-        paths = sorted(tree.find_paths(path, **filters))
+        paths = sorted(tree.find_paths(path, object_type=object_type, **filters))
+        lost = not paths and not any(True for _ in tree.find_paths(path, object_type=object_type))
     except re.error as err:
         raise HaReplError(f"not a regular expression: {err}") from err
     except (KeyError, ValueError) as err:
@@ -46,7 +56,44 @@ def find(
         "found": [_described(tree, where, attributes) for where in paths[:limit]],
         "total": len(paths),
         "truncated": len(paths) > limit,
+        "notes": notes_on(path, tree.find_paths(object_type=object_type), object_type, lost=lost, **filters),
     }
+
+
+def notes_on(
+    path: str,
+    known: Iterable[str],
+    object_type: str | None,
+    *,
+    lost: bool,
+    domain: str | list[str] | None = None,
+    platform: str | list[str] | None = None,
+    **_: Any,
+) -> list[str]:
+    """What may be a mistake in what was asked for, rather than there being
+    none: a domain or integration that nothing at all has, or a path that's
+    `lost`, leading nowhere, each with what may have been meant. Not errors,
+    as none may be the true answer. `known` is the path of everything of the
+    kind looked for, so nothing else can be given away by a note."""
+    parts = [(owner, kind, name) for owner, kind, name in (where.strip("/").split("/") for where in known)]
+    thing = object_type or "entity or action"
+    found: list[str] = []
+    for has, place, values in (("has the domain", 1, domain), ("is from the integration", 0, platform)):
+        there = sorted({each[place] for each in parts})
+        for value in [values] if isinstance(values, str) else values or ():
+            if value not in there:
+                few = f"There are only: {', '.join(there)}" if 0 < len(there) <= _FEW else None
+                found.append(_note(f"no {thing} {has} {value!r}", did_you_mean(close(value, there)) or few))
+    # A pattern may well match nothing, but an entity id or a path was meant to be there
+    if lost and re.fullmatch(r"\w+\.\w+|[\w/]+", path):
+        ids = [f"{owner if kind == ACTION else kind}.{name}" for owner, kind, name in parts]
+        full = tuple(part for part in path.split("/") if part)
+        found.append(_note(f"no {thing} is at {path!r}", missing_path(full, parts, entity_ids=ids, actions=ACTION)))
+    return found
+
+
+def _note(problem: str, hint: str | None) -> str:
+    return f"{problem}. {hint}" if hint else problem
 
 
 def _described(tree: ApiObjTree, path: str, attributes: bool) -> dict[str, Any]:

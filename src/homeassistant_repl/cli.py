@@ -507,6 +507,9 @@ async def _find(client: Client, args: argparse.Namespace) -> int:
         attributes=args.attributes,
     )
     _emit(args, result, as_text(result))
+    if not args.json:
+        for note in result["notes"]:
+            print(f"ha-repl: {note}", file=sys.stderr)
     return 0
 
 

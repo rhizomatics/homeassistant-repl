@@ -49,6 +49,8 @@ ha-repl --json sql 'select state from state_history' --max-rows 10
 
 `--attributes` adds each entity's state attributes: what it supports, such as a light's `supported_color_modes`, and details such as its brightness. Credentials that Home Assistant is known to put there are left out, such as a camera's access token, and pictures, whose addresses have a token in them.
 
+Finding nothing isn't an error, but `find` says so if nothing at all has the domain, integration or path you gave, with the closest there is: on standard error, or in `notes` with `--json`. An area or label that doesn't exist is an error.
+
 A failed query exits with status `1`, and with `--json` gives an `error` as `exec` does, without a traceback.
 
 `ha-repl inspect` runs nothing in the expression it's given, but does run your [plugins](../configuration/plugins.md) first, unless given `--no-plugins`.

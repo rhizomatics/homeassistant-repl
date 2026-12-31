@@ -474,6 +474,30 @@ async def test_live_actions_are_found_as_api_mode_does(ha: HomeAssistantFake, re
         assert (await _call(client, "find_actions", path=r".*reload_core_config"))["found"][0]["target"] is None
 
 
+async def test_what_nothing_has_is_noted_without_giving_away_the_hidden(ha: HomeAssistantFake, real: HomeAssistant):
+    async with McpClient(build_live(_home())) as client:
+
+        async def notes(tool: str, **arguments: Any) -> list[str]:
+            result = await _call(client, tool, **arguments)
+            assert set(result) == {"found", "total", "truncated", "notes"}
+            return result["notes"]
+
+        assert await notes("find_entities", domain=["switchh", "switch"]) == [
+            "no entity has the domain 'switchh'. Did you mean: 'switch'?"
+        ]
+        assert await notes("find_entities", integration=["test"], domain=["switch"]) == []
+        assert (await notes("find_actions", integration=["switchh"]))[0].endswith("Did you mean: 'switch'?")
+        assert await notes("find_entities", path="/test/switchh") == [
+            "no entity is at '/test/switchh'. Did you mean: '/test/switch'?"
+        ]
+        assert await notes("find_entities", path="switch.lmap") == [
+            "no entity is at 'switch.lmap'. Did you mean: 'switch.lamp'?"
+        ]
+        # The hidden one is said to be no more there than one that never was
+        for path in ("switch.vault", "switch.vualt", "/test/switch/vault", "/test/switch/vualt"):
+            assert await notes("find_entities", path=path) == [f"no entity is at {path!r}"]
+
+
 async def test_mistakes_in_live_mode_are_explained(ha: HomeAssistantFake, real: HomeAssistant):
     async with McpClient(build_live(_home())) as client:
         assert await _refused(client, "find_entities", area=["Shedd"]) == (

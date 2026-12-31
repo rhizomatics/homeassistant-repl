@@ -11,6 +11,7 @@
   - Three tools, `find_entities`, `find_actions` and `doctor`. None of them can change anything, so an agent can be allowed them without being allowed to run code
   - The connection and token are let go after 5 idle minutes, and a `token_command` is run again for the next
   - `find_entities` can give an entity's attributes too, such as what a light supports, less any credentials
+  - A domain, integration or path that nothing has is noted, with the closest there is, so a mistyped one isn't taken for there being none. `ha-repl find` does the same
   - `ha-repl mcp live` is a second server, using the Live Server. It adds `inspect`, `sql` and `exec`, which runs any Python inside Home Assistant, so can change anything. Being separate tools, an agent's user can allow the look-ups and still be asked about `exec`
   - An optional extra, `homeassistant-repl[mcp]`. See [MCP Server](https://homeassistant-repl.rhizomatics.org.uk/usage/agents/#mcp-server)
 - **`ha-repl find` and `ha-repl sql`**, to look up entities and actions, and query the recorder, from a shell. Each can be allowed by itself in an agent's permissions, where `exec` can't tell a query from anything else

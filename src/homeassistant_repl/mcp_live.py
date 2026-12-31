@@ -36,7 +36,7 @@ from pydantic import Field
 from .cli import inspected, limit_output, look_up
 from .client import Client, HaReplError
 from .config import Config
-from .find import without_secrets
+from .find import notes_on, without_secrets
 from .hints import notes
 from .mcp_server import IDLE, LOOKS, MAX_LIMIT, PRIVACY, Link, add_find_tools, explained, new_server
 from .plugins import bind_context, run_plugins
@@ -72,12 +72,12 @@ RUNS = ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_h
 # shielded. By way of `obj.hass`, as `hass` may not be exposed. The states are
 # as Home Assistant's API gives them, so that both servers' answers match.
 _FIND = """\
-async def look(path, limit, attributes=False, **filters):
+async def look(path, limit, object_type, attributes=False, **filters):
     from homeassistant.helpers import area_registry, device_registry, entity_registry
     from homeassistant.helpers.json import json_dumps
 
     hass = obj.hass
-    paths = sorted(obj.find_paths(path, **filters))
+    paths = sorted(obj.find_paths(path, object_type=object_type, **filters))
     found = []
     for where in paths[:limit]:
         _, owner, kind, name = where.split("/")
@@ -114,7 +114,14 @@ async def look(path, limit, attributes=False, **filters):
         if attributes:
             entity["attributes"] = given
         found.append(entity)
-    return json_dumps({"found": found, "total": len(paths), "truncated": len(paths) > limit})
+    answer = {"found": found, "total": len(paths), "truncated": len(paths) > limit}
+    # For notes_on(), and only if there's something for it to say
+    known = list(obj.find_paths(object_type=object_type))
+    lost = not paths and not any(True for _ in obj.find_paths(path, object_type=object_type))
+    owners, kinds = ({where.split("/")[place] for where in known} for place in (1, 2))
+    if lost or set(filters.get("platform") or ()) - owners or set(filters.get("domain") or ()) - kinds:
+        answer["known"], answer["lost"] = known, lost
+    return json_dumps(answer)
 """
 
 
@@ -161,6 +168,8 @@ class LiveHome(Link):
         if (text := result["value_tree"]) is None:
             raise HaReplError("too much to send: ask for fewer, with a lower limit or more filters")
         answer = json.loads(text)
+        known, lost = answer.pop("known", None), answer.pop("lost", False)
+        answer["notes"] = [] if known is None else notes_on(path, known, object_type, lost=lost, **filters)
         for thing in answer["found"]:
             if "attributes" in thing:
                 thing["attributes"] = without_secrets(thing["attributes"])

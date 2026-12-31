@@ -138,6 +138,12 @@ Each phase has tests against a mocked Home Assistant, and is checked with a real
 - **A plugin for each agent.** Each has its own language and API to keep up with, to do what one MCP server does for all of them. A pi extension could add confirmation, and an [OpenChamber](https://openchamber.dev) extension an object browser, but neither is needed for this
 - **Speaking the protocol directly**, without the SDK. Fewer packages, but the protocol has had two styles of connection since its 2026-07-28 revision, and agents use both
 
+## Open Questions
+
+1. Phase 2 has still to be tried with a real agent refusing an `exec`, in each of Claude Code, OpenCode and pi. Is that part of phase 3?
+2. Claude Code asks before every use of a tool that has `anthropic/requiresUserInteraction` in its `_meta`, whatever the user's rules. Should `exec` have it? It would be safe without a rule, but could never be allowed
+3. Should `exec` be able to stop code that never waits, such as `time.sleep(60)`? It holds up all of Home Assistant, and cancelling can't reach it
+
 ## Decisions
 
 - 2026-12-31: One MCP server for every agent, in the Python client, rather than a plugin for each. A native pi extension waits until someone asks for one

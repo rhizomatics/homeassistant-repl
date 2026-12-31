@@ -154,6 +154,16 @@ async def test_entities_and_actions_are_fetched_apart(ha: HomeAssistant):
         assert len(ha.tokens) == 1
 
 
+async def test_what_nothing_has_is_noted(ha: HomeAssistant):
+    async with McpClient(build(_home())) as client:
+        found = await _find(client, domain=["lihgt"])
+        assert (found["total"], found["notes"]) == (0, ["no entity has the domain 'lihgt'. Did you mean: 'light'?"])
+        assert (await _find(client, domain=["light"]))["notes"] == []
+        assert (await _find_actions(client, integration=["mqqt"]))["notes"] == [
+            "no action is from the integration 'mqqt'. Did you mean: 'mqtt'?"
+        ]
+
+
 async def test_a_mistake_is_explained_to_the_agent(ha: HomeAssistant):
     async with McpClient(build(_home())) as client:
         result: Any = await client.call_tool("find_entities", {"area": ["Kitchn"]})

@@ -188,8 +188,8 @@ _FIND_ENTITIES = """\
 Find Home Assistant's entities, with their present state, unit and area.
 
 Filters narrow each other, and values within one are alternatives. `total` is how many there are,
-and `truncated` whether that's more than were returned. Only entities in the entity registry are
-found,"""
+and `truncated` whether that's more than were returned. `notes` says so if nothing has the domain,
+integration or path given, which may be mistyped. Only entities in the entity registry are found,"""
 
 
 class Findable(Protocol):
@@ -261,7 +261,8 @@ def add_find_tools(server: MCPServer, home: Findable) -> None:
         one entity supports, use `find_entities` with `attributes`.
         `target` is what it can act on: null if it takes no target, and empty if it takes any.
         `supports_response` is whether it gives data back: `none`, `optional` or `only`.
-        `total` is how many there are, and `truncated` whether that's more than were returned."""
+        `total` is how many there are, and `truncated` whether that's more than were returned. `notes` says so if
+        nothing has the integration or path given, which may be mistyped."""
         with explained():
             return await home.find(path, object_type="action", limit=limit, platform=integration)
 

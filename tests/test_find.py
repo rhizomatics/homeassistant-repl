@@ -15,7 +15,7 @@ from nanoarrow.ipc import StreamWriter
 from homeassistant_repl.api_objtree import ApiObjTree, Cache
 from homeassistant_repl.cli import _find, _parser, _sql
 from homeassistant_repl.client import HaReplError
-from homeassistant_repl.find import as_text, find, without_secrets
+from homeassistant_repl.find import as_text, find, notes_on, without_secrets
 from tests.test_api_objtree import AREA_REGISTRY, DEVICE_REGISTRY, ENTITY_REGISTRY, LABEL_REGISTRY, STATES, FakeClient
 
 RESPONSES = {
@@ -53,6 +53,7 @@ async def test_an_entity_is_described():
         ],
         "total": 1,
         "truncated": False,
+        "notes": [],
     }
 
 
@@ -103,6 +104,68 @@ async def test_a_limit_says_what_it_left_out():
     assert result["total"] > 1
     assert result["truncated"] is True
     assert f"... {result['total'] - 1} more" in as_text(result)
+
+
+@pytest.mark.parametrize(
+    ("asked", "notes"),
+    [
+        ({"domain": "lihgt"}, ["no entity has the domain 'lihgt'. Did you mean: 'light'?"]),
+        (
+            {"domain": ["light", "vacuum"]},
+            ["no entity has the domain 'vacuum'. There are only: light, media_player, sensor"],
+        ),
+        ({"platform": ["hue", "deom"]}, ["no entity is from the integration 'deom'. Did you mean: 'demo'?"]),
+        ({"platform": "hue", "object_type": "action"}, []),
+        (
+            {"platform": "demo", "object_type": "action"},  # which has entities, but no actions
+            ["no action is from the integration 'demo'. There are only: hue"],
+        ),
+        (
+            {"platform": "zha", "object_type": None},
+            ["no entity or action is from the integration 'zha'. There are only: alexa_devices, demo, hue"],
+        ),
+        ({"path": "/hue/lihgt"}, ["no entity is at '/hue/lihgt'. Did you mean: '/hue/light'?"]),
+        (
+            {"path": "light.kichen_lights"},
+            ["no entity is at 'light.kichen_lights'. Did you mean: 'light.kitchen_lights'?"],
+        ),
+        (
+            {"path": "/demo/light/lounge_lamp"},
+            ["no entity is at '/demo/light/lounge_lamp'. 'light.lounge_lamp' is at '/hue/light/lounge_lamp'"],
+        ),
+        (
+            {"path": "hue.activate_scenes", "object_type": "action"},
+            ["no action is at 'hue.activate_scenes'. Did you mean: 'hue.activate_scene'?"],
+        ),
+        # True answers, with nothing mistyped
+        ({"path": "light.x.*"}, []),
+        ({"path": "light.kitchen_lights", "domain": "sensor"}, []),
+        ({"domain": "sensor", "platform": "hue"}, []),
+    ],
+)
+async def test_what_nothing_has_is_noted(asked: dict[str, Any], notes: list[str]):
+    arguments: dict[str, Any] = {"object_type": "entity", **asked}
+    result = find(await _tree(), **arguments)
+    assert result["notes"] == notes
+    if asked.get("domain") == ["light", "vacuum"]:
+        assert result["total"] == 2  # which the other still finds
+
+
+async def test_only_a_few_are_listed_in_a_note():
+    known = [f"/owner{n}/light/x" for n in range(11)]
+    assert notes_on("/", known, "entity", lost=False, platform="zzz") == ["no entity is from the integration 'zzz'"]
+    assert notes_on("/", [], "action", lost=False, platform="zzz") == ["no action is from the integration 'zzz'"]
+
+
+async def test_notes_go_to_standard_error(capsys):
+    assert await _find(_client(), _args("find", "--domain", "lihgt")) == 0  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+    out, err = capsys.readouterr()
+    assert out == "nothing found\n"
+    assert err == "ha-repl: no entity or action has the domain 'lihgt'. Did you mean: 'light'?\n"
+    assert await _find(_client(), _args("--json", "find", "--domain", "lihgt")) == 0  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+    out, err = capsys.readouterr()
+    assert len(json.loads(out)["notes"]) == 1
+    assert err == ""
 
 
 async def test_a_filter_that_cannot_be_right_is_explained():
