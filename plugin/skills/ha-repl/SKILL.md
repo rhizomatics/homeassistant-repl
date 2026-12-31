@@ -60,7 +60,8 @@ Everything in it comes into your context. `exec --max-output N` (client 1.5.0 or
 long arrives as a string, the start of its JSON, so narrow the snippet rather than parse it.
 
 `await` works at the top level, and a call to an async function is awaited if the `await` is
-left out.
+left out, except inside a generator expression: use a list there, `sum([f(x) for x in y])`. Before 1.7.0, any
+call in a generator expression failed with "'async_generator' object is not iterable".
 
 ## Names available in a snippet
 

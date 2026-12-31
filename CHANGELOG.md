@@ -10,6 +10,10 @@
 - **A timeout now stops code that never waits**, such as a loop that doesn't end, which would hold up all of Home Assistant until it was restarted. For `ha-repl exec -t SECONDS`, and `exec` in `ha-repl mcp live`, where it's 30 seconds unless changed
   - Ctrl-C and the Stop button still can't reach such code, so the interactive shell, which has no timeout, isn't covered
   - Needs the Live Server at this version, and not on Windows
+
+## 🐛 Bug fixes
+- **A generator expression with a call in it works**, such as `sorted(str(k) for k in hass.data)`. It failed with "'async_generator' object is not iterable", as calls in it were awaited for you
+  - Calls to async functions in one are no longer awaited, as Python can't do that and keep it an ordinary generator. Use a list, `[f(x) for x in y]`, where they still are
 - **Look up the events Home Assistant fires**, with `ha-repl find --type event`, or `find_events` in both MCP servers. Home Assistant accepts any name when something listens for an event, so a misspelt one never runs, with no error
   - Uses the [Event Catalogue](https://homeassistant-repl.rhizomatics.org.uk/events/), a copy of which now comes with `ha-repl`, so works with no Home Assistant to connect to
   - With one, it counts each event's listeners, and shows any for an event that isn't in the catalogue, with what may have been meant

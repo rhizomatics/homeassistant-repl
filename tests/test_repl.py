@@ -579,6 +579,17 @@ async def test_local_auto_await_does_not_rewrite_class_bodies():
     assert await local.evaluate(code) == [[], 4]
 
 
+async def test_local_auto_await_leaves_generator_expressions_to_run_as_they_are():
+    code = (
+        "import itertools\n"
+        "async def names():\n"
+        "    return ['b', 'A']\n"
+        "[sorted(str(n) for n in names()), next(n for n in itertools.count() if str(n) == '3')]"
+    )
+
+    assert await LocalSession({}).evaluate(code) == [["A", "b"], 3]
+
+
 async def test_iterator_that_came_back_is_copied_over_without_being_used_up():
     client = FakeClient()
     live = _live(client)
