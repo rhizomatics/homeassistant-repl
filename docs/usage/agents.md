@@ -201,6 +201,7 @@ async def try_it(hass):
         "supports": [str(mode) for mode in light.attributes.get("supported_color_modes", [])],
     }
 
+
 await try_it(hass)
 ```
 
