@@ -53,7 +53,7 @@ Physical
 
 ## MCP Server
 
-Proposed in [RFC0005](../developer/rfcs/0005-mcp-server.md): `ha-repl mcp`, giving an agent separate tools for looking and for running code, so each can have its own permission.
+Proposed in [RFC0005](../developer/rfcs/0005-mcp-server.md): `ha-repl mcp`, one server for API mode that can only look, and one for live mode with a separate tool for running code, so each can have its own permission.
 
 ## Strict Mode
 
