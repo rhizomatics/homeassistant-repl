@@ -88,6 +88,7 @@ def test_an_event_is_found_by_name_constant_or_integration():
 def test_the_limit_is_kept_to():
     result = find_events(limit=1, listening={})
     assert (len(result["found"]), result["total"], result["truncated"]) == (1, 3, True)
+    assert result["catalogue_release"] == "2026.12.3"
     assert as_text(result).splitlines()[-1] == "... 2 more, with a higher --limit"
 
 

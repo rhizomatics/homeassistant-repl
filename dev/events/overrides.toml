@@ -47,3 +47,31 @@ integration = "Zigbee Home Automation"
 module = "zha.application.const"
 constant = "ZHA_EVENT"
 note = "Fired by homeassistant.components.zha.helpers, for a remote's button or other device event"
+
+# Timer's entity fires these through a method of its own, which is given the constant, so the scan
+# can only tell that they're probably fired.
+
+[[fix]]
+module = "homeassistant.components.timer.const"
+constant = "EVENT_TIMER_CANCELLED"
+kind = "event"
+
+[[fix]]
+module = "homeassistant.components.timer.const"
+constant = "EVENT_TIMER_FINISHED"
+kind = "event"
+
+[[fix]]
+module = "homeassistant.components.timer.const"
+constant = "EVENT_TIMER_PAUSED"
+kind = "event"
+
+[[fix]]
+module = "homeassistant.components.timer.const"
+constant = "EVENT_TIMER_RESTARTED"
+kind = "event"
+
+[[fix]]
+module = "homeassistant.components.timer.const"
+constant = "EVENT_TIMER_STARTED"
+kind = "event"
