@@ -8,6 +8,7 @@ import time
 
 import pytest
 
+from custom_components.ha_repl_server.overrun import Limited, _alarm
 from custom_components.ha_repl_server.session import SessionManager
 
 
@@ -77,6 +78,19 @@ async def test_code_that_waits_is_timed_out_as_before_and_others_have_their_turn
     assert turns > 2
 
 
+async def test_code_told_to_stop_has_time_to_tidy_up_after_a_wait():
+    """Past the deadline by then, it's still given a moment, not cut off at once."""
+    session = SessionManager({}).get("test")
+    result = await session.run(
+        "import asyncio, time\ndone = False\ntry: await asyncio.sleep(20)\nfinally:\n    time.sleep(0.2)\n    done = True",
+        0.1,
+    )
+    assert result.error is not None
+    assert result.error["type"] == "TimeoutError"
+    assert "stopped after" not in result.error["message"]
+    assert session.globals_["done"] is True
+
+
 async def test_code_in_time_is_left_alone_and_the_timer_put_away():
     before = signal.getsignal(signal.SIGALRM)
     mine, _ = signal.getitimer(signal.ITIMER_REAL)
@@ -107,3 +121,48 @@ async def test_errors_and_cancelling_pass_through():
     error = (await run).error
     assert error is not None
     assert (error["type"], error["message"]) == ("CancelledError", "Stopped by a test")
+
+
+async def test_off_the_main_thread_it_runs_as_it_would_without():
+    """Only the main thread can be sent a signal, so there it's asyncio's
+    timeout alone, rather than an error."""
+
+    def elsewhere() -> str | None:
+        return asyncio.run(SessionManager({}).get("test").run("import asyncio\nawait asyncio.sleep(0)\n6 * 7", 5)).value
+
+    assert await asyncio.to_thread(elsewhere) == "42"
+
+
+async def test_giving_up_on_it_closes_the_code():
+    closed = []
+
+    async def code() -> None:
+        try:
+            await asyncio.sleep(20)
+        finally:
+            closed.append(True)
+
+    steps = Limited(code(), 5).__await__()
+    next(steps)
+    steps.close()
+
+    assert closed == [True]
+
+
+@pytest.mark.parametrize("already", [0, 15])
+def test_a_timer_that_was_already_set_carries_on(already: int):
+    held = signal.setitimer(signal.ITIMER_REAL, already)
+    try:
+        with _alarm(time.monotonic() + 5):
+            time.sleep(0.02)
+        left, _ = signal.getitimer(signal.ITIMER_REAL)
+        assert left == 0 if not already else 14 < left < 15
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, *held)
+
+
+def test_one_that_goes_off_too_late_is_ignored():
+    with _alarm(time.monotonic() + 5):
+        stop = signal.getsignal(signal.SIGALRM)
+    assert callable(stop)
+    stop(signal.SIGALRM, None)
