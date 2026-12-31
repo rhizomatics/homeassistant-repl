@@ -4,7 +4,9 @@ tree, so both describe the same Home Assistant release and dev commit.
     python -I dev/catalogues.py SOURCE --version 2026.11.0 [--dev DEV --dev-ref SHA]
 
 SOURCE is the `homeassistant` package directory, from a source checkout or a
-release tarball. Writes dev/events/events.json and dev/domains/domains.json.
+release tarball. Writes dev/events/events.json and dev/domains/domains.json,
+and from the first, what `ha-repl find --type event` needs of it, to go in the
+package.
 Standard library only, so the weekly job needs nothing installed. See
 dev/events/scan.py and dev/domains/scan.py for how each is made.
 """
@@ -19,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).parent
+PACKAGED = HERE.parent / "src" / "homeassistant_repl" / "event_catalogue.json"
 # Run with -I, Python doesn't look for modules beside the script
 sys.path.insert(0, str(HERE.parent))
 
@@ -35,6 +38,19 @@ def _unchanged(path: Path, result: dict[str, Any], same: Any) -> bool:
     return path.exists() and same(json.loads(path.read_text(encoding="utf-8")), result)
 
 
+def packaged(catalogue: dict[str, Any]) -> str:
+    """The event catalogue as it goes in the package: less what isn't the name
+    of anything, and how each was found. A line each, for a readable diff."""
+    entries = [
+        {k: v for k, v in entry.items() if k != "evidence"}
+        for entry in catalogue["events"]
+        if entry.get("event_type") and entry["kind"] != events.NOT_EVENT
+    ]
+    head = {k: v for k, v in catalogue.items() if k not in {"counts", "dev_counts", "events"}}
+    lines = ",\n".join(f"  {json.dumps(entry, ensure_ascii=False)}" for entry in entries)
+    return f'{json.dumps(head, ensure_ascii=False)[:-1]}, "events": [\n{lines}\n]}}\n'
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("source", type=Path, help="the homeassistant package directory")
@@ -42,6 +58,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--dev", type=Path, help="the homeassistant package directory at the dev branch")
     parser.add_argument("--dev-ref", help="the dev branch's commit, for its links")
     parser.add_argument("--out", type=Path, default=HERE, help="where events/ and domains/ are")
+    parser.add_argument(
+        "--package", type=Path, help="where the package's copy is (default: in src, unless --out is given)"
+    )
     parser.add_argument(
         "--keep-if-same",
         action="store_true",
@@ -75,6 +94,11 @@ def main(argv: list[str] | None = None) -> int:
         path.write_text(text, encoding="utf-8")
         counts = {**counts, **result.get("dev_counts", {})}
         said.append(f"{name} ({', '.join(f'{n} {k}' for k, n in counts.items())})")
+    if args.package is None and args.out == HERE:
+        args.package = PACKAGED
+    if args.package:
+        written = json.loads((args.out / "events" / "events.json").read_text(encoding="utf-8"))
+        args.package.write_text(packaged(written), encoding="utf-8")
     print("; ".join(said))
     return 0
 

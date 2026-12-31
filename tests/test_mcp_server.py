@@ -60,6 +60,7 @@ def ha(monkeypatch) -> HomeAssistant:
     class Client:
         def __init__(self, url: str, token: str) -> None:
             fake.tokens.append(token)
+            self.url, self.token = url, token
 
         async def open(self) -> Client:
             fake.open += 1
@@ -98,7 +99,7 @@ async def _find_actions(client: McpClient, **arguments: Any) -> dict[str, Any]:
 async def test_every_tool_only_looks(ha: HomeAssistant):
     async with McpClient(build(_home())) as client:
         tools = (await client.list_tools()).tools
-        assert [tool.name for tool in tools] == ["doctor", "find_entities", "find_actions"]
+        assert [tool.name for tool in tools] == ["doctor", "find_entities", "find_actions", "find_events"]
         for tool in tools:
             assert tool.annotations is not None
             assert tool.annotations.read_only_hint is True
@@ -152,6 +153,30 @@ async def test_entities_and_actions_are_fetched_apart(ha: HomeAssistant):
         await _find(client)
         assert set(ha.calls) == set(RESPONSES)
         assert len(ha.tokens) == 1
+
+
+async def test_events_are_found_with_their_listeners(ha: HomeAssistant, monkeypatch):
+    asked = []
+
+    async def listeners(url: str, token: str) -> dict[str, int]:
+        asked.append((url, token))
+        return {"hue_event": 2}
+
+    monkeypatch.setattr(mcp_server, "listeners", listeners)
+    async with McpClient(build(_home())) as client:
+        result: Any = await client.call_tool("find_events", {"integration": ["hue"]})
+        (event,) = result.structured_content["found"]
+        assert (event["event_type"], event["listeners"]) == ("hue_event", 2)
+        assert asked == [("ws://ha.example:8123/api/websocket", "secret")]
+
+        async def failing(url: str, token: str) -> dict[str, int]:
+            raise HaReplError("it's off")
+
+        monkeypatch.setattr(mcp_server, "listeners", failing)
+        result = await client.call_tool("find_events", {"integration": ["hue"]})
+        assert result.structured_content["found"][0]["listeners"] is None
+        assert "it's off" in result.structured_content["notes"][0]
+        assert ha.open == 0
 
 
 async def test_what_nothing_has_is_noted(ha: HomeAssistant):

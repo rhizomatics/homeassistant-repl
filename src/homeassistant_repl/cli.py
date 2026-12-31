@@ -12,6 +12,7 @@
                                                     a sql result's value is {columns, rows, ...}
   ha-repl exec -f snippet.py                      run a file
   ha-repl find --domain light --area Kitchen      look up entities and actions, without the component
+  ha-repl find --type event 'timer.*'             look up the events Home Assistant fires
   ha-repl sql 'select ...'                        query the recorder, and run nothing else
   ha-repl mcp                                     serve look ups to an agent, as an MCP server
   ha-repl mcp live                                the same with inspect, sql and exec as well: it can
@@ -146,13 +147,14 @@ def _parser() -> argparse.ArgumentParser:
 
     find_ = sub.add_parser(
         "find",
-        help="look up entities and actions, as obj.find() does in API mode: no Marketplace component needed",
+        help="look up entities, actions and events, as obj.find() does in API mode: no Marketplace component needed",
     )
     find_.add_argument(
         "path",
         nargs="?",
         default="/",
-        help="an entity id, a path such as /mqtt/light, or a regular expression for either (default: everything)",
+        help="an entity id, a path such as /mqtt/light, or a regular expression for either (default: everything). "
+        "With --type event, an event type, its constant, or a regular expression for either",
     )
     for name, what in (
         ("domain", "an entity domain, such as light"),
@@ -161,7 +163,11 @@ def _parser() -> argparse.ArgumentParser:
         ("label", "a label, by name or id"),
     ):
         find_.add_argument(f"--{name}", action="append", help=f"{what}; can be given more than once")
-    find_.add_argument("--type", choices=("entity", "action"), help="only entities, or only actions")
+    find_.add_argument(
+        "--type",
+        choices=("entity", "action", "event"),
+        help="only entities, or only actions; or the event types Home Assistant fires, which aren't found otherwise",
+    )
     find_.add_argument(
         "--attributes",
         action="store_true",
@@ -262,6 +268,8 @@ def _run(args: argparse.Namespace) -> int:
         else:
             asyncio.run(serve(Home(args.server, args.token, config)))
         return 0
+    if args.command == "find" and args.type == "event":
+        return asyncio.run(_find_events(args, config))
     connection = resolve_connection(args.server, args.token, config)
     args.server_name = connection.name
     return asyncio.run(_dispatch(args, connection))
@@ -508,6 +516,26 @@ async def _find(client: Client, args: argparse.Namespace) -> int:
         limit=args.limit,
         attributes=args.attributes,
     )
+    _emit(args, result, as_text(result))
+    if not args.json:
+        for note in result["notes"]:
+            print(f"ha-repl: {note}", file=sys.stderr)
+    return 0
+
+
+async def _find_events(args: argparse.Namespace, config: Config) -> int:
+    """Without a Home Assistant to ask, it still has the catalogue."""
+    from .events import as_text, find_events, listeners
+
+    if unused := [f"--{name}" for name in ("domain", "area", "label", "attributes") if getattr(args, name)]:
+        raise HaReplError(f"{', '.join(unused)} can't be used with --type event")
+    listening: dict[str, int] | HaReplError
+    try:
+        connection = resolve_connection(args.server, args.token, config)
+        listening = await listeners(connection.url, connection.token)
+    except HaReplError as err:
+        listening = err
+    result = find_events(args.path, integration=args.platform, limit=args.limit, listening=listening)
     _emit(args, result, as_text(result))
     if not args.json:
         for note in result["notes"]:

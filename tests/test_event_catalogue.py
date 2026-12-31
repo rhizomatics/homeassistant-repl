@@ -37,6 +37,7 @@ SOURCE = {
     "components/widget/const.py": """
         DOMAIN = "widget"
         EVENT_WIDGET_TURNED = f"{DOMAIN}_turned"
+        ATTR_WIDGET_EVENT = "widget_event"
         EVENT_DATA_ANGLE = "angle"
         EVENT_WAIT = 5
         EVENT_UID = "uid"
@@ -52,6 +53,7 @@ SOURCE = {
         def turned(hass, angle):
             hass.bus.async_fire(const.EVENT_WIDGET_TURNED, {EVENT_DATA_ANGLE: angle})
             hass.bus.async_fire("widget_literal", {})
+            hass.bus.async_fire(const.ATTR_WIDGET_EVENT, {})
 
         def finish(hass, which):
             event = {"done": EVENT_TIMER_DONE}[which]
@@ -124,6 +126,15 @@ def test_an_event_fired_as_a_string_is_listed(source: Path):
     literal = found["widget_literal"]
     assert (literal["kind"], literal["certain"]) == ("event", True)
     assert "constant" not in literal
+
+
+def test_an_event_fired_by_a_constant_of_another_name_is_listed(source: Path):
+    found = _by_constant(scan.catalogue(source, "2026.11.0", {}))
+
+    event = found["ATTR_WIDGET_EVENT"]
+    assert (event["event_type"], event["kind"], event["certain"]) == ("widget_event", "event", True)
+    assert event["path"] == "homeassistant/components/widget/const.py"
+    assert "widget_event" not in found  # nor again, as a string
 
 
 def test_overrides_correct_and_add(source: Path, capsys):
