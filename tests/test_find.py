@@ -1,0 +1,176 @@
+"""Tests for `ha-repl find` and `ha-repl sql`, against fake servers."""
+
+from __future__ import annotations
+
+import base64
+import copy
+import io
+import json
+from typing import Any
+
+import nanoarrow as na
+import pytest
+from nanoarrow.ipc import StreamWriter
+
+from homeassistant_repl.api_objtree import ApiObjTree, Cache
+from homeassistant_repl.cli import _find, _parser, _sql
+from homeassistant_repl.client import HaReplError
+from homeassistant_repl.find import as_text, find
+from tests.test_api_objtree import AREA_REGISTRY, DEVICE_REGISTRY, ENTITY_REGISTRY, LABEL_REGISTRY, STATES, FakeClient
+
+RESPONSES = {
+    "get_states": STATES,
+    "config/entity_registry/list": ENTITY_REGISTRY,
+    "config/device_registry/list": DEVICE_REGISTRY,
+    "config/area_registry/list": AREA_REGISTRY,
+    "config/label_registry/list": LABEL_REGISTRY,
+}
+SERVICES = {"hue": {"activate_scene": {"name": "Activate scene", "description": "Activates a Hue scene", "fields": {}}}}
+
+
+def _client() -> FakeClient:
+    return FakeClient({**copy.deepcopy(RESPONSES), "get_services": SERVICES, "get_config": {"language": "en"}})
+
+
+async def _tree() -> ApiObjTree:
+    cache = Cache(_client(), 30)
+    await cache.refresh()
+    return ApiObjTree(cache)
+
+
+async def test_an_entity_is_described():
+    result = find(await _tree(), "light.lounge_lamp")
+    assert result == {
+        "found": [
+            {
+                "entity_id": "light.lounge_lamp",
+                "path": "/hue/light/lounge_lamp",
+                "name": None,
+                "state": "off",
+                "unit": None,
+                "area": "Lounge",
+            }
+        ],
+        "total": 1,
+        "truncated": False,
+    }
+
+
+async def test_actions_are_found_unless_only_entities_are_wanted():
+    tree = await _tree()
+    everything = find(tree, platform="hue")
+    assert {"action": "hue.activate_scene", "path": "/hue/action/activate_scene"}.items() <= everything["found"][
+        0
+    ].items()
+    entities = find(tree, platform="hue", object_type="entity")
+    assert [thing["entity_id"] for thing in entities["found"]] == ["light.kitchen_lights", "light.lounge_lamp"]
+
+
+async def test_a_limit_says_what_it_left_out():
+    result = find(await _tree(), object_type="entity", limit=1)
+    assert len(result["found"]) == 1
+    assert result["total"] > 1
+    assert result["truncated"] is True
+    assert f"... {result['total'] - 1} more" in as_text(result)
+
+
+async def test_a_filter_that_cannot_be_right_is_explained():
+    tree = await _tree()
+    with pytest.raises(HaReplError, match=r"Kitchn.*Kitchen"):
+        find(tree, area="Kitchn")
+    with pytest.raises(HaReplError, match="not a regular expression"):
+        find(tree, "light.(")
+
+
+async def test_nothing_found_is_said():
+    assert as_text(find(await _tree(), domain="vacuum")) == "nothing found"
+
+
+def _args(*argv: str) -> Any:
+    args = _parser().parse_args(argv)
+    args.ttl = 30.0
+    return args
+
+
+async def test_find_prints_a_line_each(capsys):
+    assert await _find(_client(), _args("find", "--platform", "hue")) == 0  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+    assert capsys.readouterr().out.splitlines() == [
+        "hue.activate_scene  (action)  Activate scene",
+        "light.kitchen_lights  on  Kitchen Lights",
+        "light.lounge_lamp  off",
+    ]
+
+
+async def test_find_takes_a_filter_more_than_once(capsys):
+    args = _args("--json", "find", "--domain", "sensor", "--domain", "media_player")
+    assert await _find(_client(), args) == 0  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+    found = json.loads(capsys.readouterr().out)["found"]
+    assert [thing["entity_id"] for thing in found] == ["media_player.kitchen_show", "sensor.outside_temp"]
+
+
+def _arrow() -> str:
+    """Two rows of one column, as the Live Server sends them."""
+    numbers = na.c_array([1, 2], na.int64())
+    batch = na.c_array_from_buffers(na.struct({"n": na.int64()}), length=2, buffers=[], children=[numbers])
+    data = io.BytesIO()
+    with StreamWriter.from_writable(data) as writer:
+        writer.write_stream(na.Array(batch))
+    return base64.b64encode(data.getvalue()).decode()
+
+
+class SqlClient:
+    def __init__(self, error: HaReplError | None = None) -> None:
+        self.error = error
+        self.sent: list[tuple[str, dict[str, Any]]] = []
+
+    async def call(self, type_: str, **payload: Any) -> Any:
+        self.sent.append((type_, payload))
+        if type_ == "ha_repl_server/sql_tables":
+            return {"tables": [{"name": "states", "columns": [{"name": "state", "type": "TEXT"}]}]}
+        if self.error:
+            raise self.error
+        return {"arrow": _arrow(), "truncated": True}
+
+
+async def test_actions_are_not_asked_for_if_only_entities_are_wanted(capsys):
+    client = _client()
+    assert await _find(client, _args("find", "--type", "entity")) == 0  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+    assert "get_services" not in client.calls
+
+
+async def test_sql_runs_the_query_and_nothing_else(capsys):
+    client = SqlClient()
+    assert await _sql(client, _args("--json", "sql", "--max-rows", "2", "select n")) == 0  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+    assert json.loads(capsys.readouterr().out) == {
+        "columns": ["n"],
+        "rows": [[1], [2]],
+        "rowcount": 2,
+        "truncated": True,
+    }
+    assert client.sent == [
+        ("ha_repl_server/sql_tables", {}),
+        ("ha_repl_server/sql", {"query": "select n", "max_rows": 2}),
+    ]
+
+
+async def test_sql_shows_a_table_and_reads_a_query_from_stdin(capsys, monkeypatch):
+    monkeypatch.setattr("sys.stdin", io.StringIO("select n"))
+    client = SqlClient()
+    assert await _sql(client, _args("sql", "-")) == 0  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+    assert client.sent[1][1]["query"] == "select n"
+    assert "2rows(truncated)" in "".join(capsys.readouterr().out.split())  # wrapped to a narrow table
+
+
+@pytest.mark.parametrize("as_json", [True, False])
+async def test_a_failed_query_exits_1_with_its_hint(capsys, as_json: bool):
+    client = SqlClient(HaReplError("sql failed", code="sql_error", detail="no such table: stats"))
+    args = _args(*(["--json"] if as_json else []), "sql", "select * from stats")
+    assert await _sql(client, args) == 1  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+    captured = capsys.readouterr()
+    if as_json:
+        error = json.loads(captured.out)["error"]
+        assert (error["type"], error["message"]) == ("SqlError", "no such table: stats")
+        assert "states" in error["notes"][0]
+    else:
+        assert "no such table: stats" in captured.err
+        assert "states" in captured.err

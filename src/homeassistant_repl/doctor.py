@@ -17,7 +17,7 @@ from typing import Any, Literal
 from rich.text import Text
 
 from .client import AUTH_FAILED, Client, HaReplError, client_version
-from .config import Connection, load_config, resolve_connection, token_source
+from .config import Config, Connection, load_config, resolve_connection, token_source
 
 # Seconds to wait for each answer, before taking it that there won't be one.
 WAIT = 15.0
@@ -41,13 +41,16 @@ class Check:
     hint: str = ""
 
 
-def examine(server: str | None, token: str | None) -> list[Check]:
-    """Every check, given the command line's --server and --token."""
+def examine(server: str | None, token: str | None, *, config: Config | None = None, live: bool = True) -> list[Check]:
+    """Every check, given the command line's --server and --token - of a
+    `config` already loaded, if there's one, and leaving out the Live Server
+    if not `live`, for what only needs Home Assistant's API."""
     checks: list[Check] = []
-    try:
-        config = load_config()
-    except HaReplError as err:
-        return [Check("configuration", "failed", str(err))]
+    if config is None:
+        try:
+            config = load_config()
+        except HaReplError as err:
+            return [Check("configuration", "failed", str(err))]
     checks += [Check("configuration", "warning", warning) for warning in config.warnings]
     if not checks:
         checks.append(Check("configuration", "ok", _count(len(config.servers), "named server")))
@@ -58,10 +61,10 @@ def examine(server: str | None, token: str | None) -> list[Check]:
     where = f"{connection.name} ({connection.url})" if connection.name else connection.url
     source = token_source(connection, token, config)
     checks.append(Check("server", "ok", f"{where}, token from {source}"))
-    return checks + asyncio.run(_examine_server(connection, source))
+    return checks + asyncio.run(_examine_server(connection, source, live))
 
 
-async def _examine_server(connection: Connection, source: str) -> list[Check]:
+async def _examine_server(connection: Connection, source: str, live: bool) -> list[Check]:
     client = Client(connection.url, connection.token)
     try:
         await asyncio.wait_for(client.open(), WAIT)
@@ -78,7 +81,7 @@ async def _examine_server(connection: Connection, source: str) -> list[Check]:
         return [
             Check("connection", "ok", "Home Assistant answers"),
             Check("token", "ok", "accepted"),
-            *await _examine_live_server(client),
+            *(await _examine_live_server(client) if live else []),
         ]
     finally:
         await client.close()
@@ -93,7 +96,7 @@ async def _examine_live_server(client: Client) -> list[Check]:
                 Check(
                     "live server",
                     "failed",
-                    "not installed, or not set up: `live`, `exec` and `inspect` need it, `api` doesn't",
+                    "not installed, or not set up: `live`, `exec`, `inspect` and `sql` need it, `api`, `find` and `mcp` don't",
                     f"See {_INSTALL}",
                 )
             ]
@@ -102,7 +105,7 @@ async def _examine_live_server(client: Client) -> list[Check]:
                 Check(
                     "live server",
                     "failed",
-                    "the token's user isn't an administrator, as `live`, `exec` and `inspect` need",
+                    "the token's user isn't an administrator, as `live`, `exec`, `inspect` and `sql` need",
                     "Use a token made by an administrator",
                 )
             ]

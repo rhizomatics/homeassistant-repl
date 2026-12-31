@@ -3,9 +3,12 @@ which server and token a connection ends up with - run without Home Assistant.""
 
 from __future__ import annotations
 
+import subprocess
 import sys
 from collections.abc import Iterator
 from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
 
 import pytest
 
@@ -440,3 +443,19 @@ def test_trust_command_with_nothing_to_trust(monkeypatch, capsys):
     assert _main(monkeypatch, "trust") == 2
 
     assert "no .ha-repl directory" in capsys.readouterr().err
+
+
+def test_a_token_command_cannot_read_what_is_piped_in(monkeypatch):
+    """Standard input is a snippet for exec, or an agent talking to `ha-repl mcp`."""
+    seen: dict[str, Any] = {}
+
+    def run(command: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        seen.update(kwargs)
+        return subprocess.CompletedProcess(command, 0, stdout="token\n")
+
+    monkeypatch.setattr("homeassistant_repl.config.subprocess.run", run)
+    server = Server("dev", "http://ha.example:8123", token_command="lease")
+    for at_terminal, expected in ((False, subprocess.DEVNULL), (True, None)):
+        monkeypatch.setattr("sys.stdin", SimpleNamespace(isatty=lambda at=at_terminal: at))
+        assert server.resolve_token() == "token"
+        assert seen["stdin"] == expected

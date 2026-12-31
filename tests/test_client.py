@@ -270,3 +270,25 @@ async def test_a_command_that_failed_is_not_asked_again(monkeypatch):
         await client.call("ha_repl_server/sql", query="x")
     assert client.reconnects == 0
     assert len(socket.sent) == 1
+
+
+async def test_closing_what_never_connected_does_nothing(monkeypatch):
+    """So the reason it didn't connect is what's reported."""
+
+    class Session:
+        closed = False
+
+        async def get(self, url: str) -> Any:
+            raise niquests.exceptions.ConnectionError("refused")
+
+        async def close(self) -> None:
+            self.closed = True
+
+    session = Session()
+    monkeypatch.setattr("homeassistant_repl.client.niquests.AsyncSession", lambda: session)
+    client = Client("ws://ha.example/api/websocket", "token")
+    await client.close()
+    with pytest.raises(HaReplError, match="Cannot connect"):
+        await client.open()
+    await client.close()
+    assert session.closed

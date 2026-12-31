@@ -11,6 +11,9 @@
   ha-repl --json exec 'sql("select ...")'         result as JSON: {stdout, value, error, ...};
                                                     a sql result's value is {columns, rows, ...}
   ha-repl exec -f snippet.py                      run a file
+  ha-repl find --domain light --area Kitchen      look up entities and actions, without the component
+  ha-repl sql 'select ...'                        query the recorder, and run nothing else
+  ha-repl mcp                                     serve look ups to an agent, as an MCP server
   ha-repl exec - <<'EOF' ... EOF                  read the snippet from stdin
   ha-repl reset / ha-repl sessions                manage live-mode server-side sessions
   ha-repl --server house live                     connect to a server named in config.toml
@@ -26,7 +29,7 @@ as well as a URL, and `default` picks one when neither is given. Python files in
 ~/.config/ha-repl/plugins/ run at the start of every session, exec included (--no-plugins skips them).
 A repo's own .ha-repl/ directory is layered over both, once allowed with `ha-repl trust`.
 API client mode: --ttl seconds before the cached snapshot is refreshed (default 30).
-Exit status of exec is 1 when the snippet raised, 2 on connection/usage errors. Of doctor, 1 if a
+Exit status of exec is 1 when the snippet raised, of sql when the query failed, and 2 on connection/usage errors. Of doctor, 1 if a
 check failed.
 """
 
@@ -54,8 +57,10 @@ from .config import (
     resolve_connection,
     trust,
 )
+from .find import DEFAULT_LIMIT
 from .local_session import console, error_console, no_color
 from .render import decode_value, remote_traceback
+from .sql import DEFAULT_MAX_ROWS
 
 
 def main() -> None:
@@ -133,6 +138,39 @@ def _parser() -> argparse.ArgumentParser:
         help="also where its source is, with a GitHub link at the version running",
     )
 
+    find_ = sub.add_parser(
+        "find",
+        help="look up entities and actions, as obj.find() does in API mode: no Marketplace component needed",
+    )
+    find_.add_argument(
+        "path",
+        nargs="?",
+        default="/",
+        help="an entity id, a path such as /mqtt/light, or a regular expression for either (default: everything)",
+    )
+    for name, what in (
+        ("domain", "an entity domain, such as light"),
+        ("platform", "the integration it comes from, such as mqtt"),
+        ("area", "an area, by name or id"),
+        ("label", "a label, by name or id"),
+    ):
+        find_.add_argument(f"--{name}", action="append", help=f"{what}; can be given more than once")
+    find_.add_argument("--type", choices=("entity", "action"), help="only entities, or only actions")
+    find_.add_argument("--limit", type=_positive, default=DEFAULT_LIMIT, help="the most to show (default: %(default)s)")
+
+    sql_ = sub.add_parser("sql", help="run one SELECT on the recorder's database; needs the ha_repl_server component")
+    sql_.add_argument("query", help="the query, or - for stdin")
+    sql_.add_argument(
+        "--max-rows", type=_positive, default=DEFAULT_MAX_ROWS, help="the most to fetch (default: %(default)s)"
+    )
+    sql_.add_argument("--raw", action="store_true", help="leave values as the database has them")
+
+    sub.add_parser(
+        "mcp",
+        help="serve look ups to an agent, as a Model Context Protocol server on stdin and stdout: "
+        "API mode, so it can't change anything; needs the `mcp` extra",
+    )
+
     sub.add_parser(
         "api",
         help="interactive API client shell (the default): obj only, no Marketplace component needed",
@@ -181,6 +219,16 @@ def _run(args: argparse.Namespace) -> int:
     if args.auto_await is None:
         args.auto_await = config.auto_await is not False
     args.plugins = [] if args.no_plugins else config.plugins
+    if args.command == "mcp":
+        try:
+            from .mcp_server import Home, serve
+        except ImportError as err:
+            raise HaReplError(
+                f"`ha-repl mcp` needs the `mcp` extra: install homeassistant-repl[mcp] ({err.name} is missing)"
+            ) from err
+
+        asyncio.run(serve(Home(args.server, args.token, config, args.ttl)))
+        return 0
     connection = resolve_connection(args.server, args.token, config)
     args.server_name = connection.name
     return asyncio.run(_dispatch(args, connection))
@@ -241,6 +289,10 @@ async def _dispatch(args: argparse.Namespace, connection: Connection) -> int:
                 return await _exec(client, args)
             case "inspect":
                 return await _inspect(client, args)
+            case "find":
+                return await _find(client, args)
+            case "sql":
+                return await _sql(client, args)
             case "reset":
                 result = await client.call("ha_repl_server/reset", session=args.session)
                 _emit(args, result, "reset" if result["reset"] else "no such session")
@@ -406,6 +458,49 @@ async def _inspect(client: Client, args: argparse.Namespace) -> int:
         if where is not None and where.file:
             console.print(source_text(where), soft_wrap=True)
     return 0 if found else 1
+
+
+async def _find(client: Client, args: argparse.Namespace) -> int:
+    from .api_objtree import ApiObjTree, Cache
+    from .find import as_text, find
+
+    cache = Cache(client, args.ttl, with_actions=args.type != "entity")
+    await cache.refresh()
+    result = find(
+        ApiObjTree(cache),
+        args.path,
+        domain=args.domain,
+        platform=args.platform,
+        area=args.area,
+        label=args.label,
+        object_type=args.type,
+        limit=args.limit,
+    )
+    _emit(args, result, as_text(result))
+    return 0
+
+
+async def _sql(client: Client, args: argparse.Namespace) -> int:
+    from .hints import notes
+    from .sql import SqlError, SqlTool
+
+    query = sys.stdin.read() if args.query == "-" else args.query
+    sql = await SqlTool.connect(client)
+    try:
+        result = await sql(query, max_rows=args.max_rows, raw=args.raw)
+    except SqlError as err:
+        # In the shape exec gives an error in, less the traceback.
+        error = {"type": "SqlError", "message": str(err), "notes": notes(err)}
+        if args.json:
+            print(json.dumps({"error": error}, indent=2))
+        else:
+            print("\n".join([f"ha-repl: {err}", *error["notes"]]), file=sys.stderr)
+        return 1
+    if args.json:
+        print(result.to_json(indent=2))
+    else:
+        console.print(result.show(max_rows=None))
+    return 0
 
 
 def display_options() -> dict[str, Any]:

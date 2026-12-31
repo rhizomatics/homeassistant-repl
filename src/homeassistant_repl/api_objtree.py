@@ -434,11 +434,14 @@ _TIMESTAMP_FIELDS = frozenset({"created_at", "modified_at"})
 
 class Cache:
     """Fetches and holds one snapshot of states + registries. Refresh is
-    driven by the REPL loop between commands - see the module docstring."""
+    driven by the REPL loop between commands - see the module docstring.
+    Without `with_actions`, only of the entities: fewer things to ask for,
+    and to go wrong, where actions aren't wanted."""
 
-    def __init__(self, client: _ApiClient, ttl: float) -> None:
+    def __init__(self, client: _ApiClient, ttl: float, *, with_actions: bool = True) -> None:
         self.client = client
         self.ttl = ttl
+        self.with_actions = with_actions
         self._fetched_at: float | None = None
         self.entities: dict[str, ApiEntity] = {}
         self.actions: dict[tuple[str, str], ApiAction] = {}
@@ -488,6 +491,11 @@ class Cache:
                 registry_entry=ApiRegistryEntry(entry),
             )
         self.entities = entities
+        if self.with_actions:
+            await self._refresh_actions()
+        self._fetched_at = time.monotonic()
+
+    async def _refresh_actions(self) -> None:
         services = await self.client.call("get_services")
         try:
             # The names and descriptions the frontend shows for an action
@@ -506,7 +514,6 @@ class Cache:
             for domain, described_services in services.items()
             for service, described in described_services.items()
         }
-        self._fetched_at = time.monotonic()
 
     def strings(self, name: str, given: Mapping[str, str]) -> Iterable[Item] | None:
         """Entity ids, action domains and actions inside a string given to a
