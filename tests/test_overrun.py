@@ -78,6 +78,19 @@ async def test_code_that_waits_is_timed_out_as_before_and_others_have_their_turn
     assert turns > 2
 
 
+async def test_code_told_to_stop_has_time_to_tidy_up_after_a_wait():
+    """Past the deadline by then, it's still given a moment, not cut off at once."""
+    session = SessionManager({}).get("test")
+    result = await session.run(
+        "import asyncio, time\ndone = False\ntry: await asyncio.sleep(20)\nfinally:\n    time.sleep(0.2)\n    done = True",
+        0.1,
+    )
+    assert result.error is not None
+    assert result.error["type"] == "TimeoutError"
+    assert "stopped after" not in result.error["message"]
+    assert session.globals_["done"] is True
+
+
 async def test_code_in_time_is_left_alone_and_the_timer_put_away():
     before = signal.getsignal(signal.SIGALRM)
     mine, _ = signal.getitimer(signal.ITIMER_REAL)

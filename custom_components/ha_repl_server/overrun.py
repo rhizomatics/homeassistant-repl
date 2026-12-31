@@ -25,6 +25,9 @@ from typing import Any
 
 # Seconds between one try and the next, for code that catches the first.
 _AGAIN = 1.0
+# The least any step has, so that code asyncio.timeout() has just cancelled
+# can tidy up, which it does with its own time already gone.
+_LEAST = 1.0
 
 
 class _Overrun(BaseException):
@@ -68,7 +71,8 @@ class Limited:
 
 @contextlib.contextmanager
 def _alarm(deadline: float) -> Generator[None]:
-    """Raise _Overrun in what's run inside, if it's still going at `deadline`."""
+    """Raise _Overrun in what's run inside, if it's still going at `deadline`,
+    or after _LEAST seconds if that's later."""
     # Not on Windows, and only the main thread may set a signal's handler.
     if not hasattr(signal, "setitimer") or threading.current_thread() is not threading.main_thread():
         yield
@@ -82,7 +86,7 @@ def _alarm(deadline: float) -> Generator[None]:
     start = time.monotonic()
     before = signal.signal(signal.SIGALRM, stop)
     # Whatever timer there was is put back after, less the time gone by.
-    left, interval = signal.setitimer(signal.ITIMER_REAL, max(deadline - start, 0.001), _AGAIN)
+    left, interval = signal.setitimer(signal.ITIMER_REAL, max(deadline - start, _LEAST), _AGAIN)
     try:
         yield
     finally:
