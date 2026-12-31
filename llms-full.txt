@@ -415,10 +415,11 @@ An entity's state can say who is at home, and a query can say who was. Whatever 
 
 `ha-repl mcp` gives an agent the same look-ups as tools of their own, over the [Model Context Protocol](https://modelcontextprotocol.io), so it doesn't need a shell. It works in [API mode](https://homeassistant-repl.rhizomatics.org.uk/usage/modes/api_mode/index.md), with nothing to install in Home Assistant, and none of its tools can change anything:
 
-| Tool            | What it does                                                                              |
-| --------------- | ----------------------------------------------------------------------------------------- |
-| `find_entities` | Entities by id, path, domain, integration, area or label, with their state, unit and area |
-| `doctor`        | Whether the configuration, connection and token are in order                              |
+| Tool            | What it does                                                                                               |
+| --------------- | ---------------------------------------------------------------------------------------------------------- |
+| `find_entities` | Entities by id, path, domain, integration, area or label, with their state, unit and area                  |
+| `find_actions`  | Actions by name, path or integration, with the fields each one takes. It describes them, and can't run one |
+| `doctor`        | Whether the configuration, connection and token are in order                                               |
 
 It needs the `mcp` extra. The agent starts it, once you've added it with the one of these for your agent:
 

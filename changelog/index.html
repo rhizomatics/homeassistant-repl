@@ -2103,7 +2103,7 @@ with each other for point releases</p>
 <h2 id="-enhancements">✨ Enhancements<a class="headerlink" href="#-enhancements" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong><code>ha-repl mcp</code>, an MCP server for agents to look things up with</strong>, through Home Assistant's API, so it needs no Live Server</li>
-<li>Two tools, <code>find_entities</code> and <code>doctor</code>. Neither can change anything, so an agent can be allowed them without being allowed to run code</li>
+<li>Three tools, <code>find_entities</code>, <code>find_actions</code> and <code>doctor</code>. None can change anything, so an agent can be allowed them without being allowed to run code</li>
 <li>The connection and token are let go after 5 idle minutes, and a <code>token_command</code> is run again for the next</li>
 <li>An optional extra, <code>homeassistant-repl[mcp]</code>. See <a href="https://homeassistant-repl.rhizomatics.org.uk/usage/agents/#mcp-server">MCP Server</a></li>
 <li><strong><code>ha-repl find</code> and <code>ha-repl sql</code></strong>, to look up entities and actions, and query the recorder, from a shell. Each can be allowed by itself in an agent's permissions, where <code>exec</code> can't tell a query from anything else</li>
