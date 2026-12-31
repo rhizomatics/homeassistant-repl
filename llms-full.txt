@@ -243,7 +243,7 @@ r = sql("select entity_id from states_meta", max_rows=3)
 PY
 ```
 
-The value of the last expression is printed, as at a Python prompt. `await` works at the top level, and a call to an async function is awaited for you if you leave the `await` out.
+The value of the last expression is printed, as at a Python prompt. `await` works at the top level, and a call to an async function is awaited for you if you leave the `await` out, except inside a generator expression: use a list there, `sum([f(x) for x in y])`.
 
 | Option                            | Effect                                                                                                                                                                       |
 | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

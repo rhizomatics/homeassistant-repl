@@ -2213,8 +2213,13 @@ with each other for point releases</p>
 <li>The agent skill says to look here before listening for an event</li>
 <li><strong>24 more events in the Event Catalogue</strong>, among them <code>hue_event</code>, <code>deconz_event</code>, <code>nest_event</code>, <code>zha_event</code> and three of Z-Wave JS's. It had missed those fired with a constant that isn't named <code>EVENT_*</code></li>
 </ul>
-<h1 id="161">1.6.1<a class="headerlink" href="#161" title="Permanent link">&para;</a></h1>
 <h2 id="-bug-fixes">🐛 Bug fixes<a class="headerlink" href="#-bug-fixes" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>A generator expression with a call in it works</strong>, such as <code>sorted(str(k) for k in hass.data)</code>. It failed with "'async_generator' object is not iterable", as calls in it were awaited for you</li>
+<li>Calls to async functions in one are no longer awaited, as Python can't do that and keep it an ordinary generator. Use a list, <code>[f(x) for x in y]</code>, where they still are</li>
+</ul>
+<h1 id="161">1.6.1<a class="headerlink" href="#161" title="Permanent link">&para;</a></h1>
+<h2 id="-bug-fixes_1">🐛 Bug fixes<a class="headerlink" href="#-bug-fixes_1" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>The Live Server's Configure form can be saved again.</strong> It said "Not all required fields are filled in", as the two limits in the folded-away <strong>Limits</strong> section started empty. They now show what they're set to, 500 unless changed</li>
 </ul>
@@ -2236,7 +2241,7 @@ with each other for point releases</p>
 <li><strong>The agent skill installs in <a href="https://pi.dev" class="external">pi</a></strong>, with <code>pi install git:github.com/rhizomatics/homeassistant-repl</code>, and <a href="https://homeassistant-repl.rhizomatics.org.uk/usage/modes/exec_mode/#agent-skill">Agent Skill</a> now says how for OpenCode too</li>
 <li><strong>How to add <a href="https://homeassistant-repl.rhizomatics.org.uk/usage/agents/#adding-your-own-skills">skills of your own</a></strong> for coding agents, share them, and when to use one rather than an <code>ha-repl</code> plugin</li>
 </ul>
-<h2 id="-bug-fixes_1">🐛 Bug fixes<a class="headerlink" href="#-bug-fixes_1" title="Permanent link">&para;</a></h2>
+<h2 id="-bug-fixes_2">🐛 Bug fixes<a class="headerlink" href="#-bug-fixes_2" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>A loop over <code>hass</code> that adds to a local list, dict or set no longer loses what it added.</strong> The loop runs inside Home Assistant with a copy, which wasn't brought back, so the list stayed empty with no error</li>
 <li><code>count += 1</code> in such a loop works too, rather than failing with a <code>NameError</code></li>
@@ -2256,7 +2261,7 @@ with each other for point releases</p>
 <li>In <code>ha-repl --json exec</code>, <code>error</code> has a new <code>notes</code> list, for these and any other notes on the exception</li>
 <li>Those from inside Home Assistant, such as <code>obj</code> in live mode, need the Live Server at this version</li>
 </ul>
-<h2 id="-bug-fixes_2">🐛 Bug fixes<a class="headerlink" href="#-bug-fixes_2" title="Permanent link">&para;</a></h2>
+<h2 id="-bug-fixes_3">🐛 Bug fixes<a class="headerlink" href="#-bug-fixes_3" title="Permanent link">&para;</a></h2>
 <ul>
 <li>The Event Catalogue's filters no longer make Safari pause, on macOS or iOS</li>
 </ul>
@@ -2369,7 +2374,7 @@ with each other for point releases</p>
 <li>No code runs on the server to provide this, only values cached already by Home Assistant core</li>
 <li>A transparent pie as the integration's icon in Home Assistant, in place of the old one</li>
 </ul>
-<h2 id="-bug-fixes_3">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_3" title="Permanent link">&para;</a></h2>
+<h2 id="-bug-fixes_4">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_4" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Completing after something Home Assistant couldn't follow, such as <code>e.</code> in a comprehension, stopped the shell with <code>Exception 'incomplete'</code>. The client now copes with an older server's answer too.</li>
 </ul>
@@ -2424,7 +2429,7 @@ with each other for point releases</p>
 <ul>
 <li>The <a href="https://homeassistant-repl.rhizomatics.org.uk/events/">Event Catalogue</a> has an <a href="https://homeassistant-repl.rhizomatics.org.uk/events/rss.xml">RSS feed</a>: each update to the catalogue lists the events that are new, removed, changed, and upcoming or going on Home Assistant's dev branch</li>
 </ul>
-<h2 id="-bug-fixes_4">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_4" title="Permanent link">&para;</a></h2>
+<h2 id="-bug-fixes_5">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_5" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Code inside Home Assistant that takes more than 30 seconds without printing - waiting on an event, say - is waited for. Before, the connection was reported lost after 30 seconds and made again, though the code was still running</li>
 </ul>
@@ -2442,7 +2447,7 @@ with each other for point releases</p>
 <ul>
 <li>The <a href="https://homeassistant-repl.rhizomatics.org.uk/events/">Event Catalogue</a> is a work in progress now, no longer experimental: it's in the top menu, listed for search engines and in <code>llms.txt</code> for agents, and carries on being built up</li>
 </ul>
-<h2 id="-bug-fixes_5">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_5" title="Permanent link">&para;</a></h2>
+<h2 id="-bug-fixes_6">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_6" title="Permanent link">&para;</a></h2>
 <ul>
 <li>In live mode, <code>obj.values()</code> and <code>obj.items()</code> at the root of the tree work, and <code>"mqtt" in obj</code> is true for an integration <code>obj.keys()</code> lists. Each of the integrations' bare names was taken for an entity id, so looking one up failed</li>
 <li>In live mode, raising an exception whose own message can't be made - its <code>__str__</code> raises - is reported as an error, with <code>&lt;exception str() failed&gt;</code> for its message. Before, the command failed instead of answering</li>
@@ -2458,7 +2463,7 @@ with each other for point releases</p>
 </ul>
 </li>
 </ul>
-<h2 id="-bug-fixes_6">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_6" title="Permanent link">&para;</a></h2>
+<h2 id="-bug-fixes_7">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_7" title="Permanent link">&para;</a></h2>
 <ul>
 <li><code>help</code> without calling it, and <code>help?</code>, say how to use help, rather than showing a function's address or a bare signature (<a href="https://github.com/rhizomatics/homeassistant-repl/issues/44" class="external">#44</a>)</li>
 <li><code>thing?</code> for a name the shell doesn't have says so in a line, rather than with a <code>NameError</code> traceback - <code>sql?</code> in API mode says <code>sql</code> is only in live mode (<a href="https://github.com/rhizomatics/homeassistant-repl/issues/44" class="external">#44</a>)</li>
@@ -2490,7 +2495,7 @@ with each other for point releases</p>
 <li><code>sql("</code> completes table names after <code>from</code> and <code>join</code>, a table's columns after its name or alias and a <code>.</code>, and elsewhere the columns of the tables named so far - in single or triple quotes, over several lines. <code>sql.table("</code> completes table names</li>
 </ul>
 <h1 id="0141">0.14.1<a class="headerlink" href="#0141" title="Permanent link">&para;</a></h1>
-<h2 id="-bug-fixes_7">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_7" title="Permanent link">&para;</a></h2>
+<h2 id="-bug-fixes_8">🐛 Bug Fixes<a class="headerlink" href="#-bug-fixes_8" title="Permanent link">&para;</a></h2>
 <ul>
 <li>The live server loads again on Home Assistant 2026.8.x. 0.14.0 imported <code>probatio</code>, which Home Assistant only ships from 2026.9</li>
 </ul>
