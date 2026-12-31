@@ -2,7 +2,7 @@
 
 | Raised | Status | Closed | Implementation |
 | --- | --- | --- | --- |
-| 2026-12-31 | Draft | | Phase 1 in #126 |
+| 2026-12-31 | Partially Implemented | | Phase 1 in 1.6.0 |
 
 `ha-repl mcp`: the client as a local [Model Context Protocol](https://modelcontextprotocol.io) server, so an agent has separate tools for looking and for running code, and its user can give each a different permission.
 
@@ -40,14 +40,16 @@ Choosing live mode is the decision to let an agent run Python inside Home Assist
 | --- | --- | --- | --- | --- | --- |
 | `doctor` | Whether what that mode needs is in order | `ha-repl doctor` | Yes | Yes | Yes |
 | `find_entities` | Entities by path, name, domain, integration, area or label, with their states | `obj.find()` | Yes | Yes | Yes |
+| `find_actions` | Actions by name, path or integration, with the fields each takes | `obj.find()` | Yes | Yes | Yes |
 | `inspect` | What an expression names: type, signature, docstring and source | `ha-repl inspect` | | Yes | Yes |
 | `sql` | One `SELECT` on the recorder | `sql()` | | Yes | Yes |
 | `exec` | Any Python, as `ha-repl exec` runs it | `ha-repl exec` | | Yes | No |
 
-- `find_entities` is named for what it gives. The object tree holds actions too, and may hold more, which would get tools of their own, such as `find_actions`
+- `find_entities` and `find_actions` are named for what they give. The object tree may come to hold more, which would get tools of their own
+- `find_actions` describes actions, and can't run one
 - Each tool carries MCP's `readOnlyHint` and `destructiveHint`
 - Results are JSON, cut to a default length, and saying so
-- `sql` and `find_entities` have a row limit, low by default
+- `sql` and the find tools have a limit, low by default. It's lower for actions, as each comes with its fields
 - The server's `instructions` hold the few rules that matter most, on personal data and shielded entities. The rest stays in the skill, so there's one text to maintain
 
 ### Asking Before `exec`
@@ -122,7 +124,7 @@ Also out of scope:
 
 ## Phases
 
-1. `ha-repl mcp`, the API server, with the connection handling, and the `ha-repl find` and `ha-repl sql` commands. Useful by itself, and can't change anything
+1. `ha-repl mcp`, the API server, with `doctor`, `find_entities` and `find_actions`, the connection handling, and the `ha-repl find` and `ha-repl sql` commands. Useful by itself, and can't change anything
 2. `ha-repl mcp live`, with sessions and cancelling
 3. Documentation: a page with a tested configuration for each of Claude Code, OpenCode and pi, and the skill's section
 
@@ -136,10 +138,6 @@ Each phase has tests against a mocked Home Assistant, and is checked with a real
 - **A plugin for each agent.** Each has its own language and API to keep up with, to do what one MCP server does for all of them. A pi extension could add confirmation, and an [OpenChamber](https://openchamber.dev) extension an object browser, but neither is needed for this
 - **Speaking the protocol directly**, without the SDK. Fewer packages, but the protocol has had two styles of connection since its 2026-07-28 revision, and agents use both
 
-## Open Questions
-
-1. Should the API server have `find_actions` as well, giving each action's description and fields? An agent often needs to know what an action takes, and it's in the tree already
-
 ## Decisions
 
 - 2026-12-31: One MCP server for every agent, in the Python client, rather than a plugin for each. A native pi extension waits until someone asks for one
@@ -147,3 +145,4 @@ Each phase has tests against a mocked Home Assistant, and is checked with a real
 - 2026-12-31: Two servers, API and live, rather than one with a flag for `exec`. People choose live mode knowing what it needs and its dangers
 - 2026-12-31: `ha-repl find` and `ha-repl sql` are added as commands too
 - 2026-12-31: The tool is `find_entities`, giving entities only, though the object tree holds more
+- 2026-12-31: The API server has `find_actions` too, since an agent often needs to know what an action takes

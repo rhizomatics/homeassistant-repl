@@ -1,4 +1,4 @@
-"""`ha-repl find`, and what `ha-repl mcp` finds entities with: obj.find() in
+"""`ha-repl find`, and what `ha-repl mcp` finds things with: obj.find() in
 API mode, as plain data with a limit on how much of it there is."""
 
 from __future__ import annotations
@@ -37,7 +37,15 @@ def find(tree: ApiObjTree, path: str = "/", *, limit: int = DEFAULT_LIMIT, **fil
 def _described(tree: ApiObjTree, path: str) -> dict[str, Any]:
     thing: Any = tree[path]
     if isinstance(thing, ApiAction):
-        return {"action": thing.action_id, "path": path, "name": thing.name, "description": thing.description}
+        return {
+            "action": thing.action_id,
+            "path": path,
+            "name": thing.name,
+            "description": thing.description,
+            "fields": thing.fields,
+            "target": thing.target,
+            "supports_response": thing.supports_response,
+        }
     area = tree.cache.areas.get(thing.area_id or "", {})
     return {
         "entity_id": thing.entity_id,

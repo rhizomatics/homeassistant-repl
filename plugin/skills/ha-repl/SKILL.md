@@ -120,7 +120,7 @@ ha-repl --json sql 'select state from state_history' --max-rows 10
 
 `find` takes an entity id, path or regular expression, `--domain`, `--platform`, `--area` and `--label`,
 each more than once if need be, and `--type entity` or `--type action`. It works without the server
-component. If you have MCP tools from `ha-repl`, such as `find_entities`, use those for the same.
+component. If you have MCP tools from `ha-repl`, such as `find_entities` and `find_actions`, use those for the same.
 
 If the user refuses an `exec`, don't look for another way to run it.
 

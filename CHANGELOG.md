@@ -8,7 +8,7 @@
 
 ## ✨ Enhancements
 - **`ha-repl mcp`, an MCP server for agents to look things up with**, through Home Assistant's API, so it needs no Live Server
-  - Two tools, `find_entities` and `doctor`. Neither can change anything, so an agent can be allowed them without being allowed to run code
+  - Three tools, `find_entities`, `find_actions` and `doctor`. None can change anything, so an agent can be allowed them without being allowed to run code
   - The connection and token are let go after 5 idle minutes, and a `token_command` is run again for the next
   - An optional extra, `homeassistant-repl[mcp]`. See [MCP Server](https://homeassistant-repl.rhizomatics.org.uk/usage/agents/#mcp-server)
 - **`ha-repl find` and `ha-repl sql`**, to look up entities and actions, and query the recorder, from a shell. Each can be allowed by itself in an agent's permissions, where `exec` can't tell a query from anything else

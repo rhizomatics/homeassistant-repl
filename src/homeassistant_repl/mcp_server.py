@@ -37,6 +37,8 @@ from .find import DEFAULT_LIMIT, find
 # Seconds without a question after which the connection is closed.
 IDLE = 300.0
 MAX_LIMIT = 1000
+# Fewer than of entities, as each comes with all of its fields.
+DEFAULT_ACTIONS = 20
 
 INSTRUCTIONS = """\
 Looks things up in a running Home Assistant, through its API. Nothing here can change it.
@@ -61,8 +63,10 @@ class Home:
         self._lock = asyncio.Lock()
         self._closing: asyncio.Task[None] | None = None
 
-    async def tree(self) -> ApiObjTree:
-        """Home Assistant's objects, no older than `ttl`."""
+    async def tree(self, *, actions: bool = False) -> ApiObjTree:
+        """Home Assistant's entities, or its `actions`, no older than `ttl`.
+        Only the kind asked for is sure to be there: neither is held up by
+        the other, or fails with it."""
         async with self._lock:
             if self._closing is not None:
                 self._closing.cancel()
@@ -70,7 +74,10 @@ class Home:
             try:
                 if self._cache is None:
                     self._cache = Cache(await self._connect(), self.ttl, with_actions=False)
-                if self._cache.is_stale():
+                if actions:
+                    if self._cache.actions_are_stale():
+                        await self._cache.refresh_actions()
+                elif self._cache.is_stale():
                     await self._cache.refresh()
             except BaseException:
                 # Start again next time, with the token as it is by then.
@@ -171,6 +178,33 @@ def build(home: Home) -> MCPServer:
                 object_type="entity",
                 limit=limit,
             )
+        except HaReplError as err:
+            raise ToolError(str(err)) from err
+
+    @server.tool(title="Find actions", annotations=looks)
+    async def find_actions(
+        path: Annotated[
+            str,
+            Field(
+                description="An action, a path of /integration/action/name or the start of one, or a regular "
+                "expression for either, matched from its start: `light.turn_on`, `.*reload`. "
+                "Every action if left out."
+            ),
+        ] = "/",
+        integration: Annotated[
+            list[str] | None, Field(description="Integrations whose actions they are, such as `mqtt`")
+        ] = None,
+        limit: Annotated[int, Field(ge=1, le=MAX_LIMIT, description="The most to return")] = DEFAULT_ACTIONS,
+    ) -> dict[str, Any]:
+        """Find Home Assistant's actions (services), and what each one takes. This describes them, and can't run one.
+
+        `fields` has each field's description, whether it's required, and the selector for its values.
+        `target` is what it can act on: null if it takes no target, and empty if it takes any.
+        `supports_response` is whether it gives data back: `none`, `optional` or `only`.
+        `total` is how many there are, and `truncated` whether that's more than were returned."""
+        try:
+            tree = await home.tree(actions=True)
+            return find(tree, path, platform=integration, object_type="action", limit=limit)
         except HaReplError as err:
             raise ToolError(str(err)) from err
 

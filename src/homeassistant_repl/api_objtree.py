@@ -325,6 +325,9 @@ class ApiAction:
     supports_response: str
     """"none", "optional" or "only" - whether calling it gives data back."""
     _client: _ApiClient = field(compare=False)
+    target: dict[str, Any] | None = None
+    """What it can act on, for one that takes a `target`, else None. Empty
+    for one that takes any."""
 
     @property
     def action_id(self) -> str:
@@ -390,6 +393,8 @@ def _to_action(
         fields=full["fields"],
         supports_response=supports,
         _client=client,
+        # Its key is there with nothing in it for one that takes any target.
+        target=(full["target"] or {}) if "target" in full else None,
     )
 
 
@@ -442,6 +447,7 @@ class Cache:
         self.client = client
         self.ttl = ttl
         self.with_actions = with_actions
+        self._actions_fetched_at: float | None = None
         self._fetched_at: float | None = None
         self.entities: dict[str, ApiEntity] = {}
         self.actions: dict[tuple[str, str], ApiAction] = {}
@@ -492,10 +498,14 @@ class Cache:
             )
         self.entities = entities
         if self.with_actions:
-            await self._refresh_actions()
+            await self.refresh_actions()
         self._fetched_at = time.monotonic()
 
-    async def _refresh_actions(self) -> None:
+    def actions_are_stale(self) -> bool:
+        return self._actions_fetched_at is None or (time.monotonic() - self._actions_fetched_at) > self.ttl
+
+    async def refresh_actions(self) -> None:
+        """Fetch the actions alone - as refresh() does, unless told not to."""
         services = await self.client.call("get_services")
         try:
             # The names and descriptions the frontend shows for an action
@@ -514,6 +524,7 @@ class Cache:
             for domain, described_services in services.items()
             for service, described in described_services.items()
         }
+        self._actions_fetched_at = time.monotonic()
 
     def strings(self, name: str, given: Mapping[str, str]) -> Iterable[Item] | None:
         """Entity ids, action domains and actions inside a string given to a
