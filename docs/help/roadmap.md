@@ -51,6 +51,10 @@ Physical
 - A `this` var in the REPL that is the currently highlighted object in the Browser
 
 
+## MCP Server
+
+Proposed in [RFC0005](../developer/rfcs/0005-mcp-server.md): `ha-repl mcp`, one server for API mode that can only look, and one for live mode with a separate tool for running code, so each can have its own permission.
+
 ## Strict Mode
 
 This switch controls trade-off between shell convenience and ability to trial working code for a component.
@@ -102,6 +106,10 @@ This switch controls trade-off between shell convenience and ability to trial wo
 - Encryption of the connection beyond Home Assistant's own (authN and authZ are done, see below)
 - Session switcher
 
+
+## Rejected Roadmap
+
+- **An [OpenChamber](https://openchamber.dev) extension**, such as a panel with the Object Browser. It would be a separate JavaScript package to keep up, for a small audience. An MCP server ([RFC0005](../developer/rfcs/0005-mcp-server.md)) would reach OpenChamber along with other agents. Demand from its users would reopen it
 
 ## Already Done
 
