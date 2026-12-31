@@ -1,8 +1,8 @@
 {
- "home_assistant": "2026.12.3",
- "source_url": "https://github.com/home-assistant/core/tree/2026.12.3/{path}",
- "dev": "c60f2abf07265b5cbcefc59d118a39f4853ab12f",
- "dev_source_url": "https://github.com/home-assistant/core/tree/c60f2abf07265b5cbcefc59d118a39f4853ab12f/{path}",
+ "home_assistant": "2026.12.4",
+ "source_url": "https://github.com/home-assistant/core/tree/2026.12.4/{path}",
+ "dev": "fa6bf8a76258bf51b9fecfc80e38f748ad04685e",
+ "dev_source_url": "https://github.com/home-assistant/core/tree/fa6bf8a76258bf51b9fecfc80e38f748ad04685e/{path}",
  "counts": {
   "domains": 1600,
   "entity": 67,
@@ -1611,7 +1611,7 @@
   {"domain": "zabbix", "name": "Zabbix", "type": "not_set", "path": "homeassistant/components/zabbix", "platforms": ["sensor"]},
   {"domain": "zamg", "name": "GeoSphere Austria", "type": "service", "path": "homeassistant/components/zamg", "platforms": ["sensor", "weather"], "config_version": "1.1"},
   {"domain": "zbox_hub", "name": "Z-Box Hub", "type": "virtual", "path": "homeassistant/components/zbox_hub", "supported_by": "fibaro"},
-  {"domain": "zendure", "name": "Zendure", "type": "device", "path": "homeassistant/components/zendure", "platforms": ["binary_sensor", "sensor"], "config_version": "1.1", "upcoming": true},
+  {"domain": "zendure", "name": "Zendure", "type": "device", "path": "homeassistant/components/zendure", "platforms": ["binary_sensor", "number", "select", "sensor"], "config_version": "1.1", "upcoming": true},
   {"domain": "zengge", "name": "Zengge", "type": "system", "path": "homeassistant/components/zengge", "platforms": ["light"]},
   {"domain": "zeroconf", "name": "Zero-configuration networking (zeroconf)", "type": "system", "path": "homeassistant/components/zeroconf"},
   {"domain": "zerproc", "name": "Zerproc", "type": "hub", "path": "homeassistant/components/zerproc", "platforms": ["light"], "config_version": "1.1"},
