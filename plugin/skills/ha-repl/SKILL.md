@@ -108,6 +108,22 @@ PY
 
 The first statement runs inside Home Assistant, the second locally with the names it returned.
 
+## Looking without running code
+
+For a look-up that needs no Python, use these (client 1.6.0 or later) rather than `exec`, as the user
+may have allowed them where `exec` has to be asked for:
+
+```bash
+ha-repl --json find --domain light --area Kitchen --limit 20
+ha-repl --json sql 'select state from state_history' --max-rows 10
+```
+
+`find` takes an entity id, path or regular expression, `--domain`, `--platform`, `--area` and `--label`,
+each more than once if need be, and `--type entity` or `--type action`. It works without the server
+component. If you have MCP tools from `ha-repl`, such as `find_entities`, use those for the same.
+
+If the user refuses an `exec`, don't look for another way to run it.
+
 ## Finding entities
 
 - `obj[path]` gives a sub-tree or an entity, and raises `KeyError` if there is none. `keys()`,
@@ -398,8 +414,8 @@ for anything living in Home Assistant.
 
 ## Without the server component
 
-Only read access through the standard Home Assistant API is available, and not through `exec`.
-Use the library from a script instead - `connect()` gives the same `obj`, without `hass` or `sql`:
+Only the standard Home Assistant API is available, and not through `exec`. `ha-repl find` looks up
+entities and actions that way (client 1.6.0 or later). For more, use the library from a script instead - `connect()` gives the same `obj`, without `hass` or `sql`:
 
 ```python
 import asyncio

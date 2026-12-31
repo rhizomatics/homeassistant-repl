@@ -7,10 +7,18 @@
 # 1.6.0
 
 ## ✨ Enhancements
+- **`ha-repl mcp`, an MCP server for agents to look things up with**, through Home Assistant's API, so it needs no Live Server
+  - Two tools, `find_entities` and `doctor`. Neither can change anything, so an agent can be allowed them without being allowed to run code
+  - The connection and token are let go after 5 idle minutes, and a `token_command` is run again for the next
+  - An optional extra, `homeassistant-repl[mcp]`. See [MCP Server](https://homeassistant-repl.rhizomatics.org.uk/usage/agents/#mcp-server)
+- **`ha-repl find` and `ha-repl sql`**, to look up entities and actions, and query the recorder, from a shell. Each can be allowed by itself in an agent's permissions, where `exec` can't tell a query from anything else
 - **Shield entities from shells and agents**, hidden altogether or read-only, in the integration's **Configure**
   - Actions that would reach a shielded entity are refused, whether by entity id, area, device, floor, label, group, scene or `all`
   - `obj` gives a read-only entity as a copy with nothing to call. A hidden one isn't in `obj`, `hass.states` or completion, and `sql` leaves out its states and statistics
   - It guards against mistakes, and isn't a security boundary: live sessions run any Python, and API mode doesn't come through the Live Server. See [Shielding Entities](https://homeassistant-repl.rhizomatics.org.uk/configuration/server_install/#shielding-entities)
+
+## 🐛 Bug fixes
+- A `token_command` no longer reads what's piped to `ha-repl exec -`
 
 # 1.5.1
 

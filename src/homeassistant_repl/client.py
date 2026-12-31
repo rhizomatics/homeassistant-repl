@@ -184,11 +184,12 @@ class Client:
         return self
 
     async def close(self) -> None:
-        # Already gone - Home Assistant restarted, say - is closed enough.
-        with contextlib.suppress(niquests.exceptions.RequestException, OSError):
-            await self._ws.close()
-        with contextlib.suppress(niquests.exceptions.RequestException, OSError):
-            await self._session.close()
+        # Already gone - Home Assistant restarted, say - is closed enough, and
+        # so is one that open() never got as far as making.
+        for opened in (self._ws, self._session):
+            if opened is not None:
+                with contextlib.suppress(niquests.exceptions.RequestException, OSError):
+                    await opened.close()
 
     async def reconnect(self) -> None:
         """Connect and authenticate again, in place, so everything holding

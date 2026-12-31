@@ -1,0 +1,174 @@
+"""Tests for `ha-repl mcp`, through the MCP SDK's own client, against a fake
+Home Assistant: what its tools give, that none of them can change anything,
+and how long it holds on to a connection and a token."""
+
+from __future__ import annotations
+
+import asyncio
+import copy
+import sys
+from typing import Any
+
+import pytest
+from mcp import Client as McpClient
+
+from homeassistant_repl import doctor, mcp_server
+from homeassistant_repl.cli import main
+from homeassistant_repl.client import HaReplError
+from homeassistant_repl.config import Config, Server
+from homeassistant_repl.mcp_server import Home, build
+from tests.test_api_objtree import AREA_REGISTRY, DEVICE_REGISTRY, ENTITY_REGISTRY, LABEL_REGISTRY, STATES
+
+RESPONSES: dict[str, Any] = {
+    "get_states": STATES,
+    "config/entity_registry/list": ENTITY_REGISTRY,
+    "config/device_registry/list": DEVICE_REGISTRY,
+    "config/area_registry/list": AREA_REGISTRY,
+    "config/label_registry/list": LABEL_REGISTRY,
+}
+
+
+class HomeAssistant:
+    """Every connection made to it, and what each was asked."""
+
+    def __init__(self) -> None:
+        self.tokens: list[str] = []
+        self.calls: list[str] = []
+        self.open = 0
+        self.failing: HaReplError | None = None
+
+
+@pytest.fixture
+def ha(monkeypatch) -> HomeAssistant:
+    fake = HomeAssistant()
+
+    class Client:
+        def __init__(self, url: str, token: str) -> None:
+            fake.tokens.append(token)
+
+        async def open(self) -> Client:
+            fake.open += 1
+            return self
+
+        async def close(self) -> None:
+            fake.open -= 1
+
+        async def call(self, type_: str, **payload: Any) -> Any:
+            fake.calls.append(type_)
+            if fake.failing:
+                raise fake.failing
+            return copy.deepcopy(RESPONSES[type_])
+
+    monkeypatch.setattr(mcp_server, "Client", Client)
+    monkeypatch.setattr(doctor, "Client", Client)
+    return fake
+
+
+def _home(token: str | None = "secret", ttl: float = 30, idle: float = 60, config: Config | None = None) -> Home:
+    return Home("http://ha.example:8123", token, config or Config(), ttl, idle)
+
+
+async def _find(client: McpClient, **arguments: Any) -> dict[str, Any]:
+    result: Any = await client.call_tool("find_entities", arguments)
+    assert not result.is_error, result.content
+    return result.structured_content
+
+
+async def test_every_tool_only_looks(ha: HomeAssistant):
+    async with McpClient(build(_home())) as client:
+        tools = (await client.list_tools()).tools
+        assert [tool.name for tool in tools] == ["doctor", "find_entities"]
+        for tool in tools:
+            assert tool.annotations is not None
+            assert tool.annotations.read_only_hint is True
+            assert tool.annotations.destructive_hint is False
+        await _find(client)
+    assert set(ha.calls) == set(RESPONSES)  # actions are not asked for either
+
+
+async def test_entities_are_found(ha: HomeAssistant):
+    async with McpClient(build(_home())) as client:
+        found = await _find(client, integration=["hue"])
+        assert [thing["entity_id"] for thing in found["found"]] == ["light.kitchen_lights", "light.lounge_lamp"]
+        assert (await _find(client, area=["Kitchen"], domain=["light"]))["total"] == 1
+        assert (await _find(client, limit=1))["truncated"] is True
+
+
+async def test_a_mistake_is_explained_to_the_agent(ha: HomeAssistant):
+    async with McpClient(build(_home())) as client:
+        result: Any = await client.call_tool("find_entities", {"area": ["Kitchn"]})
+        assert result.is_error
+        assert "Kitchen" in result.content[0].text
+
+
+async def test_nothing_connects_until_it_is_asked_something(ha: HomeAssistant):
+    async with McpClient(build(_home())) as client:
+        await client.list_tools()
+        assert ha.tokens == []
+        await _find(client)
+        await _find(client)
+        assert len(ha.tokens) == 1
+        assert ha.calls.count("get_states") == 1
+    assert ha.open == 0
+
+
+async def test_what_is_known_is_refreshed_once_old(ha: HomeAssistant):
+    home = _home(ttl=0)
+    await home.tree()
+    await home.tree()
+    assert ha.calls.count("get_states") == 2
+    assert len(ha.tokens) == 1
+    await home.close()
+
+
+async def test_an_idle_connection_is_closed_and_the_token_asked_for_again(ha: HomeAssistant, monkeypatch):
+    tokens = iter(["first", "second"])
+
+    def lease(self: Server) -> str:
+        if (token := next(tokens, None)) is None:
+            raise HaReplError("Server 'dev': token_command gave no token (exit status 1)")
+        return token
+
+    monkeypatch.setattr(Server, "resolve_token", lease)
+    config = Config(servers={"dev": Server("dev", "http://ha.example:8123", token_command="lease")})
+    home = Home("dev", None, config, 30, idle=0.02)
+    for expected in (["first"], ["first", "second"]):
+        await home.tree()
+        assert ha.tokens == expected
+        assert ha.open == 1
+        await asyncio.sleep(0.1)
+        assert ha.open == 0
+    with pytest.raises(HaReplError, match="gave no token"):  # the lease has ended
+        await home.tree()
+
+
+async def test_a_failure_starts_again_with_a_new_connection(ha: HomeAssistant):
+    home = _home()
+    ha.failing = HaReplError("Connection closed")
+    with pytest.raises(HaReplError):
+        await home.tree()
+    assert ha.open == 0
+    ha.failing = None
+    await home.tree()
+    assert len(ha.tokens) == 2
+    await home.close()
+
+
+async def test_doctor_leaves_out_the_live_server(ha: HomeAssistant):
+    async with McpClient(build(_home())) as client:
+        result: Any = await client.call_tool("doctor")
+    report = result.structured_content
+    assert report["ok"] is True
+    assert [check["name"] for check in report["checks"]] == ["configuration", "server", "connection", "token"]
+    assert "secret" not in result.content[0].text
+
+
+def test_without_the_extra_it_says_what_to_install(monkeypatch, capsys, tmp_path):
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    monkeypatch.delitem(sys.modules, "homeassistant_repl.mcp_server")
+    monkeypatch.setitem(sys.modules, "mcp.server", None)
+    monkeypatch.setattr("sys.argv", ["ha-repl", "mcp"])
+    with pytest.raises(SystemExit) as exited:
+        main()
+    assert exited.value.code == 2
+    assert "homeassistant-repl[mcp]" in capsys.readouterr().err
