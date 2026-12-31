@@ -2587,7 +2587,8 @@
 <p><strong>It isn't a security boundary.</strong> An agent that has a shell, and can reach the token, can still run <code>ha-repl exec</code>. What the tools give is a clear question to approve, and a stop to accidents. The limits that hold are the ones there already: which instance, which token, for how long, and what the Live Server exposes.</p>
 <p>Also out of scope:</p>
 <ul>
-<li>An MCP server inside Home Assistant. It has one of its own, for controlling a home by voice or chat, and this is for developing and debugging</li>
+<li>Being a general MCP server for Home Assistant, for asking about or controlling a home. There are others for that, and this is for developing and debugging</li>
+<li>An MCP server inside Home Assistant. It has one of its own</li>
 <li>Serving over HTTP, which would need its own authentication</li>
 <li>A tool for calling actions. In live mode <code>exec</code> does it, and the API server is one that can't change anything</li>
 </ul>
@@ -2620,6 +2621,7 @@
 <li>2026-12-31: <code>ha-repl find</code> and <code>ha-repl sql</code> are added as commands too</li>
 <li>2026-12-31: The tool is <code>find_entities</code>, giving entities only, though the object tree holds more</li>
 <li>2026-12-31: The API server has <code>find_actions</code> too, since an agent often needs to know what an action takes</li>
+<li>2026-12-31: It's for developing integrations, and isn't to become a general MCP server for Home Assistant. Changing a device is a use for it only as part of testing code that does so</li>
 </ul>
 
 
