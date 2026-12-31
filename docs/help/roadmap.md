@@ -53,7 +53,7 @@ Physical
 
 ## MCP Server
 
-`ha-repl mcp` and `ha-repl mcp live` are in 1.6.0. Still to come from [RFC0005](../developer/rfcs/0005-mcp-server.md) is a page with a tested configuration for each of Claude Code, OpenCode and pi.
+`ha-repl mcp` and `ha-repl mcp live` are in 1.6.0. See [Agents](../usage/agents.md#mcp-server), and [RFC0005](../developer/rfcs/0005-mcp-server.md) for the design.
 
 ## Strict Mode
 
