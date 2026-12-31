@@ -15,7 +15,7 @@ from nanoarrow.ipc import StreamWriter
 from homeassistant_repl.api_objtree import ApiObjTree, Cache
 from homeassistant_repl.cli import _find, _parser, _sql
 from homeassistant_repl.client import HaReplError
-from homeassistant_repl.find import as_text, find, notes_on, without_secrets
+from homeassistant_repl.find import as_text, find, notes_on, publishable
 from tests.test_api_objtree import AREA_REGISTRY, DEVICE_REGISTRY, ENTITY_REGISTRY, LABEL_REGISTRY, STATES, FakeClient
 
 RESPONSES = {
@@ -82,7 +82,7 @@ async def test_attributes_come_when_asked_for():
 )
 def test_credentials_are_left_out_of_attributes(secret: dict[str, Any]):
     kept = {"brand": "Acme", "code_format": "number", "tokens": 3, "link": "https://example.com/?page=2"}
-    cleaned = without_secrets({**kept, **secret, "nested": {**secret, "a": 1}})
+    cleaned = publishable({**kept, **secret, "nested": {**secret, "a": 1}})
     assert "abc" not in str(cleaned) and "1234" not in str(cleaned)
     assert {**cleaned, "links": None, "nested": None} == {**kept, "links": None, "nested": None}
     assert cleaned["nested"]["a"] == 1
