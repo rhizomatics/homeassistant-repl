@@ -53,7 +53,7 @@ Physical
 
 ## MCP Server
 
-Proposed in [RFC0005](../developer/rfcs/0005-mcp-server.md): `ha-repl mcp`, one server for API mode that can only look, and one for live mode with a separate tool for running code, so each can have its own permission.
+`ha-repl mcp` and `ha-repl mcp live` are in 1.6.0. Still to come from [RFC0005](../developer/rfcs/0005-mcp-server.md) is a page with a tested configuration for each of Claude Code, OpenCode and pi.
 
 ## Strict Mode
 

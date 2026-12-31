@@ -43,15 +43,20 @@ To an agent's permission system, every `ha-repl exec` looks the same, whether it
 ```bash
 ha-repl find --domain light --area Kitchen
 ha-repl --json find 'sensor.shed_.*' --type entity --limit 20
+ha-repl find light.shed --attributes
 ha-repl --json sql 'select state from state_history' --max-rows 10
 ```
+
+`--attributes` adds each entity's state attributes: what it supports, such as a light's `supported_color_modes`, and details such as its brightness. Credentials that Home Assistant is known to put there are left out, such as a camera's access token, and pictures, whose addresses have a token in them.
+
+Finding nothing isn't an error, but `find` says so if nothing at all has the domain, integration or path you gave, with the closest there is: on standard error, or in `notes` with `--json`. An area or label that doesn't exist is an error.
 
 A failed query exits with status `1`, and with `--json` gives an `error` as `exec` does, without a traceback.
 
 `ha-repl inspect` runs nothing in the expression it's given, but does run your [plugins](../configuration/plugins.md) first, unless given `--no-plugins`.
 
 !!! warning "Looking isn't private"
-    An entity's state can say who is at home, and a query can say who was. Whatever an agent reads goes to its model provider. `ha-repl find` and the MCP server read Home Assistant's own API, so [shielded entities](../configuration/server_install.md#shielding-entities) aren't hidden from them.
+    An entity's state can say who is at home, its attributes where they are, and a query where they've been. Whatever an agent reads goes to its model provider. `ha-repl find` and `ha-repl mcp` read Home Assistant's own API, so [shielded entities](../configuration/server_install.md#shielding-entities) aren't hidden from them. They are from [`ha-repl mcp live`](#live-mode-server).
 
 ## MCP Server
 
@@ -59,7 +64,7 @@ A failed query exits with status `1`, and with `--json` gives an `error` as `exe
 
 | Tool | What it does |
 | --- | --- |
-| `find_entities` | Entities by id, path, domain, integration, area or label, with their state, unit and area |
+| `find_entities` | Entities by id, path, domain, integration, area or label, with their state, unit and area, and their attributes if asked for |
 | `find_actions` | Actions by name, path or integration, with the fields each one takes. It describes them, and can't run one |
 | `doctor` | Whether the configuration, connection and token are in order |
 
@@ -74,6 +79,56 @@ pi mcp add home-assistant -- uvx --from 'homeassistant-repl[mcp]' ha-repl mcp
 Which Home Assistant it uses is settled when it starts, as for any other command: `HASS_SERVER` and `HASS_TOKEN`, or your [`config.toml`](../configuration/client_configuration.md). To name one, put `--server dev` before `mcp`. The agent can't change it.
 
 The server lasts as long as the agent's session, but lets go of its connection and token after 5 minutes with nothing to do. A `token_command` is run again for the next connection, so once access [on a lease](#keeping-access-on-a-lease) has ended, that fails. A token in the server's environment stays there until the agent stops it.
+
+### Live Mode Server
+
+`ha-repl mcp live` is a second server, for developing and debugging. It has the same tools and three more, and one of those, `exec`, runs any Python inside Home Assistant:
+
+| Tool | What it does | Can change things |
+| --- | --- | --- |
+| `find_entities`, `find_actions` | As above, but leaving out [hidden entities](../configuration/server_install.md#shielding-entities), and disabled ones | No |
+| `doctor` | As above, and the Live Server too | No |
+| `inspect` | What a name in Home Assistant is: its type, signature, docstring and source, without running it | No |
+| `sql` | One `SELECT` on the recorder, with up to 100 rows unless asked for more | No |
+| `exec` | Any Python, as [`ha-repl exec`](modes/exec_mode.md) runs it | **Yes, anything** |
+
+!!! danger "It can change anything"
+    What `exec` runs takes effect at once, with everything `hass` can reach. Adding this server is what lets an agent do that: there's no other switch. Give it a development instance, and [make your agent ask first](#being-asked-about-exec).
+
+It needs the [Live Server](../configuration/server_install.md) in Home Assistant, and a token made by an administrator. You can have both servers at once, under different names:
+
+```bash
+claude mcp add ha-live -- uvx --from 'homeassistant-repl[mcp]' ha-repl --server dev mcp live
+opencode mcp add ha-live -- uvx --from 'homeassistant-repl[mcp]' ha-repl --server dev mcp live
+pi mcp add ha-live -- uvx --from 'homeassistant-repl[mcp]' ha-repl --server dev mcp live
+```
+
+- **Variables last from one `exec` to the next**, in a session of this server's own, so two agents don't overwrite each other's. It's reset when the agent stops the server. To use a session you've named, and keep it afterwards, put `-s NAME` before `mcp`.
+- **Cancelling a call stops its code in Home Assistant**, and so does taking longer than its `timeout`, 30 seconds unless the agent asks for more, up to 10 minutes. Code that never waits for anything, such as `time.sleep(60)`, can't be stopped early.
+- **Its answers are cut** to 20,000 characters for each of `stdout`, `value` and the error's text, unless the agent asks for more.
+- **Your [plugins](../configuration/plugins.md) run before the first `exec`**, unless you put `--no-plugins` before `mcp`. The other tools never run them.
+
+### Being Asked About `exec`
+
+The tools tell the agent which of them only look, but what's asked about is up to your agent's own settings, and may be nothing. So set a rule for `exec`, by the name you gave the server.
+
+OpenCode [allows any tool that no rule mentions](https://opencode.ai/docs/permissions). In `opencode.jsonc`:
+
+```jsonc
+{
+  "permissions": [{ "action": "ha-live_exec", "resource": "*", "effect": "ask" }]
+}
+```
+
+In Claude Code, whether you're asked depends on the [permission mode](https://code.claude.com/docs/en/permission-modes), and an `ask` rule asks in all of those that can. In `settings.json`:
+
+```json
+{
+  "permissions": { "ask": ["mcp__ha-live__exec"] }
+}
+```
+
+Try it once with something harmless, such as `1 + 1`, before relying on it. If you say no, nothing is sent to Home Assistant. It isn't a security boundary: an agent that also has a shell, and can read the token, can run `ha-repl exec` there.
 
 ## Developing a Marketplace Integration
 

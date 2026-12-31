@@ -84,6 +84,25 @@ class Captured:
     # Server-side output was cut short at the server's size limit.
     truncated: bool = False
 
+    def fail(self, type_: str, message: str) -> None:
+        """Make the error one with nothing in the user's code to point at."""
+        self.error = {
+            "type": type_,
+            "message": message,
+            "notes": [],
+            "traceback": f"{type_}: {message}\n",
+        }
+
+    def as_result(self, duration: float) -> dict[str, Any]:
+        """What `ha-repl --json exec` prints."""
+        return {
+            "stdout": self.stdout,
+            "value": self.value,
+            "error": self.error,
+            "duration": duration,
+            "truncated": self.truncated,
+        }
+
 
 @dataclass(frozen=True)
 class Plan:

@@ -14,6 +14,8 @@
   ha-repl find --domain light --area Kitchen      look up entities and actions, without the component
   ha-repl sql 'select ...'                        query the recorder, and run nothing else
   ha-repl mcp                                     serve look ups to an agent, as an MCP server
+  ha-repl mcp live                                the same with inspect, sql and exec as well: it can
+                                                    change anything; needs the ha_repl_server component
   ha-repl exec - <<'EOF' ... EOF                  read the snippet from stdin
   ha-repl reset / ha-repl sessions                manage live-mode server-side sessions
   ha-repl --server house live                     connect to a server named in config.toml
@@ -42,7 +44,7 @@ import os
 import shutil
 import sys
 import time
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from rich.pretty import Pretty
 
@@ -61,6 +63,10 @@ from .find import DEFAULT_LIMIT
 from .local_session import console, error_console, no_color
 from .render import decode_value, remote_traceback
 from .sql import DEFAULT_MAX_ROWS
+
+if TYPE_CHECKING:
+    from .complete import Doc, Source
+    from .repl import LiveSession
 
 
 def main() -> None:
@@ -156,6 +162,11 @@ def _parser() -> argparse.ArgumentParser:
     ):
         find_.add_argument(f"--{name}", action="append", help=f"{what}; can be given more than once")
     find_.add_argument("--type", choices=("entity", "action"), help="only entities, or only actions")
+    find_.add_argument(
+        "--attributes",
+        action="store_true",
+        help="also each entity's state attributes, such as what it supports and its brightness, less any credentials",
+    )
     find_.add_argument("--limit", type=_positive, default=DEFAULT_LIMIT, help="the most to show (default: %(default)s)")
 
     sql_ = sub.add_parser("sql", help="run one SELECT on the recorder's database; needs the ha_repl_server component")
@@ -165,10 +176,18 @@ def _parser() -> argparse.ArgumentParser:
     )
     sql_.add_argument("--raw", action="store_true", help="leave values as the database has them")
 
-    sub.add_parser(
+    mcp_ = sub.add_parser(
         "mcp",
-        help="serve look ups to an agent, as a Model Context Protocol server on stdin and stdout: "
-        "API mode, so it can't change anything; needs the `mcp` extra",
+        help="serve look ups to an agent, as a Model Context Protocol server on stdin and stdout, or "
+        "with `live` any Python too; needs the `mcp` extra",
+    )
+    mcp_.add_argument(
+        "mode",
+        nargs="?",
+        choices=("api", "live"),
+        default="api",
+        help="api (the default) can't change anything; live has inspect, sql and exec as well, so it can, "
+        "and needs the ha_repl_server component",
     )
 
     sub.add_parser(
@@ -210,10 +229,12 @@ def _run(args: argparse.Namespace) -> int:
     if args.command == "servers":
         return _servers(args, config)
 
+    # The one asked for, by flag or environment, if there was one
+    session = args.session or os.environ.get("HASS_SESSION")
     # Each setting: the flag, then (for the session) the environment, then
     # config.toml, then the built-in default.
     if args.session is None:
-        args.session = os.environ.get("HASS_SESSION") or config.session or "default"
+        args.session = session or config.session or "default"
     if args.ttl is None:
         args.ttl = 30.0 if config.ttl is None else float(config.ttl)
     if args.auto_await is None:
@@ -221,13 +242,25 @@ def _run(args: argparse.Namespace) -> int:
     args.plugins = [] if args.no_plugins else config.plugins
     if args.command == "mcp":
         try:
+            from .mcp_live import LiveHome, serve_live
             from .mcp_server import Home, serve
         except ImportError as err:
             raise HaReplError(
                 f"`ha-repl mcp` needs the `mcp` extra: install homeassistant-repl[mcp] ({err.name} is missing)"
             ) from err
 
-        asyncio.run(serve(Home(args.server, args.token, config, args.ttl)))
+        if args.mode == "live":
+            home = LiveHome(
+                args.server,
+                args.token,
+                config,
+                session=session,
+                plugins=args.plugins,
+                auto_await=args.auto_await,
+            )
+            asyncio.run(serve_live(home))
+        else:
+            asyncio.run(serve(Home(args.server, args.token, config)))
         return 0
     connection = resolve_connection(args.server, args.token, config)
     args.server_name = connection.name
@@ -350,20 +383,9 @@ async def _exec(client: Client, args: argparse.Namespace) -> int:
         if capture is None:
             print(f"ha-repl: {message}", file=sys.stderr)
         else:
-            capture.error = {
-                "type": "TimeoutError",
-                "message": message,
-                "notes": [],
-                "traceback": f"TimeoutError: {message}\n",
-            }
+            capture.fail("TimeoutError", message)
     if capture is not None:
-        result = {
-            "stdout": capture.stdout,
-            "value": capture.value,
-            "error": capture.error,
-            "duration": time.perf_counter() - start,
-            "truncated": capture.truncated,
-        }
+        result = capture.as_result(time.perf_counter() - start)
         print(json.dumps(limit_output(result, args.max_output) if args.max_output else result, indent=2))
     return 0 if ok else 1
 
@@ -426,28 +448,12 @@ async def _exec_session(
 async def _inspect(client: Client, args: argparse.Namespace) -> int:
     """`ha-repl inspect`: Ctrl-Space's description, for an agent - and with
     --source, `thing??`'s location. Nothing in the expression is run."""
-    from .completer import HaCompleter
     from .shellhelp import doc_text, source_text
 
     live = await _exec_session(client, args)
-    try:
-        info = await client.call("ha_repl_server/info")
-    except HaReplError:
-        info = {}
-    completer = HaCompleter(live.local.globals_, live)
-    completer.remote = "complete" in info.get("commands", ())
-    found = await completer.describe(args.expression)
-    where = await completer.locate(args.expression) if args.source or args.json else None
+    found, where = await look_up(live, args.expression, source=args.source or args.json)
     if args.json:
-        print(
-            json.dumps(
-                {
-                    "doc": found.as_dict() if found else None,
-                    "source": where.as_dict() if where else None,
-                },
-                indent=2,
-            )
-        )
+        print(json.dumps(inspected(found, where), indent=2))
     elif found is None:
         print(
             f"ha-repl: can't tell what `{args.expression}` is without running it",
@@ -458,6 +464,29 @@ async def _inspect(client: Client, args: argparse.Namespace) -> int:
         if where is not None and where.file:
             console.print(source_text(where), soft_wrap=True)
     return 0 if found else 1
+
+
+async def look_up(live: LiveSession, expression: str, *, source: bool = True) -> tuple[Doc | None, Source | None]:
+    """What `expression` names and, with `source`, where its source is -
+    each None if that can't be told without running it."""
+    from .completer import HaCompleter
+
+    try:
+        info = await live.client.call("ha_repl_server/info")
+    except HaReplError:
+        info = {}
+    completer = HaCompleter(live.local.globals_, live)
+    completer.remote = "complete" in info.get("commands", ())
+    found = await completer.describe(expression)
+    return found, await completer.locate(expression) if source else None
+
+
+def inspected(found: Doc | None, where: Source | None) -> dict[str, Any]:
+    """What `ha-repl --json inspect` prints."""
+    return {
+        "doc": found.as_dict() if found else None,
+        "source": where.as_dict() if where else None,
+    }
 
 
 async def _find(client: Client, args: argparse.Namespace) -> int:
@@ -475,8 +504,12 @@ async def _find(client: Client, args: argparse.Namespace) -> int:
         label=args.label,
         object_type=args.type,
         limit=args.limit,
+        attributes=args.attributes,
     )
     _emit(args, result, as_text(result))
+    if not args.json:
+        for note in result["notes"]:
+            print(f"ha-repl: {note}", file=sys.stderr)
     return 0
 
 

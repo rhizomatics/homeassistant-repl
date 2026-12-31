@@ -447,7 +447,6 @@ class Cache:
         self.client = client
         self.ttl = ttl
         self.with_actions = with_actions
-        self._actions_fetched_at: float | None = None
         self._fetched_at: float | None = None
         self.entities: dict[str, ApiEntity] = {}
         self.actions: dict[tuple[str, str], ApiAction] = {}
@@ -501,9 +500,6 @@ class Cache:
             await self.refresh_actions()
         self._fetched_at = time.monotonic()
 
-    def actions_are_stale(self) -> bool:
-        return self._actions_fetched_at is None or (time.monotonic() - self._actions_fetched_at) > self.ttl
-
     async def refresh_actions(self) -> None:
         """Fetch the actions alone - as refresh() does, unless told not to."""
         services = await self.client.call("get_services")
@@ -524,7 +520,6 @@ class Cache:
             for domain, described_services in services.items()
             for service, described in described_services.items()
         }
-        self._actions_fetched_at = time.monotonic()
 
     def strings(self, name: str, given: Mapping[str, str]) -> Iterable[Item] | None:
         """Entity ids, action domains and actions inside a string given to a

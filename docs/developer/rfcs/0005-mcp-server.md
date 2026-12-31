@@ -2,7 +2,7 @@
 
 | Raised | Status | Closed | Implementation |
 | --- | --- | --- | --- |
-| 2026-12-31 | Partially Implemented | | Phase 1 in 1.6.0 |
+| 2026-12-31 | Partially Implemented | | Phases 1 and 2 in 1.6.0 |
 
 `ha-repl mcp`: the client as a local [Model Context Protocol](https://modelcontextprotocol.io) server, so an agent has separate tools for looking and for running code, and its user can give each a different permission.
 
@@ -39,7 +39,7 @@ Choosing live mode is the decision to let an agent run Python inside Home Assist
 | Tool | What it does | Built on | API | Live | Read-only |
 | --- | --- | --- | --- | --- | --- |
 | `doctor` | Whether what that mode needs is in order | `ha-repl doctor` | Yes | Yes | Yes |
-| `find_entities` | Entities by path, name, domain, integration, area or label, with their states | `obj.find()` | Yes | Yes | Yes |
+| `find_entities` | Entities by path, name, domain, integration, area or label, with their states, and their attributes if asked for | `obj.find()` | Yes | Yes | Yes |
 | `find_actions` | Actions by name, path or integration, with the fields each takes | `obj.find()` | Yes | Yes | Yes |
 | `inspect` | What an expression names: type, signature, docstring and source | `ha-repl inspect` | | Yes | Yes |
 | `sql` | One `SELECT` on the recorder | `sql()` | | Yes | Yes |
@@ -102,7 +102,7 @@ A command lasts seconds, but an MCP server lasts as long as the agent's session,
 
 ### Sessions
 
-Each live server process has a [session](../../usage/modes/exec_mode.md) name of its own, so two agents don't overwrite each other's variables. It's reset when the server stops. An agent that cancels a call cancels the code running in Home Assistant, with the Live Server's existing `cancel` command.
+Each live server process has a [session](../../usage/modes/exec_mode.md) name of its own, so two agents don't overwrite each other's variables. It's reset when the server stops, unless it was named with `-s` or `HASS_SESSION`. The look-ups have a connection apart from `exec`'s, so they aren't held up by it. An agent that cancels a call cancels the code running in Home Assistant, with the Live Server's existing `cancel` command.
 
 ### Dependency
 
@@ -137,6 +137,12 @@ Each phase has tests against a mocked Home Assistant, and is checked with a real
 - **One server, with `exec` behind an `--allow-exec` flag.** A second way of saying what the choice of mode says already
 - **A plugin for each agent.** Each has its own language and API to keep up with, to do what one MCP server does for all of them. A pi extension could add confirmation, and an [OpenChamber](https://openchamber.dev) extension an object browser, but neither is needed for this
 - **Speaking the protocol directly**, without the SDK. Fewer packages, but the protocol has had two styles of connection since its 2026-07-28 revision, and agents use both
+
+## Open Questions
+
+1. Phase 2 has still to be tried with a real agent refusing an `exec`, in each of Claude Code, OpenCode and pi. Is that part of phase 3?
+2. Claude Code asks before every use of a tool that has `anthropic/requiresUserInteraction` in its `_meta`, whatever the user's rules. Should `exec` have it? It would be safe without a rule, but could never be allowed
+3. Should `exec` be able to stop code that never waits, such as `time.sleep(60)`? It holds up all of Home Assistant, and cancelling can't reach it
 
 ## Decisions
 

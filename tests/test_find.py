@@ -15,7 +15,7 @@ from nanoarrow.ipc import StreamWriter
 from homeassistant_repl.api_objtree import ApiObjTree, Cache
 from homeassistant_repl.cli import _find, _parser, _sql
 from homeassistant_repl.client import HaReplError
-from homeassistant_repl.find import as_text, find
+from homeassistant_repl.find import as_text, find, notes_on, without_secrets
 from tests.test_api_objtree import AREA_REGISTRY, DEVICE_REGISTRY, ENTITY_REGISTRY, LABEL_REGISTRY, STATES, FakeClient
 
 RESPONSES = {
@@ -53,7 +53,39 @@ async def test_an_entity_is_described():
         ],
         "total": 1,
         "truncated": False,
+        "notes": [],
     }
+
+
+async def test_attributes_come_when_asked_for():
+    tree = await _tree()
+    (lights,) = find(tree, "light.kitchen_lights", attributes=True)["found"]
+    assert lights["attributes"] == {"brightness": 200}  # its name being there already
+    assert "attributes" not in find(tree, "light.kitchen_lights")["found"][0]
+    assert "attributes" not in find(tree, "hue.activate_scene", attributes=True)["found"][0]
+
+
+@pytest.mark.parametrize(
+    "secret",
+    [
+        {"access_token": "abc"},
+        {"entity_picture": "/api/camera_proxy/camera.door?token=abc"},
+        {"entity_picture_local": "/api/media_player_proxy/media_player.tv?token=abc&cache=1"},
+        {"video_url": "https://example.com/recording.mp4"},
+        {"vpn_url": "https://example.com/abc"},
+        {"code": "1234"},
+        {"wifi_password": "abc"},
+        {"stream": "rtsp://user:abc@camera.example/1"},
+        {"still": "/api/image?authSig=abc"},
+        {"links": ["https://example.com/?access_token=abc"]},
+    ],
+)
+def test_credentials_are_left_out_of_attributes(secret: dict[str, Any]):
+    kept = {"brand": "Acme", "code_format": "number", "tokens": 3, "link": "https://example.com/?page=2"}
+    cleaned = without_secrets({**kept, **secret, "nested": {**secret, "a": 1}})
+    assert "abc" not in str(cleaned) and "1234" not in str(cleaned)
+    assert {**cleaned, "links": None, "nested": None} == {**kept, "links": None, "nested": None}
+    assert cleaned["nested"]["a"] == 1
 
 
 async def test_actions_are_found_unless_only_entities_are_wanted():
@@ -72,6 +104,68 @@ async def test_a_limit_says_what_it_left_out():
     assert result["total"] > 1
     assert result["truncated"] is True
     assert f"... {result['total'] - 1} more" in as_text(result)
+
+
+@pytest.mark.parametrize(
+    ("asked", "notes"),
+    [
+        ({"domain": "lihgt"}, ["no entity has the domain 'lihgt'. Did you mean: 'light'?"]),
+        (
+            {"domain": ["light", "vacuum"]},
+            ["no entity has the domain 'vacuum'. There are only: light, media_player, sensor"],
+        ),
+        ({"platform": ["hue", "deom"]}, ["no entity is from the integration 'deom'. Did you mean: 'demo'?"]),
+        ({"platform": "hue", "object_type": "action"}, []),
+        (
+            {"platform": "demo", "object_type": "action"},  # which has entities, but no actions
+            ["no action is from the integration 'demo'. There are only: hue"],
+        ),
+        (
+            {"platform": "zha", "object_type": None},
+            ["no entity or action is from the integration 'zha'. There are only: alexa_devices, demo, hue"],
+        ),
+        ({"path": "/hue/lihgt"}, ["no entity is at '/hue/lihgt'. Did you mean: '/hue/light'?"]),
+        (
+            {"path": "light.kichen_lights"},
+            ["no entity is at 'light.kichen_lights'. Did you mean: 'light.kitchen_lights'?"],
+        ),
+        (
+            {"path": "/demo/light/lounge_lamp"},
+            ["no entity is at '/demo/light/lounge_lamp'. 'light.lounge_lamp' is at '/hue/light/lounge_lamp'"],
+        ),
+        (
+            {"path": "hue.activate_scenes", "object_type": "action"},
+            ["no action is at 'hue.activate_scenes'. Did you mean: 'hue.activate_scene'?"],
+        ),
+        # True answers, with nothing mistyped
+        ({"path": "light.x.*"}, []),
+        ({"path": "light.kitchen_lights", "domain": "sensor"}, []),
+        ({"domain": "sensor", "platform": "hue"}, []),
+    ],
+)
+async def test_what_nothing_has_is_noted(asked: dict[str, Any], notes: list[str]):
+    arguments: dict[str, Any] = {"object_type": "entity", **asked}
+    result = find(await _tree(), **arguments)
+    assert result["notes"] == notes
+    if asked.get("domain") == ["light", "vacuum"]:
+        assert result["total"] == 2  # which the other still finds
+
+
+async def test_only_a_few_are_listed_in_a_note():
+    known = [f"/owner{n}/light/x" for n in range(11)]
+    assert notes_on("/", known, "entity", lost=False, platform="zzz") == ["no entity is from the integration 'zzz'"]
+    assert notes_on("/", [], "action", lost=False, platform="zzz") == ["no action is from the integration 'zzz'"]
+
+
+async def test_notes_go_to_standard_error(capsys):
+    assert await _find(_client(), _args("find", "--domain", "lihgt")) == 0  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+    out, err = capsys.readouterr()
+    assert out == "nothing found\n"
+    assert err == "ha-repl: no entity or action has the domain 'lihgt'. Did you mean: 'light'?\n"
+    assert await _find(_client(), _args("--json", "find", "--domain", "lihgt")) == 0  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+    out, err = capsys.readouterr()
+    assert len(json.loads(out)["notes"]) == 1
+    assert err == ""
 
 
 async def test_a_filter_that_cannot_be_right_is_explained():
@@ -98,6 +192,15 @@ async def test_find_prints_a_line_each(capsys):
         "hue.activate_scene  (action)  Activate scene",
         "light.kitchen_lights  on  Kitchen Lights",
         "light.lounge_lamp  off",
+    ]
+
+
+async def test_find_prints_attributes_under_their_entity(capsys):
+    args = _args("find", "light.kitchen_lights", "--attributes")
+    assert await _find(_client(), args) == 0  # type: ignore[arg-type]  # ty: ignore[invalid-argument-type]
+    assert capsys.readouterr().out.splitlines() == [
+        "light.kitchen_lights  on  Kitchen Lights",
+        "    brightness: 200",
     ]
 
 

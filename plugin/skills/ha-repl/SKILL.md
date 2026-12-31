@@ -119,10 +119,14 @@ ha-repl --json sql 'select state from state_history' --max-rows 10
 ```
 
 `find` takes an entity id, path or regular expression, `--domain`, `--platform`, `--area` and `--label`,
-each more than once if need be, and `--type entity` or `--type action`. It works without the server
-component. If you have MCP tools from `ha-repl`, such as `find_entities` and `find_actions`, use those for the same.
+each more than once if need be, and `--type entity` or `--type action`. `--attributes`
+adds each entity's state attributes, which say what it supports. Read `notes` if nothing is found: it says
+if the domain, platform or path may be mistyped. It works without the server
+component. If you have MCP tools from `ha-repl`, use those for the same: `find_entities` and `find_actions`, and from
+`ha-repl mcp live` also `inspect`, `sql` and `exec`. That `exec` takes and gives what's described here, but
+keeps local variables from one call to the next as well.
 
-If the user refuses an `exec`, don't look for another way to run it.
+If the user refuses an `exec`, as a tool or a command, don't look for another way to run it.
 
 ## Finding entities
 
