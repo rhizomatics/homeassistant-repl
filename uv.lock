@@ -1486,7 +1486,7 @@ wheels = [
 
 [[package]]
 name = "homeassistant-repl"
-version = "1.5.1"
+version = "1.6.0"
 source = { editable = "." }
 dependencies = [
     { name = "homeassistant-api" },
