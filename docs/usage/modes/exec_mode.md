@@ -80,7 +80,7 @@ The value of the last expression is printed, as at a Python prompt. `await` work
 | ------ | ------ |
 | `--json` | Print one JSON object instead of text. Goes before `exec` |
 | `-s NAME`, `--session NAME` | Use a named session inside Home Assistant (default `default`). Goes before `exec` |
-| `-t SECONDS`, `--timeout SECONDS` | Give up after this long |
+| `-t SECONDS`, `--timeout SECONDS` | Stop it after this long, even code inside Home Assistant that never waits, such as a loop that doesn't end. That needs the Live Server on 1.7.0 or later, and not on Windows |
 | `--reset` | Clear the session inside Home Assistant before running |
 | `-f FILE` | Read the snippet from a file |
 | `--max-output N` | With `--json`, cut each of `stdout`, `value` and the error's text to `N` characters - see [Limiting the Output](#limiting-the-output) |
