@@ -298,7 +298,7 @@ def add_find_tools(server: MCPServer, home: Findable) -> None:
         """Find the event types Home Assistant fires on its bus. Look here before listening for one, as Home
         Assistant accepts any name, and a listener for a wrong one never runs.
 
-        They're from a catalogue made from the source of the release in `home_assistant`, which doesn't cover
+        They're from a catalogue made from the source of Home Assistant `catalogue_release`, which doesn't cover
         custom integrations. `constant` is where to import its name from, and `certain` is false if it's only
         probably fired. `listeners` is how many it has in the running Home Assistant now, and one that's listened
         for but isn't in the catalogue has `catalogued` false. `release` is `upcoming` for one that's not in a

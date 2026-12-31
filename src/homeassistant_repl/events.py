@@ -108,7 +108,7 @@ def find_events(
         "total": len(found),
         "truncated": len(found) > limit,
         "notes": notes,
-        "home_assistant": listed["home_assistant"],
+        "catalogue_release": listed["home_assistant"],
     }
 
 
