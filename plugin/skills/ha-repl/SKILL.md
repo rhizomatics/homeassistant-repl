@@ -18,8 +18,8 @@ devcontainer, unless the user has said the target instance is fine to change.
   `uv tool install homeassistant-repl`; don't install it yourself.
 - `HASS_SERVER` and `HASS_TOKEN` must be set in the environment or in a `.env` file in the
   working directory, or a default server set in `~/.config/ha-repl/config.toml` -
-  `ha-repl servers` lists what is configured. If none of these is there, ask the user; don't
-  look for a token elsewhere.
+  `ha-repl servers` lists what is configured. If none of these is there, start a scratch Home Assistant, as
+  below, or ask the user if it has to be theirs; don't look for a token elsewhere.
 - If `ha-repl` stops with `environment variable ... is not set` for a configured server, the user's
   setup supplies that token another way, such as a wrapper command or a vault. Look for how in your
   instructions before asking the user; don't go looking for the token itself.
@@ -36,6 +36,33 @@ devcontainer, unless the user has said the target instance is fine to change.
   fails for a reason other than your snippet. `ok` is `false`, and the exit status `1`, if a check
   `failed`; its `hint` says what to do. Tell the user about it rather than changing their setup.
 - `ha-repl` and the server component should be the same version. Prior to v1.0.0 they are likely to be breaking changes and backward compatibility between server and client is not assured.
+
+## A Home Assistant of your own
+
+`ha-repl scratch` (client 1.7.0 or later) starts a throwaway Home Assistant on this machine, with demo devices, the server
+component and a token. Start one without asking whenever the task needs a Home Assistant and not the user's own in
+particular: it's local, deletes itself after 4 hours, and holds nothing real, so you can call services and change things.
+
+```bash
+ha-repl scratch start --component custom_components/mything
+ha-repl --server scratch --json exec -t 30 'len(hass.states.async_all("light"))'
+ha-repl scratch restart
+ha-repl scratch stop
+```
+
+- Allow 5 minutes for `start`: the first downloads Home Assistant. Later ones take about 20 seconds. If one is running for
+  this project it's used, and `start` gives it its hours again.
+- Always give `--server scratch`, so it can't be another that the user has set.
+- `--component` is for the integration you're working on, and is linked: `restart` picks up changed code. Leave it out to
+  explore Home Assistant itself. `--ha-version` picks a release.
+- `ha-repl --json scratch status` has `config`, the directory with `configuration.yaml`, and `log`, with the component's
+  `debug` messages. Errors there about FFmpeg and `libturbojpeg` don't matter.
+- It isn't a sandbox: the component runs as the user. Don't run code in it that you wouldn't run under `pytest`.
+- It needs `uv`. If that's missing, tell the user.
+- `stop` it when you've finished, unless the user is still using it.
+
+Use it to see what Home Assistant really does where the source doesn't make it clear: call something and look at the
+state after, or wrap an entity's methods to see which are called and in what order.
 
 ## Running a snippet
 

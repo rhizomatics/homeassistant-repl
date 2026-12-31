@@ -58,6 +58,18 @@ This is primarily for developers of custom components, and their LLM agents, tho
 
 Get started with a single line at [Quick Start](https://homeassistant-repl.rhizomatics.org.uk/quick_start/)
 
+## Try It
+
+Start a throwaway Home Assistant on your own machine, with demo devices and your integration in it, and explore it from the inside. It needs only [uv](https://docs.astral.sh/uv/), and deletes itself after 4 hours:
+
+```bash
+uv tool install homeassistant-repl
+ha-repl scratch start --component custom_components/mything
+ha-repl live
+```
+
+Leave out `--component` to explore Home Assistant itself. See [Scratch Home Assistant](https://homeassistant-repl.rhizomatics.org.uk/usage/scratch/).
+
 ## Features
 
 ### API Mode (No Server Required)

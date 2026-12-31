@@ -44,9 +44,9 @@ A developer shell for Home Assistant, in two parts released together:
 commands it describes change.
 
 - Type check as CI does: `uv run mypy --explicit-package-bases --follow-untyped-imports src custom_components`.
-- Without a container engine, check against a throwaway Home Assistant on Incus
-  ([how](https://hq.rhizomatics.org.uk/capabilities/incus/usage/#a-throwaway-platform)), with this checkout's
-  `ha_repl_server` pushed into it.
+- Check against a throwaway Home Assistant with this checkout's client and Live Server:
+  `uv run ha-repl scratch start --component custom_components/ha_repl_server`, then `uv run ha-repl --server scratch ...`.
+- `HA_REPL_SCRATCH=1 uv run pytest --no-cov tests/test_scratch.py` tests `ha-repl scratch` with a real Home Assistant, as CI does.
 - Check the client and the Live Server against the devcontainer's Home Assistant: `dev/setup.sh`, then
   `dev/run-ha.sh` for Home Assistant on port 8123 with this checkout's `ha_repl_server`. Live and exec modes run
   whatever they're given inside Home Assistant, so take care on any other instance.

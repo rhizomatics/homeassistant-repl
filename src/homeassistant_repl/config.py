@@ -124,7 +124,7 @@ def home_dir() -> Path:
     return (Path(base) if base else Path.home() / ".config") / "ha-repl"
 
 
-def _state_dir() -> Path:
+def state_dir() -> Path:
     base = os.environ.get("XDG_STATE_HOME")
     return (Path(base) if base else Path.home() / ".local" / "state") / "ha-repl"
 
@@ -165,7 +165,7 @@ def _fingerprint(directory: Path) -> str:
 
 
 def _trust_file() -> Path:
-    return _state_dir() / "trusted.json"
+    return state_dir() / "trusted.json"
 
 
 def _trusted() -> dict[str, str]:
@@ -281,13 +281,17 @@ def load_config(cwd: Path | None = None) -> Config:
 def resolve_connection(server: str | None, token: str | None, config: Config) -> Connection:
     """Decide where to connect. `server` is a configured name or a URL; left
     out, it's $HASS_SERVER, then a `.env` file's, then the configured
-    `default`, then http://homeassistant.local:8123.
+    `default`, then http://homeassistant.local:8123 - or, if there's no token
+    for that, this project's `ha-repl scratch`, if one is running. Its name,
+    `scratch`, can be used without configuring it.
 
     A server chosen by name brings its own token, which only an explicit
     `token` overrides - $HASS_TOKEN is never paired with a server out of a
     config file, since a token from one place sent to an address from
     another is the mistake named servers are there to prevent.
     """
+    from . import scratch
+
     if not server and os.environ.get("SUPERVISOR_TOKEN"):
         # Inside a Home Assistant add-on: via the supervisor, as ever.
         return Connection(resolve_url(None), resolve_token(token))
@@ -298,9 +302,16 @@ def resolve_connection(server: str | None, token: str | None, config: Config) ->
                 f"`default = {config.default!r}` in config.toml names no configured server{_known(config)}"
             )
         target = config.default
+    if not target and not (token or os.environ.get("HASS_TOKEN") or _dotenv().get("HASS_TOKEN")) and scratch.running():
+        target = scratch.NAME
     if not target or "://" in target:
         return Connection(resolve_url(target), resolve_token(token))
     entry = config.servers.get(target)
+    if entry is None and target == scratch.NAME:
+        found = scratch.running()
+        if found is None:
+            raise HaReplError(scratch.not_running())
+        return Connection(resolve_url(found.url), token or found.token, target)
     if entry is None:
         raise HaReplError(f"No server named {target!r}{_known(config)}")
     return Connection(resolve_url(entry.url), token or entry.resolve_token(), target)
@@ -311,6 +322,8 @@ def token_source(connection: Connection, token: str | None, config: Config) -> s
     token itself. `token` is as it was given there."""
     if token:
         return "--token"
+    if connection.name and connection.name not in config.servers:
+        return "`ha-repl scratch`"
     if connection.name:
         return f"config.toml's `{config.servers[connection.name].token_source}`"
     for name in ("HASS_TOKEN", "SUPERVISOR_TOKEN"):

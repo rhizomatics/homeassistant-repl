@@ -7,6 +7,12 @@
 # 1.7.0
 
 ## ✨ Enhancements
+- **`ha-repl scratch`, a throwaway Home Assistant in one command**, on your own machine, with demo devices, the Live Server and a token already there. For trying `ha-repl` out, exploring what Home Assistant really does, and testing an integration
+  - `ha-repl scratch start --component custom_components/mything` has your integration in it, and `ha-repl scratch restart` picks up changed code
+  - It needs `uv`, and no container. Linux, macOS and WSL
+  - It deletes itself after 4 hours, and is never used in place of a server you've configured
+  - The agent skill has an agent start one when it has no server to use
+  - See [Scratch Home Assistant](https://homeassistant-repl.rhizomatics.org.uk/usage/scratch/)
 - **A timeout now stops code that never waits**, such as a loop that doesn't end, which would hold up all of Home Assistant until it was restarted. For `ha-repl exec -t SECONDS`, and `exec` in `ha-repl mcp live`, where it's 30 seconds unless changed
   - Ctrl-C and the Stop button still can't reach such code, so the interactive shell, which has no timeout, isn't covered
   - Needs the Live Server at this version, and not on Windows
