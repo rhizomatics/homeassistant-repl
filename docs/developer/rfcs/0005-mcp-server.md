@@ -2,7 +2,7 @@
 
 | Raised | Status | Closed | Implementation |
 | --- | --- | --- | --- |
-| 2026-12-31 | Draft | | |
+| 2026-12-31 | Draft | | Phase 1 in #126 |
 
 `ha-repl mcp`: the client as a local [Model Context Protocol](https://modelcontextprotocol.io) server, so an agent has separate tools for looking and for running code, and its user can give each a different permission.
 
