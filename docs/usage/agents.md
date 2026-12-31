@@ -170,7 +170,7 @@ Try it once with something harmless, such as `1 + 1`, before relying on it. If y
 
 You're working on a custom component for the [Home Assistant Marketplace](https://www.home-assistant.io/integrations/marketplace/), and the agent is writing code with you. With `ha-repl` it can try an expression on a live instance before putting it in the code, see how the component actually behaved with real configuration, and reproduce an issue someone has reported.
 
-Give it a development instance, never the one running your house. A devcontainer, or a preview environment that starts Home Assistant with your component and `ha_repl_server` already installed, means the agent can call services and change things without anything real at stake.
+Give it a development instance, never the one running your house. The quickest is a [scratch Home Assistant](scratch.md): `ha-repl scratch start --component custom_components/mycomponent` starts one on your machine, with your component and demo devices in it, and the skill has an agent start its own. A devcontainer, or a preview environment that starts Home Assistant with your component and `ha_repl_server` already installed, means the agent can call services and change things without anything real at stake.
 
 A repository can carry everything the agent needs, so anyone who clones it, and their agent, gets the same set-up:
 

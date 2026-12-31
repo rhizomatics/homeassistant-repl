@@ -24,6 +24,11 @@
   ha-repl doctor                                  check the configuration, connection, token and
                                                     Live Server, and say what to do about any problem
   ha-repl trust                                   allow this repo's .ha-repl directory
+  ha-repl scratch start                           start a throwaway Home Assistant on this machine, with
+                                                    demo devices, a token and the ha_repl_server component:
+                                                    used if no other server is set, or as --server scratch
+  ha-repl scratch start --component PATH          with the integration you're working on in it too
+  ha-repl scratch restart / status / stop         pick up changed code, see what's running, delete it
 
 Connection: HASS_SERVER (default http://homeassistant.local:8123), HASS_TOKEN, HASS_SESSION.
 Both HASS_SERVER/HASS_TOKEN also fall back to a `.env` file in the current directory, below real env vars.
@@ -49,6 +54,7 @@ from typing import TYPE_CHECKING, Any
 
 from rich.pretty import Pretty
 
+from . import scratch
 from .client import Client, HaReplError
 from .config import (
     REPO_DIR,
@@ -63,6 +69,7 @@ from .config import (
 from .find import DEFAULT_LIMIT
 from .local_session import console, error_console, no_color
 from .render import decode_value, remote_traceback
+from .scratch import HOURS, MAX_HOURS
 from .sql import DEFAULT_MAX_ROWS
 
 if TYPE_CHECKING:
@@ -213,7 +220,42 @@ def _parser() -> argparse.ArgumentParser:
         help="check the configuration, connection, token and Live Server - without running any code",
     )
     sub.add_parser("trust", help=f"allow this repo's {REPO_DIR} directory, as it stands now")
+    _scratch_parser(sub.add_parser("scratch", help="a throwaway Home Assistant on this machine, one for each project"))
     return parser
+
+
+def _scratch_parser(parser: argparse.ArgumentParser) -> None:
+    sub = parser.add_subparsers(dest="action", required=True)
+    start = sub.add_parser(
+        "start", help="start one, with demo devices and the ha_repl_server component, and wait until it's ready"
+    )
+    start.add_argument(
+        "--component",
+        action="append",
+        default=[],
+        metavar="PATH",
+        help="an integration to have in it, such as custom_components/mything; can be given more than once",
+    )
+    start.add_argument("--ha-version", metavar="VERSION", help="the Home Assistant to use (default: the latest)")
+    start.add_argument(
+        "--hours",
+        type=_hours,
+        default=HOURS,
+        help="how long before it's stopped and deleted (default: %(default)g); starting it again begins them again",
+    )
+    sub.add_parser("restart", help="restart it, to pick up changed code or configuration.yaml")
+    sub.add_parser("status", help="where it is, and how long it has left; exit status 1 if there isn't one")
+    sub.add_parser("stop", help="stop it and delete everything in it")
+
+
+def _hours(text: str) -> float:
+    try:
+        number = float(text)
+    except ValueError:
+        number = 0.0
+    if not 0 < number <= MAX_HOURS:
+        raise argparse.ArgumentTypeError(f"must be a number of hours, up to {MAX_HOURS:g}")
+    return number
 
 
 def _positive(text: str) -> int:
@@ -227,6 +269,8 @@ def _run(args: argparse.Namespace) -> int:
         return _trust()
     if args.command == "doctor":
         return _doctor(args)
+    if args.command == "scratch":
+        return _scratch(args)
     if args.command == "exec" and args.max_output and not args.json:
         raise HaReplError("--max-output needs --json")
     config = load_config()
@@ -286,6 +330,31 @@ def _trust() -> int:
     return 0
 
 
+def _scratch(args: argparse.Namespace) -> int:
+    match args.action:
+        case "start":
+            found = scratch.start(
+                components=args.component,
+                ha_version=args.ha_version,
+                hours=args.hours,
+                say=scratch.complain,
+            )
+        case "restart":
+            found = scratch.restart()
+        case "stop":
+            stopped = scratch.stop()
+            _emit(args, {"stopped": stopped}, "stopped, and deleted" if stopped else "there wasn't one to stop")
+            return 0
+        case _:
+            if (current := scratch.running()) is None:
+                reason = scratch.not_running()
+                _emit(args, {"running": False, "reason": reason}, reason)
+                return 1
+            found = current
+    _emit(args, found.as_dict(), found.as_text())
+    return 0
+
+
 def _doctor(args: argparse.Namespace) -> int:
     from . import doctor
 
@@ -299,17 +368,6 @@ def _doctor(args: argparse.Namespace) -> int:
 
 def _servers(args: argparse.Namespace, config: Config) -> int:
     """List the configured servers - where each token comes from, never the token."""
-    servers = list(config.servers.values())
-    if not servers:
-        text = "no servers configured"
-    else:
-        width = max(len(server.name) for server in servers)
-        text = "\n".join(
-            f"{'*' if server.name == config.default else ' '} "
-            f"{server.name:<{width}}  {server.url}"
-            f"  ({server.token_source or 'no token'})"
-            for server in servers
-        )
     listing = [
         {
             "name": server.name,
@@ -317,8 +375,25 @@ def _servers(args: argparse.Namespace, config: Config) -> int:
             "token_source": server.token_source,
             "default": server.name == config.default,
         }
-        for server in servers
+        for server in config.servers.values()
     ]
+    if scratch.NAME not in config.servers and (found := scratch.running()):
+        listing.append({
+            "name": scratch.NAME,
+            "url": found.url,
+            "token_source": "ha-repl scratch",  # nosec B105 - says where it comes from
+            "default": False,
+        })
+    if not listing:
+        text = "no servers configured"
+    else:
+        width = max(len(str(server["name"])) for server in listing)
+        text = "\n".join(
+            f"{'*' if server['default'] else ' '} "
+            f"{server['name']:<{width}}  {server['url']}"
+            f"  ({server['token_source'] or 'no token'})"
+            for server in listing
+        )
     _emit(args, {"default": config.default, "servers": listing}, text)
     return 0
 

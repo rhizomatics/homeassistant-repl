@@ -1,5 +1,17 @@
 # Quick Start
 
+## Try It Without Your Own Home Assistant
+
+This starts a throwaway Home Assistant on your machine, with demo devices, and opens the live shell on it. It needs only [uv](https://docs.astral.sh/uv/getting-started/installation/):
+
+```bash
+uv tool install homeassistant-repl
+ha-repl scratch start
+ha-repl live
+```
+
+`ha-repl scratch stop` deletes it. See [Scratch Home Assistant](usage/scratch.md).
+
 ## No Server Install
 
 Use the `api` mode with `uv` (traditional install also available via `pip install homeassistant-repl`).
