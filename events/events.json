@@ -1794,9 +1794,10 @@
   {
    "event_type": "timer.cancelled",
    "kind": "event",
-   "certain": false,
+   "certain": true,
    "evidence": [
-    "named where a variable is fired"
+    "named where a variable is fired",
+    "overrides.toml"
    ],
    "domain": "timer",
    "integration": "Timer",
@@ -1822,9 +1823,10 @@
   {
    "event_type": "timer.finished",
    "kind": "event",
-   "certain": false,
+   "certain": true,
    "evidence": [
-    "named where a variable is fired"
+    "named where a variable is fired",
+    "overrides.toml"
    ],
    "domain": "timer",
    "integration": "Timer",
@@ -1836,9 +1838,10 @@
   {
    "event_type": "timer.paused",
    "kind": "event",
-   "certain": false,
+   "certain": true,
    "evidence": [
-    "named where a variable is fired"
+    "named where a variable is fired",
+    "overrides.toml"
    ],
    "domain": "timer",
    "integration": "Timer",
@@ -1850,9 +1853,10 @@
   {
    "event_type": "timer.restarted",
    "kind": "event",
-   "certain": false,
+   "certain": true,
    "evidence": [
-    "named where a variable is fired"
+    "named where a variable is fired",
+    "overrides.toml"
    ],
    "domain": "timer",
    "integration": "Timer",
@@ -1864,9 +1868,10 @@
   {
    "event_type": "timer.started",
    "kind": "event",
-   "certain": false,
+   "certain": true,
    "evidence": [
-    "named where a variable is fired"
+    "named where a variable is fired",
+    "overrides.toml"
    ],
    "domain": "timer",
    "integration": "Timer",

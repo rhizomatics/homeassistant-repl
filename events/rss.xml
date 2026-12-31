@@ -6,7 +6,14 @@
     <description>Event types Home Assistant core fires, as they're added, removed and changed in its releases and on its dev branch.</description>
     <language>en</language>
     <atom:link href="https://homeassistant-repl.rhizomatics.org.uk/events/rss.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Thu, 31 Dec 2026 18:07:18 +0000</lastBuildDate>
+    <lastBuildDate>Thu, 31 Dec 2026 18:24:07 +0000</lastBuildDate>
+    <item>
+      <title>Corrections, at Home Assistant 2026.12.3: 5 changed</title>
+      <link>https://homeassistant-repl.rhizomatics.org.uk/events/</link>
+      <description>&lt;h3&gt;Changed&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;&lt;code&gt;timer.cancelled&lt;/code&gt; - Timer (EVENT_TIMER_CANCELLED): now certain&lt;/li&gt;&lt;li&gt;&lt;code&gt;timer.finished&lt;/code&gt; - Timer (EVENT_TIMER_FINISHED): now certain&lt;/li&gt;&lt;li&gt;&lt;code&gt;timer.paused&lt;/code&gt; - Timer (EVENT_TIMER_PAUSED): now certain&lt;/li&gt;&lt;li&gt;&lt;code&gt;timer.restarted&lt;/code&gt; - Timer (EVENT_TIMER_RESTARTED): now certain&lt;/li&gt;&lt;li&gt;&lt;code&gt;timer.started&lt;/code&gt; - Timer (EVENT_TIMER_STARTED): now certain&lt;/li&gt;&lt;/ul&gt;</description>
+      <pubDate>Thu, 31 Dec 2026 18:24:07 +0000</pubDate>
+      <guid isPermaLink="false">event-catalogue-f41821a30a49154cda385b69e7317a27a7d9ec57</guid>
+    </item>
     <item>
       <title>Corrections, at Home Assistant 2026.12.3: 24 new</title>
       <link>https://homeassistant-repl.rhizomatics.org.uk/events/</link>

@@ -60,7 +60,7 @@ Home Assistant accepts any name when something listens for an event, so a listen
 
 ```text
 $ ha-repl find --type event 'timer.fin'
-timer.finished  timer  homeassistant.components.timer.const.EVENT_TIMER_FINISHED  (probably, 0 listeners)
+timer.finished  timer  homeassistant.components.timer.const.EVENT_TIMER_FINISHED  (0 listeners)
 timer_finished  (not in the catalogue, 1 listener)
     Did you mean: 'timer.finished'?
 ```
@@ -69,7 +69,7 @@ timer_finished  (not in the catalogue, 1 listener)
 - *Probably* is for one that the code suggests is fired, without it being certain
 - With a Home Assistant to ask, each event has the number of listeners it has now. Any that are listened for but aren't in the catalogue are shown too. Those may well be right, as the catalogue doesn't cover custom integrations
 - If a name is something else, such as the `event_type` of an event entity, it says so
-- With `--json`, `home_assistant` is the release the catalogue was made from, `constant` where to import the name from, and `source` a link to its code
+- With `--json`, `catalogue_release` is the Home Assistant release the catalogue was made from, not the one you're connected to, `constant` where to import the name from, and `source` a link to its code
 
 Looking isn't private
 

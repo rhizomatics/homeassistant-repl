@@ -2464,7 +2464,7 @@
 <h3 id="finding-events">Finding Events<a class="headerlink" href="#finding-events" title="Permanent link">&para;</a></h3>
 <p>Home Assistant accepts any name when something listens for an event, so a listener for a misspelt one never runs, with no error. It has no list of its events to check against either, so <code>ha-repl find --type event</code> uses the <a href="../../events/">Event Catalogue</a>, with its corrections. A copy comes with <code>ha-repl</code>, so this works without a Home Assistant to connect to:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>$ ha-repl find --type event 'timer.fin'
-</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>timer.finished  timer  homeassistant.components.timer.const.EVENT_TIMER_FINISHED  (probably, 0 listeners)
+</span><span id="__span-2-2"><a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>timer.finished  timer  homeassistant.components.timer.const.EVENT_TIMER_FINISHED  (0 listeners)
 </span><span id="__span-2-3"><a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>timer_finished  (not in the catalogue, 1 listener)
 </span><span id="__span-2-4"><a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>    Did you mean: 'timer.finished'?
 </span></code></pre></div>
@@ -2473,7 +2473,7 @@
 <li><em>Probably</em> is for one that the code suggests is fired, without it being certain</li>
 <li>With a Home Assistant to ask, each event has the number of listeners it has now. Any that are listened for but aren't in the catalogue are shown too. Those may well be right, as the catalogue doesn't cover custom integrations</li>
 <li>If a name is something else, such as the <code>event_type</code> of an event entity, it says so</li>
-<li>With <code>--json</code>, <code>home_assistant</code> is the release the catalogue was made from, <code>constant</code> where to import the name from, and <code>source</code> a link to its code</li>
+<li>With <code>--json</code>, <code>catalogue_release</code> is the Home Assistant release the catalogue was made from, not the one you're connected to, <code>constant</code> where to import the name from, and <code>source</code> a link to its code</li>
 </ul>
 <div class="admonition warning">
 <p class="admonition-title">Looking isn't private</p>
