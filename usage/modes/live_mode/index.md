@@ -127,7 +127,17 @@ What it does:
 - **Annotations are ignored** - a name used only in a type annotation doesn't decide where a statement runs, and is never copied over.
 - **One statement, one side** - `sql` and `hass_api` are local only, `hass` and `obj` are Home Assistant only, so a single statement can't use both. Assign one part to a variable first.
 
-A value that crosses is a copy. Changing it on one side doesn't change it on the other.
+A value that crosses is a copy. If a statement run inside Home Assistant changes a list, dict or set of yours, the change is brought back once it has finished, so a loop over `hass` can collect into a local list:
+
+```python
+>>> found = []                                  # local
+>>> for s in hass.states.async_all("light"):    # inside Home Assistant, with a copy of `found`
+...     found.append(s.entity_id)
+>>> len(found)                                  # local again, with what was added
+6
+```
+
+That's for a statement that names the variable itself. A function defined inside Home Assistant that changes one from outside it keeps changing its own copy, so have it return what it collects instead. Nor is anything brought back from a statement that fails.
 
 ### Examples
 

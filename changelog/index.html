@@ -2119,6 +2119,9 @@ with each other for point releases</p>
 </ul>
 <h2 id="-bug-fixes">🐛 Bug fixes<a class="headerlink" href="#-bug-fixes" title="Permanent link">&para;</a></h2>
 <ul>
+<li><strong>A loop over <code>hass</code> that adds to a local list, dict or set no longer loses what it added.</strong> The loop runs inside Home Assistant with a copy, which wasn't brought back, so the list stayed empty with no error</li>
+<li><code>count += 1</code> in such a loop works too, rather than failing with a <code>NameError</code></li>
+<li><code>ha-repl --json inspect</code> has <code>notes</code>, saying why when it can't tell what something is, such as a call</li>
 <li>A <code>token_command</code> no longer reads what's piped to <code>ha-repl exec -</code></li>
 </ul>
 <h1 id="151">1.5.1<a class="headerlink" href="#151" title="Permanent link">&para;</a></h1>
