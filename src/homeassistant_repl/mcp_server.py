@@ -50,6 +50,7 @@ What these tools return goes to the model provider. Ask the user before looking 
 the task needs."""
 
 INSTRUCTIONS = f"""\
+For developing and debugging Home Assistant integrations, not for running a home.
 Looks things up in a running Home Assistant, through its API. Nothing here can change it.
 Run `doctor` first if a call fails for a reason other than its arguments.
 {PRIVACY}"""

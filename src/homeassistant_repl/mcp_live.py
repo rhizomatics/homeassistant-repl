@@ -58,6 +58,7 @@ STOP_AGAIN = 0.5
 RESET_WAIT = 5.0
 
 INSTRUCTIONS = f"""\
+For developing and debugging Home Assistant integrations, not for running a home.
 Looks things up in a running Home Assistant, and runs Python inside it.
 `exec` can change anything, and what it does takes effect at once. Use the other tools for whatever they can \
 answer: none of them changes anything. With `exec`, read rather than write unless the user asked for a change.
