@@ -142,7 +142,9 @@ class LiveSession:
     server, for a server-side statement that uses local names: plain data
     is copied over, and an imported module is imported there under the same
     name. Server -> local: a variable a server-side statement assigns comes
-    back, and is local from then on, if what it holds is plain data. Anything
+    back, and is local from then on, if what it holds is plain data. So does
+    a list, dict or set that was copied over, if the statement changed it, as
+    a loop appending to one does. Anything
     else local (a dataframe, a function, `sql` or `hass_api` themselves)
     can't follow, and the statement is refused with an explanation rather
     than failing over there with a puzzling NameError.
@@ -394,18 +396,25 @@ class LiveSession:
             self._refuse(f"not run - {refusal}")
             return False
         preamble: list[str] = []
+        lent: set[str] = set()  # those that the statement could change
         for name in sorted(names.loaded & (self._local_names() - self.shared)):
-            line = _ship(name, self.local.globals_[name])
+            value = self.local.globals_[name]
+            line = _ship(name, value)
             if line is not None:
                 preamble.append(line)
+                if isinstance(value, list | dict | set | tuple):
+                    lent.add(name)
+        lent -= names.assigned
         if preamble:
             copied = await self._exec_remote("\n".join(preamble), echo=False)
             if copied is None:
                 return False
         # What it assigns lives on the server afterwards - except plain data,
         # which the server hands back and is local from here on.
-        returned = await self._exec_remote(source, echo=echo, fetch=sorted(names.assigned))
+        returned = await self._exec_remote(source, echo=echo, fetch=sorted(names.assigned | lent))
         ok = returned is not None
+        if returned is not None:
+            self._take_back(lent, returned)
         for name in names.assigned:
             self.local.globals_.pop(name, None)
         self.remote_names |= names.assigned
@@ -421,6 +430,35 @@ class LiveSession:
             self.local.globals_.pop("_", None)
             self.remote_names.add("_")
         return ok
+
+    def _take_back(self, lent: set[str], returned: dict[str, Any]) -> None:
+        """Bring home what a statement did to the local values copied over
+        for it, taking them out of `returned`. Left as a copy, a loop over
+        `hass` that appends to a local list would leave the list empty, with
+        nothing to say so."""
+        changed: dict[str, Any] = {}
+        for name in lent:
+            if name not in returned:
+                # It holds something now that can't leave Home Assistant, such
+                # as a state, so like any variable that does, it lives there.
+                self.local.globals_.pop(name, None)
+                self.remote_names.add(name)
+                continue
+            after = decode_value(returned.pop(name))
+            if after != self.local.globals_[name]:
+                changed[name] = after
+        # Only once all are compared: two names may share an object, and the
+        # copy of the one left alone would put back what the other changed.
+        for name, after in changed.items():
+            before = self.local.globals_[name]
+            # The same object where it can be, for whatever else has it
+            if isinstance(before, list):
+                before[:] = after
+            elif isinstance(before, dict | set):
+                before.clear()
+                before.update(after)
+            else:
+                self.local.globals_[name] = after
 
     async def _exec_remote(self, source: str, *, echo: bool, fetch: list[str] | None = None) -> dict[str, Any] | None:
         """Run source in the server-side session. None if it raised;
@@ -557,6 +595,12 @@ class _Names(ast.NodeVisitor):
         # there, as if its body used them, even where it doesn't.
         if node.arg in REMOTE_ONLY:
             self.loaded.add(node.arg)
+
+    def visit_AugAssign(self, node: ast.AugAssign) -> None:
+        # `n += 1` reads `n` too, though the syntax tree only has it assigned
+        if isinstance(node.target, ast.Name):
+            self.loaded.add(node.target.id)
+        self.generic_visit(node)
 
     def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
         # Annotations aren't read: nothing evaluates them when the statement

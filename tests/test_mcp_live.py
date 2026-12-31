@@ -356,7 +356,13 @@ async def test_inspect_and_sql_give_what_the_commands_do(ha: HomeAssistantFake):
     async with McpClient(build_live(_home())) as client:
         found = await _call(client, "inspect", expression="hass.wait")
         assert found["doc"]["signature"] == "() -> None"
-        assert await _call(client, "inspect", expression="hass.wait()") == {"doc": None, "source": None}
+        assert await _call(client, "inspect", expression="hass.wait()") == {
+            "doc": None,
+            "source": None,
+            "notes": [
+                "Can't be told without running it. Names, attributes and [...] are followed, but calls aren't made."
+            ],
+        }
         assert not ha.hass.waiting.is_set()
 
         rows = await _call(client, "sql", query="select state from states")

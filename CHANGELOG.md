@@ -23,6 +23,9 @@
 - **How to add [skills of your own](https://homeassistant-repl.rhizomatics.org.uk/usage/agents/#adding-your-own-skills)** for coding agents, share them, and when to use one rather than an `ha-repl` plugin
 
 ## 🐛 Bug fixes
+- **A loop over `hass` that adds to a local list, dict or set no longer loses what it added.** The loop runs inside Home Assistant with a copy, which wasn't brought back, so the list stayed empty with no error
+  - `count += 1` in such a loop works too, rather than failing with a `NameError`
+- `ha-repl --json inspect` has `notes`, saying why when it can't tell what something is, such as a call
 - A `token_command` no longer reads what's piped to `ha-repl exec -`
 
 # 1.5.1

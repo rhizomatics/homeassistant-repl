@@ -76,7 +76,10 @@ A statement that uses `hass` or `obj` is sent to Home Assistant and run there. S
 runs in the local `ha-repl` process.
 
 Only plain data crosses between the two: strings, numbers, `None`, and lists, tuples, sets and
-dicts of them, up to about 100,000 characters. What crosses is a copy.
+dicts of them, up to about 100,000 characters. What crosses is a copy, but a list, dict or set that
+a statement changes inside Home Assistant is brought back with its changes (client 1.6.0 or later:
+before, they were silently lost). That needs the statement to name it: a function defined there
+should return what it collects, not add to a variable outside it.
 
 - Plain local data and `sql` results can be used in a statement that runs inside Home Assistant.
   A `sql` result arrives as a list of rows. A module imported locally is imported there too.
