@@ -54,6 +54,39 @@ To set it up:
 
 Your integration logs at `debug` level, to the `log` that `status` names. Two errors in that log, about FFmpeg and `libturbojpeg`, are only from demo cameras on a machine without them.
 
+### When It's Already Running
+
+`start --component` can't add an integration to one that's running. Either `stop` it, which deletes everything in it, and `start` again with every `--component` you want, or keep what's in it and link the integration yourself, in the `config` directory that `status` names:
+
+```bash
+ln -s "$PWD/custom_components/mything" CONFIG/custom_components/mything
+ha-repl scratch restart
+```
+
+Name the link after the `domain` in `manifest.json`, and give the whole path to your code. What the manifest requires is installed when the integration is first set up, so that takes longer than usual. `status` doesn't list it, and it logs at `info` unless you add it to `logger` in `configuration.yaml`.
+
+## With One From the Marketplace
+
+Home Assistant 2026.12 has the [Marketplace](https://www.home-assistant.io/integrations/marketplace/) built in, so a scratch one does too, running already or not:
+
+1. Open the address that `ha-repl scratch status` gives, and log in as `scratch`
+2. Open the Marketplace, which isn't in the sidebar, by adding `/marketplace` to that address. Find the integration and choose **Install**. The first time, it asks you to accept the risks
+3. Run `ha-repl scratch restart`, then set the integration up as you would your own
+
+Integrations in its catalogue don't need a GitHub account. Adding one that isn't, from a GitHub link, does.
+
+To do it from a script, or for a release that the Marketplace doesn't offer, download it and use `--component`. Many integrations attach a zip to each release, with `manifest.json` at the top of it, so unpack it into a directory of its own:
+
+```bash
+gh release download -R OWNER/REPO -p 'mything.zip'
+unzip mything.zip -d mything
+ha-repl scratch start --component mything
+```
+
+If there's no zip, clone the repository at the release's tag, and give its `custom_components/mything`. If there is one, prefer it, as the repository may not have built files such as a dashboard card's.
+
+It runs as you, with [nothing to contain it](#what-it-isnt), so only install what you'd trust on your own machine.
+
 ## Options
 
 | `ha-repl scratch start` | |
