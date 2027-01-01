@@ -1978,6 +1978,34 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="With Your Integration">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#when-its-already-running" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        When It's Already Running
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#with-one-from-the-marketplace" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        With One From the Marketplace
+      
+    </span>
+  </a>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2366,6 +2394,27 @@
 </li>
 </ul>
 <p>Your integration logs at <code>debug</code> level, to the <code>log</code> that <code>status</code> names. Two errors in that log, about FFmpeg and <code>libturbojpeg</code>, are only from demo cameras on a machine without them.</p>
+<h3 id="when-its-already-running">When It's Already Running<a class="headerlink" href="#when-its-already-running" title="Permanent link">&para;</a></h3>
+<p><code>start --component</code> can't add an integration to one that's running. Either <code>stop</code> it, which deletes everything in it, and <code>start</code> again with every <code>--component</code> you want, or keep what's in it and link the integration yourself, in the <code>config</code> directory that <code>status</code> names:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>ln<span class="w"> </span>-s<span class="w"> </span><span class="s2">"</span><span class="nv">$PWD</span><span class="s2">/custom_components/mything"</span><span class="w"> </span>CONFIG/custom_components/mything
+</span><span id="__span-6-2"><a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>ha-repl<span class="w"> </span>scratch<span class="w"> </span>restart
+</span></code></pre></div>
+<p>Name the link after the <code>domain</code> in <code>manifest.json</code>, and give the whole path to your code. What the manifest requires is installed when the integration is first set up, so that takes longer than usual. <code>status</code> doesn't list it, and it logs at <code>info</code> unless you add it to <code>logger</code> in <code>configuration.yaml</code>.</p>
+<h2 id="with-one-from-the-marketplace">With One From the Marketplace<a class="headerlink" href="#with-one-from-the-marketplace" title="Permanent link">&para;</a></h2>
+<p>Home Assistant 2026.12 has the <a href="https://www.home-assistant.io/integrations/marketplace/" class="external">Marketplace</a> built in, so a scratch one does too, running already or not:</p>
+<ol>
+<li>Open the address that <code>ha-repl scratch status</code> gives, and log in as <code>scratch</code></li>
+<li>Open the Marketplace, which isn't in the sidebar, by adding <code>/marketplace</code> to that address. Find the integration and choose <strong>Install</strong>. The first time, it asks you to accept the risks</li>
+<li>Run <code>ha-repl scratch restart</code>, then set the integration up as you would your own</li>
+</ol>
+<p>Integrations in its catalogue don't need a GitHub account. Adding one that isn't, from a GitHub link, does.</p>
+<p>To do it from a script, or for a release that the Marketplace doesn't offer, download it and use <code>--component</code>. Many integrations attach a zip to each release, with <code>manifest.json</code> at the top of it, so unpack it into a directory of its own:</p>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-7-1"><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>gh<span class="w"> </span>release<span class="w"> </span>download<span class="w"> </span>-R<span class="w"> </span>OWNER/REPO<span class="w"> </span>-p<span class="w"> </span><span class="s1">'mything.zip'</span>
+</span><span id="__span-7-2"><a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>unzip<span class="w"> </span>mything.zip<span class="w"> </span>-d<span class="w"> </span>mything
+</span><span id="__span-7-3"><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>ha-repl<span class="w"> </span>scratch<span class="w"> </span>start<span class="w"> </span>--component<span class="w"> </span>mything
+</span></code></pre></div>
+<p>If there's no zip, clone the repository at the release's tag, and give its <code>custom_components/mything</code>. If there is one, prefer it, as the repository may not have built files such as a dashboard card's.</p>
+<p>It runs as you, with <a href="#what-it-isnt">nothing to contain it</a>, so only install what you'd trust on your own machine.</p>
 <h2 id="options">Options<a class="headerlink" href="#options" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2397,7 +2446,7 @@
 <p>There's one for each project, which is the git repository or worktree you're in. Agents working in separate worktrees don't share one.</p>
 <h2 id="which-server-is-used">Which Server Is Used<a class="headerlink" href="#which-server-is-used" title="Permanent link">&para;</a></h2>
 <p><code>ha-repl</code> uses the scratch Home Assistant by itself only if you've set no other server and no token. If you have, name it:</p>
-<div class="language-bash highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>ha-repl<span class="w"> </span>--server<span class="w"> </span>scratch<span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s1">'...'</span>
+<div class="language-bash highlight"><pre><span></span><code><span id="__span-8-1"><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>ha-repl<span class="w"> </span>--server<span class="w"> </span>scratch<span class="w"> </span><span class="nb">exec</span><span class="w"> </span><span class="s1">'...'</span>
 </span></code></pre></div>
 <p>It's never used in place of a server you've configured. See <a href="../../configuration/client_configuration/#which-server-is-used">Which Server Is Used</a>.</p>
 <h2 id="for-coding-agents">For Coding Agents<a class="headerlink" href="#for-coding-agents" title="Permanent link">&para;</a></h2>
